@@ -56,6 +56,12 @@ TIME_ADDED = <<~'RUBY'
   puts Time.singleton_methods(false).select { |n| in_time_rb.(Time.method(n)) }.map { |n| "Time.#{n}" }
 RUBY
 
+SET_API = <<~'RUBY'
+  puts Set.instance_methods(false).map { |n| "Set##{n}" }
+  puts Set.singleton_methods(false).map { |n| "Set.#{n}" }
+  puts "Enumerable#to_set"
+RUBY
+
 JSON_API = <<~'RUBY'
   gem "json", ARGV[0] if ARGV[0]
   require "json"
@@ -160,6 +166,8 @@ lists["exceptions"] = cruby("--disable-gems", "-e", EXCEPTIONS) + ["NoMatchingPa
 lists["time"] = cruby("--disable-gems", "-e", TIME_ADDED) + ["Kernel#require", "Kernel.require"]
 
 lists["yaml"] = lines_for(Psych) + %w[Object#to_yaml Object.yaml_tag Set#encode_with Set#init_with Psych::Exception.name]
+
+lists["set"] = cruby("--disable-gems", "-e", SET_API)
 
 lists["json"] = cruby("--disable-gems", "-e", JSON_API)
 

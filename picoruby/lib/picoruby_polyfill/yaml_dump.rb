@@ -154,19 +154,17 @@ class Object
   end
 end
 
-if defined?(::Set) && Set.new.instance_variables.empty?
-  class Set
-    def encode_with(coder)
-      hash = {}
-      each do |member|
-        hash[member] = true
-      end
-      coder["hash"] = hash
-      coder
+class Set
+  def encode_with(coder)
+    hash = {}
+    each do |member|
+      hash[member] = true
     end
+    coder["hash"] = hash
+    coder
+  end
 
-    def init_with(coder)
-      replace(coder["hash"].keys)
-    end
+  def init_with(coder)
+    replace(coder["hash"].keys)
   end
 end
