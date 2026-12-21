@@ -6,3 +6,4 @@ Hash#merge
 Hash#merge!
 Hash#replace
 Hash#update
+IO.try_convert
