@@ -35,6 +35,8 @@ The prism gem loads its FFI backend, `lib/prism/ffi.rb`, on every engine but CRu
 
 `picoruby_polyfill/module.rb` lets a module whose `append_features` calls `super` be included into a singleton class, which `Module#append_features` of mruby refuses, and makes `const_get` and `const_defined?` take a class path that starts with `::` and refuse a malformed path with CRuby's message.
 
+`picoruby_polyfill/copy.rb` makes `dup` call `initialize_dup` and `clone` call `initialize_clone`, with `freeze:` when it is given, and takes `clone(freeze:)`. mruby's `dup` and `clone` call an `initialize_copy` that a class defines before these run, so in a class that defines `initialize_copy` and `initialize_dup` or `initialize_clone`, `initialize_copy` runs first. A frozen object copied by `clone(freeze: false)`, or by a `clone` whose `initialize_clone` the class defines, does not keep its singleton methods.
+
 `rbconfig` on PicoRuby comes from picoruby-bundler, which writes CRuby's `RbConfig` at `bundle install`. Files here that require `rbconfig`, such as `etc.rb`, use that one.
 
 ## Tests
