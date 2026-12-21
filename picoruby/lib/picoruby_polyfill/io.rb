@@ -168,10 +168,10 @@ module PicorubyPolyfillLines
       if encoding
         names = encoding.to_s.split(":")
         external = encoding_of(names[0])
-        internal = encoding_of(names[1]) if names[1]
+        internal = encoding_of(names[1]) if names[1] && names[1] != "-"
       end
       external = encoding_of(options[:external_encoding]) if options[:external_encoding]
-      internal = encoding_of(options[:internal_encoding]) if options[:internal_encoding]
+      internal = encoding_of(options[:internal_encoding]) if options[:internal_encoding] && options[:internal_encoding] != "-"
     end
     internal = nil if internal && internal == external
     io.instance_variable_set(:@__readable, readable)

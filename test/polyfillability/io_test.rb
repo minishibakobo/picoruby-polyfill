@@ -212,6 +212,22 @@ observe("IO#internal_encoding") { File.open(LINES, "r") { |file| file.internal_e
 observe("IO#internal_encoding with a mode") { File.open(LINES, "r:ISO-8859-1:UTF-8") { |file| [file.external_encoding.to_s, file.internal_encoding.to_s] } }
 observe("IO#internal_encoding with an option") { File.open(LINES, "r", internal_encoding: "UTF-8", external_encoding: "ISO-8859-1") { |file| [file.external_encoding.to_s, file.internal_encoding.to_s] } }
 observe("IO#internal_encoding with the same encoding") { File.open(LINES, "r:UTF-8:UTF-8") { |file| file.internal_encoding.inspect } }
+observe("IO#internal_encoding with -") do
+  require "stringio"
+  saved = $stderr
+  $stderr = StringIO.new
+  begin
+    values = [
+      File.open(LINES, "r", internal_encoding: "-") { |file| file.internal_encoding.inspect },
+      File.open(LINES, "r", external_encoding: "UTF-8", internal_encoding: "-") { |file| [file.external_encoding.to_s, file.internal_encoding.inspect] },
+      File.open(LINES, "r", encoding: "ISO-8859-1:-") { |file| [file.external_encoding.to_s, file.internal_encoding.inspect] },
+      File.open(LINES, "r:ISO-8859-1:-") { |file| [file.external_encoding.to_s, file.internal_encoding.inspect] }
+    ]
+    [values, $stderr.string]
+  ensure
+    $stderr = saved
+  end
+end
 observe("IO#internal_encoding with a default_internal") do
   Encoding.default_internal = "UTF-8"
   result = File.open(LINES, "r:ISO-8859-1") { |file| file.internal_encoding.to_s }
