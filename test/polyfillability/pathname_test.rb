@@ -1,6 +1,9 @@
 require_relative "check"
 require_relative "pathname_cases"
-require "pathname"
+check("Pathname before require", ["constant", false, false, false]) { [defined?(Pathname), Pathname.respond_to?(:mktmpdir), Pathname.method_defined?(:find), Pathname.method_defined?(:rmtree)] }
+check("Pathname#join before require", ["a/b", "c"]) { [Pathname.new("a").join("b").to_s, Pathname("c").to_s] }
+check("Pathname require", true) { require "pathname" }
+check("Pathname after require", [true, true, true]) { [Pathname.respond_to?(:mktmpdir), Pathname.method_defined?(:find), Pathname.method_defined?(:rmtree)] }
 
 UNARY_INPUTS.each_with_index do |i, n|
   pn = Pathname.new(i)
