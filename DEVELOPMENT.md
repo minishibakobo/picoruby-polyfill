@@ -33,6 +33,8 @@ The prism gem loads its FFI backend, `lib/prism/ffi.rb`, on every engine but CRu
 
 `picoruby_polyfill/pathname.rb` defines at boot the `Pathname` that CRuby defines without a `require`. `require "pathname"` loads `pathname.rb`, which adds `Pathname#find`, `Pathname#rmtree` and `Pathname.mktmpdir`, as CRuby's `pathname.rb` does.
 
+`picoruby_polyfill/module.rb` lets a module whose `append_features` calls `super` be included into a singleton class, which `Module#append_features` of mruby refuses, and makes `const_get` and `const_defined?` take a class path that starts with `::` and refuse a malformed path with CRuby's message.
+
 `rbconfig` on PicoRuby comes from picoruby-bundler, which writes CRuby's `RbConfig` at `bundle install`. Files here that require `rbconfig`, such as `etc.rb`, use that one.
 
 ## Tests
