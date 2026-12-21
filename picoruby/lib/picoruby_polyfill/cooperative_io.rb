@@ -43,14 +43,14 @@ module PicorubyPolyfillCoio
     return if PosixNative.read_pending(io) > 0
     return if IO.select([io], nil, nil, 0)
     return IO.select([io]) unless Thread.__multi?
-    Task.pass
+    Thread.pass
     sleep 0.001 until IO.select([io], nil, nil, 0)
   end
 
   def self.wait_writable(io)
     return if IO.select(nil, [io], nil, 0)
     return IO.select(nil, [io]) unless Thread.__multi?
-    Task.pass
+    Thread.pass
     sleep 0.001 until IO.select(nil, [io], nil, 0)
   end
 

@@ -59,6 +59,9 @@ class Thread
     def pass
       Task.pass
       nil
+    rescue RuntimeError => e
+      ::Kernel.raise unless e.message == "can't pass across C function boundary"
+      nil
     end
 
     def stop
@@ -131,7 +134,7 @@ class Thread
     end
 
     def __idle
-      Task.pass
+      Thread.pass
       __sleep_native 0.001
     end
 
@@ -390,7 +393,7 @@ class Thread
       limit_ms = (limit * 1000).to_i
       while @task.status != :DORMANT
         return nil if Task.tick - started >= limit_ms
-        Task.pass
+        Thread.pass
         sleep 0.002
       end
     end

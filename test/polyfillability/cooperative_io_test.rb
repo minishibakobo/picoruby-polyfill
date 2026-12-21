@@ -298,4 +298,13 @@ check("IO#read lets main finish while a Thread stays blocked in read", true) do
   true
 end
 
+autoload :CooperativeIoAutoloaded, File.join(__dir__, "cooperative_io_fixtures/autoloaded.rb")
+check("IO#read of a command inside an autoload while another Thread exists", "from-autoload\n") do
+  other = Thread.new { sleep 5 }
+  value = CooperativeIoAutoloaded::OUT
+  other.kill
+  value
+end
+check("Thread.pass inside an autoload", nil) { CooperativeIoAutoloaded::PASSED }
+
 check_finish

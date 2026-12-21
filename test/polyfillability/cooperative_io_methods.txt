@@ -21,3 +21,4 @@ IO#<<
 IO#putc
 IO#printf
 IO.select
+Thread.pass
