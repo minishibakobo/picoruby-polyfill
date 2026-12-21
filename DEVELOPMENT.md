@@ -39,7 +39,7 @@ The prism gem loads its FFI backend, `lib/prism/ffi.rb`, on every engine but CRu
 
 Where a C function lies between the running code and the task scheduler, as in a file that `autoload` loads, `Thread.pass` and the waits of `cooperative_io.rb` do not switch threads; the wait blocks the process until the IO is ready.
 
-`picoruby_polyfill/set.rb` removes the built-in `Set` of `mruby-set`, whose order is that of its hash table, and defines `Set` and `Enumerable#to_set` on a `Hash`, so a `Set` keeps the order its elements were added in, as in CRuby. `Set#instance_variables` answers `[:@hash]`.
+`picoruby_polyfill/set_core.rb` removes the built-in `Set` of `mruby-set`, whose order is that of its hash table, and defines `Set` and `Enumerable#to_set` on a `Hash`, so a `Set` keeps the order its elements were added in, as in CRuby. `Set#instance_variables` answers `[:@hash]`.
 
 `nio4r_ext.rb` stands for the C extension of the nio4r gem. It loads the gem's pure Ruby `nio/monitor`, `nio/selector` and `nio/bytebuffer`, makes `NIO::Selector#select` return `nil` when nothing is ready, and gives `NIO::ByteBuffer` `size` in place of `put`, as the C extension does.
 

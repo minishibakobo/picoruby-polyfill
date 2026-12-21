@@ -315,5 +315,12 @@ observe("Set#flat_map") { Set[1, 2].flat_map { [_1, _1] } }
 observe("Set#lazy") { Set[1, 2, 3].lazy.map { _1 * 2 }.first(2) }
 observe("Set#to_set in a Hash value") { {a: [1, 1, 2].to_set} }
 observe("Set#methods") { [Set.instance_methods(false).size, Set.singleton_methods(false)] }
+require "pp"
+check("Set#pretty_print", [Set, "Set[1, 2]\n", "Set[]\n"]) { [Set.instance_method(:pretty_print).owner, PP.pp(Set[1, 2], +""), PP.pp(Set.new, +"")] }
+check("Set#pretty_print_cycle", "Set[1, Set[...]]\n") do
+  set = Set[1]
+  set << set
+  PP.pp(set, +"")
+end
 
 check_finish

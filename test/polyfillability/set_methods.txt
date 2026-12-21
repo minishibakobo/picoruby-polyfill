@@ -57,3 +57,5 @@ Set#to_a
 Set#to_s
 Set#to_set
 Set#union
+Set#pretty_print
+Set#pretty_print_cycle
