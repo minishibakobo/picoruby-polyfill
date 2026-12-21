@@ -1077,9 +1077,11 @@ class Enumerator
     end
   end
 
+  alias_method :__enumerator_with_index, :with_index
+
   def each_with_index
-    return with_index(0) unless block_given?
-    with_index(0) { |*values| yield(*values) }
+    return to_enum(:each_with_index) { Enumerator.__size(:receiver, self) } unless block_given?
+    __enumerator_with_index(0) { |*values| yield(*values) }
   end
 
   def with_object(object)
@@ -1252,6 +1254,17 @@ if Enumerator.const_defined?(:Lazy)
         }
       end
       alias collect map
+
+      remove_method :each_with_index
+      alias_method :__with_index_engine, :with_index
+
+      def with_index(offset = 0, &block)
+        source = self
+        size = -> { source.size }
+        lz = __with_index_engine(offset, &block)
+        lz.instance_eval { @__size_value = size }
+        lz
+      end
 
       def zip(*args)
         has_block = block_given?

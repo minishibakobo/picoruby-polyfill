@@ -451,9 +451,9 @@ module YAML
     name.to_sym
   end
 
-  def self.parse_value(value, anchors = nil)
+  def self.parse_value(value, anchors = nil, aliases = true)
     first = value.strip.getbyte(0)
-    return __parse_value_builtin(value, anchors) if first == 34 || first == 39 || first == 91 || first == 123 || ((first == 42 || first == 38) && anchors)
+    return __parse_value_builtin(value, anchors, aliases) if first == 34 || first == 39 || first == 91 || first == 123 || ((first == 42 || first == 38) && anchors)
     tokenize(strip_comment(value.strip))
   end
 

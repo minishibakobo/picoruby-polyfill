@@ -388,6 +388,13 @@ observe("Enumerator::Lazy#drop size past the end") { [1, 2, 3].lazy.drop(5).size
 observe("Enumerator::Lazy#drop size of an endless range") { (1..).lazy.drop(4).size }
 observe("Enumerator::Lazy#with_index size") { [1, 2, 3].lazy.with_index.size }
 observe("Enumerator::Lazy#each_with_index size") { [1, 2, 3].lazy.each_with_index.size }
+observe("Enumerator::Lazy#with_index to_a of a range") { (1..3).lazy.with_index.to_a }
+observe("Enumerator::Lazy#with_index with an offset") { (1..3).lazy.with_index(10).to_a }
+observe("Enumerator::Lazy#with_index with a block") { seen = []; lz = (1..3).lazy.with_index { |x, i| seen << [x, i] }; [lz.class, seen, lz.to_a, seen] }
+observe("Enumerator::Lazy#with_index of an endless range") { (1..Float::INFINITY).lazy.with_index.map { |x, i| x * i }.first(3) }
+observe("Enumerator::Lazy#each_with_index to_a of a range") { (1..3).lazy.each_with_index.to_a }
+observe("Enumerator::Lazy#each_with_index with a block") { seen = []; [(1..3).lazy.each_with_index { |x, i| seen << [x, i] }.class, seen] }
+observe("Enumerator#each_with_index without a block") { e = [1, 2].each.each_with_index; [e.class, e.size, e.to_a] }
 observe("Enumerator::Lazy#each_slice size") { [1, 2, 3].lazy.each_slice(2).size }
 observe("Enumerator::Lazy#each_cons size") { [1, 2, 3].lazy.each_cons(2).size }
 observe("Enumerator::Lazy#lazy size") { [1, 2, 3].lazy.lazy.size }

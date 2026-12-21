@@ -247,6 +247,15 @@ rx("\\X inspect") { /a\X/.inspect }
 rx("\\X to_s") { /a\X/.to_s }
 rx("\\X to_s flags") { /a\X/i.to_s }
 rx("\\X options") { /a\X/m.options }
+rx("\\X with n") { r = /\X/n; [r.options, r.encoding.to_s] }
+rx("\\X new with NOENCODING") { r = Regexp.new("\\X", Regexp::NOENCODING); [r.options, r.encoding.to_s] }
+rx("\\X new from a regexp with n") { r = Regexp.new(/\X/n); [r.options, r.encoding.to_s] }
+rx("\\X new with FIXEDENCODING and NOENCODING") { r = Regexp.new("\\X", Regexp::FIXEDENCODING | Regexp::NOENCODING); [r.options, r.encoding.to_s] }
+rx("\\X with n and an escaped byte past ASCII") { r = /\X\xE3\x81\x82/n; [r.options, r.encoding.to_s] }
+rx("\\X with escaped UTF-8 bytes") { r = /\X\xE3\x81\x82/; [r.options, r.encoding.to_s] }
+rx("\\X in a binary string") { r = Regexp.new("\\Xé".b); [r.options, r.encoding.to_s] }
+rx("\\X with u") { r = /\X/u; [r.options, r.encoding.to_s] }
+rx("\\X with a character past ASCII") { r = /\Xあ/; [r.options, r.encoding.to_s] }
 rx("\\X equal") { /\X/ == /\X/ }
 rx("\\X not equal") { /\X/ == /\Xa/ }
 rx("\\X new") { Regexp.new("\\X").source }

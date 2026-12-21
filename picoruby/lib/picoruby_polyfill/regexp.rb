@@ -170,6 +170,8 @@ class Regexp
       source = args[0]
       option = args[1]
       original = nil
+      encoding_probe = nil
+      raise ArgumentError, "unknown regexp option: #{option}" if option.is_a?(String) && option.chars.any? { |letter| !"imxunes".include?(letter) }
       if args.size.between?(1, 2) && !source.is_a?(Regexp)
         unless source.is_a?(String)
           raise TypeError, "no implicit conversion of #{MatchData.__type_name(source)} into String" unless source.respond_to?(:to_str)
@@ -180,13 +182,19 @@ class Regexp
         unless expanded == source
           original = source.freeze
           source = expanded
+          encoding_probe = Regexp.new(Regexp.__expand_grapheme_clusters(original, "(?:)"), option)
+          option = option & ~(FIXEDENCODING | NOENCODING) if option.is_a?(Integer)
+          option = option.delete("n") if option.is_a?(String)
         end
-        args = [source, *args[1..]]
+        args = args.size == 2 ? [source, option] : [source]
       end
-      original = source.__original_source if source.is_a?(Regexp)
-      raise ArgumentError, "unknown regexp option: #{option}" if option.is_a?(String) && option.chars.any? { |letter| !"imxunes".include?(letter) }
+      if source.is_a?(Regexp)
+        original = source.__original_source
+        encoding_probe = source.__encoding_probe
+      end
       __initialize_engine(*args)
       @__source = original
+      @__encoding_probe = encoding_probe
       @__timeout = Regexp.__timeout_value(timeout)
       bits = 0
       bits = source.options & (FIXEDENCODING | NOENCODING) if source.is_a?(Regexp)
@@ -201,7 +209,7 @@ class Regexp
     end
   end
 
-  def self.__expand_grapheme_clusters(source)
+  def self.__expand_grapheme_clusters(source, replacement = nil)
     return source unless source.include?("\\X")
     expanded = +""
     chars = source.chars
@@ -212,8 +220,11 @@ class Regexp
       if char == "\\"
         following = chars[index + 1]
         if following == "X" && class_depth == 0
-          require "picoruby_polyfill/grapheme_break"
-          expanded << PicorubyPolyfillGraphemeBreak::SOURCE
+          unless replacement
+            require "picoruby_polyfill/grapheme_break"
+            replacement = PicorubyPolyfillGraphemeBreak::SOURCE
+          end
+          expanded << replacement
         else
           expanded << char << following.to_s
         end
@@ -236,6 +247,10 @@ class Regexp
     @__source
   end
 
+  def __encoding_probe
+    @__encoding_probe
+  end
+
   alias_method :__source_engine, :source
   alias_method :__to_s_engine, :to_s
 
@@ -253,7 +268,9 @@ class Regexp
   alias_method :__options_engine, :options
 
   def options
-    bits = __options_engine | (@__encoding_bits || 0)
+    bits = __options_engine
+    bits = (bits & ~(FIXEDENCODING | NOENCODING)) | (@__encoding_probe.options & (FIXEDENCODING | NOENCODING)) if @__encoding_probe
+    bits |= @__encoding_bits || 0
     text = source
     bits |= FIXEDENCODING if text.bytesize != text.size || text.include?("\\u")
     bits
@@ -295,14 +312,10 @@ class Regexp
     options & FIXEDENCODING != 0
   end
 
+  alias_method :__encoding_engine, :encoding
+
   def encoding
-    if fixed_encoding?
-      Encoding::UTF_8
-    elsif options & NOENCODING != 0 && source =~ /\\x[89a-fA-F][0-9a-fA-F]/
-      Encoding::BINARY
-    else
-      Encoding::US_ASCII
-    end
+    @__encoding_probe ? @__encoding_probe.encoding : __encoding_engine
   end
 end
 
