@@ -1,5 +1,9 @@
 require_relative "check"
 require "open3"
+require "rbconfig"
+
+PRELUDE = RUBY_ENGINE == "ruby" ? "" : "load ENV[\"PICO_SETUP\"]; "
+INTERPRETER = RUBY_ENGINE == "ruby" ? RbConfig.ruby : ENV.fetch("PICORUBY", "picoruby")
 
 check("Kernel#system with a command string", [true, false]) { [system("true"), system("false")] }
 check("Kernel#system with an unknown command", nil) { system("nonesuchcommand_for_the_probe") }
@@ -33,6 +37,40 @@ check("Kernel#system with out: to a file name", ["written\n", true]) do
   text = File.read(path)
   File.delete(path)
   [text, ok]
+end
+check("Kernel#system writes to the stdout and stderr of the parent, in the order of the parent's writes", ["a b\nc d\ne\n"]) do
+  command = "print %q(a ); system(%q(echo b)); $stderr.print %q(c ); system(%q(echo d 1>&2)); puts %q(e)"
+  path = File.join(Dir.pwd, "process_system_probe.tmp")
+  script = File.join(Dir.pwd, "process_system_probe.rb")
+  File.write(script, "#{PRELUDE}#{command}\n")
+  File.open(path, "w") { |file| system(INTERPRETER, script, out: file, err: file) }
+  text = File.read(path)
+  File.delete(path, script)
+  [text]
+end
+check("Kernel#system passes the stdin of the parent to the command", "from the parent\n") do
+  reader, writer = IO.pipe
+  writer.puts "from the parent"
+  writer.close
+  output = IO.popen([INTERPRETER, "-e", "#{PRELUDE}system(%q(cat))"], in: reader, &:read)
+  reader.close
+  output
+end
+check("Kernel#system of a command that a signal ends", [false, true, 9, nil]) { [system("kill -9 $$"), $?.signaled?, $?.termsig, $?.exitstatus] }
+check("Kernel#system of a command that exits with 127", [false, 127]) { [system("exit 127"), $?.exitstatus] }
+{
+  "exit 5" => "Command failed with exit 5: exit 5",
+  "kill -9 $$" => "Command failed with SIGKILL (signal 9): kill -9 $$"
+}.each do |command, message|
+  check_raises("Kernel#system with exception: true of #{command}", RuntimeError, message) { system(command, exception: true) }
+end
+check_raises("Kernel#system with exception: true and an environment", RuntimeError, "Command failed with exit 2: sh") { system({ "A" => "1" }, "sh", "-c", "exit 2", exception: true) }
+check("Kernel#system while another thread reads the pipe it writes to", 300000) do
+  reader, writer = IO.pipe
+  thread = Thread.new { reader.read.size }
+  system("head -c 300000 /dev/zero", out: writer)
+  writer.close
+  thread.value
 end
 check("Kernel#system with chdir:", true) { system("test \"$(pwd -P)\" = \"$(cd /usr && pwd -P)\"", chdir: "/usr") }
 check("Kernel#system with exception: true", [true, "raised"]) do
@@ -293,6 +331,10 @@ check_raises("Process.spawn_option_pgroup missing group", Errno::EPERM, "Operati
 check_raises("Process.spawn_option_pgroup new_pgroup is not an option here", ArgumentError) { spawn("true", new_pgroup: true) }
 check("Open3.popen3 with pgroup", true) do
   require "open3"
+require "rbconfig"
+
+PRELUDE = RUBY_ENGINE == "ruby" ? "" : "load ENV[\"PICO_SETUP\"]; "
+INTERPRETER = RUBY_ENGINE == "ruby" ? RbConfig.ruby : ENV.fetch("PICORUBY", "picoruby")
   Open3.popen3("sleep", "5", pgroup: true) do |stdin, stdout, stderr, thread|
     leader = Process.getpgid(thread.pid) == thread.pid
     Process.kill("KILL", thread.pid)

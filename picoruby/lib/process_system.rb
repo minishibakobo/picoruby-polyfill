@@ -113,6 +113,16 @@ module PicorubyPolyfillProcess
     fds
   end
 
+  def self.outcome(status)
+    return "exit #{status.exitstatus}" unless status.signaled?
+    "SIG#{Signal.signame(status.termsig)} (signal #{status.termsig})#{" (core dumped)" if status.coredump?}"
+  end
+
+  def self.wait(pid)
+    return Process.waitpid(pid) unless Thread.__multi?
+    sleep 0.001 until Process.waitpid(pid, Process::WNOHANG)
+  end
+
   def self.spawn(*args)
     options = args.last.is_a?(Hash) ? args.pop : {}
     env = args.first.is_a?(Hash) ? args.shift : {}
@@ -129,6 +139,8 @@ module PicorubyPolyfillProcess
     raise Errno::ENOENT, directory.to_s if directory && !File.directory?(directory)
     group = pgroup(options[:pgroup])
     opened = []
+    STDOUT.flush
+    STDERR.flush
     begin
       fds = redirects(options, opened)
       merged = fds[1] > 2 && fds[1] == fds[2]
@@ -148,36 +160,18 @@ module Kernel
   private
 
   def system(*args)
-    options = args.last.is_a?(Hash) ? args.pop : {}
-    env = args.first.is_a?(Hash) ? args.shift : {}
-    command = PicorubyPolyfillProcess.command_line(args)
-    prefix = PicorubyPolyfillProcess.env_prefix(env)
-    prefix = "cd #{__system_quote(options[:chdir])} && #{prefix}" if options[:chdir]
-    redirects = ""
-    redirects += " <#{__system_quote(options[:in])}" if options[:in].is_a?(String)
-    redirects += " 2>#{__system_quote(options[:err])}" if options[:err].is_a?(String)
-    redirects += " 2>&1" if options[:err] == [:child, :out]
-    redirects += " >#{__system_quote(options[:out])}" if options[:out].is_a?(String)
+    options = args.last.is_a?(Hash) ? args.pop.dup : {}
+    raising = options.delete(:exception)
     begin
-      program = Array === args.first ? args.first.first : args.first
-      if args.size == 1 && String === args.first
-        PicorubyPolyfillProcess.check_string(command)
-      elsif String === program
-        PicorubyPolyfillProcess.check(program)
-      end
-      captured = `#{prefix}#{command}#{redirects}`
-    rescue Errno::ENOENT, Errno::EACCES
-      raise if options[:exception]
+      pid = Process.spawn(*args, options)
+    rescue SystemCallError
+      raise if raising
       return nil
     end
-    status = $?.exitstatus
-    if options[:out].respond_to?(:write)
-      options[:out].write(captured)
-    else
-      print captured
-    end
-    success = status == 0 ? true : (status == 127 ? nil : false)
-    raise RuntimeError, "Command failed with exit #{status}: #{command}" if options[:exception] && success != true
+    PicorubyPolyfillProcess.wait(pid)
+    status = $?
+    success = status.success? || false
+    raise RuntimeError, "Command failed with #{PicorubyPolyfillProcess.outcome(status)}: #{args.find { |arg| !arg.is_a?(Hash) }}" if raising && !success
     success
   end
 
