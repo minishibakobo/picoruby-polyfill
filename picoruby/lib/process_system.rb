@@ -29,7 +29,7 @@ module PicorubyPolyfillProcess
     return unless failure
     `exit 127`
     error = failure.new(program)
-    error.set_backtrace(caller)
+    error.__set_locations(caller_locations)
     raise error
   end
 

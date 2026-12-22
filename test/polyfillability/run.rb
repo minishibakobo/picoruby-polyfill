@@ -6,7 +6,7 @@ ROOT = File.expand_path("../..", DIR)
 PICORUBY = ENV.fetch("PICORUBY", "picoruby")
 TIMEOUT = (ENV["RUN_TIMEOUT"] || "120").to_i
 NOFILE = [256, Process.getrlimit(:NOFILE)[1]]
-NAMES = %w[require_relative nio4r kernel copy module ruby2_keywords const_source_location conversion yaml encoding concurrent_engine nokogiri process_system thread cooperative_io monitor stringio strscan pathname digest openssl openssl_classes etc date bigdecimal bigdecimal_math zlib syslog time time_kernel exceptions io_file_constants private_initialize io_wait io_nonblock ruby_constants raise objspace object_space env enumerable errno file_stat argf io file_ops enumerator messages errno_context backtrace exit string_compare ractor sqlite3 json json_common json_add time_core unicode_normalize regexp libll liboga liboga_parse liboga_query liboga_ast prism ripper global_alias herb set]
+NAMES = %w[require_relative nio4r kernel copy module ruby2_keywords const_source_location conversion yaml encoding concurrent_engine nokogiri process_system thread cooperative_io monitor stringio strscan pathname digest openssl openssl_classes etc date bigdecimal bigdecimal_math zlib syslog time time_kernel exceptions io_file_constants private_initialize io_wait io_nonblock ruby_constants raise objspace object_space env enumerable errno file_stat argf io file_ops enumerator messages errno_context backtrace exit string_compare string_insert ractor sqlite3 json json_common json_add time_core unicode_normalize regexp libll liboga liboga_parse liboga_query liboga_ast prism ripper global_alias herb set skiptrace]
 
 POSIX_NATIVE = ["PosixNative", "needs a PicoRuby built with picoruby-bundler's examples/build_config/host-bundler.rb, which defines PosixNative"]
 
@@ -15,6 +15,8 @@ REQUIRED_CONSTANTS = {
   "ripper" => ["PrismNative", "needs a PicoRuby built with picoruby-bundler's examples/build_config/host-bundler.rb, which defines PrismNative"],
   "global_alias" => ["PrismNative", "needs a PicoRuby built with picoruby-bundler's examples/build_config/host-bundler.rb, which defines PrismNative"],
   "herb" => ["HerbNative", "needs a PicoRuby built with picoruby-bundler's examples/build_config/host-bundler.rb, which defines HerbNative"],
+  "nokogiri" => ["NokogiriNative", "needs a PicoRuby built with picoruby-bundler's examples/build_config/host-bundler.rb, which defines NokogiriNative"],
+  "skiptrace" => ["FrameNative", "needs a PicoRuby built with picoruby-bundler's examples/build_config/host-bundler.rb, which defines FrameNative"],
   "regexp" => ["Regexp::STEP_LIMIT", "needs a PicoRuby built with picoruby-bundler's examples/build_config/host-bundler.rb, whose Regexp is mruby-regexp, which defines Regexp::STEP_LIMIT"],
   "io_file_constants" => POSIX_NATIVE,
   "file_stat" => POSIX_NATIVE,

@@ -800,7 +800,7 @@ module Kernel
     Thread.current.__sleep(duration)
     ((Task.tick - started) / 1000.0).round
   rescue ArgumentError, TypeError => e
-    e.set_backtrace(caller)
+    e.__set_locations(caller_locations)
     ::Kernel.raise e
   end
 

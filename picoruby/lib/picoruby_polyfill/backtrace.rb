@@ -1,4 +1,14 @@
 module PicorubyPolyfillBacktrace
+  CORE_METHODS = "#{__dir__}/"
+
+  def self.without_core_methods(locations)
+    locations.reject { |location| location.path.start_with?(CORE_METHODS) }
+  end
+
+  def self.levels(locations)
+    [locations.first] + without_core_methods(locations.drop(1))
+  end
+
   def self.format(line)
     return line unless String === line
     return line if line.start_with?("(unknown):")
@@ -12,7 +22,7 @@ module PicorubyPolyfillBacktrace
   end
 
   def self.format_all(lines)
-    lines && lines.map { |line| format(line) }
+    lines && lines.reject { |line| String === line && line.start_with?(CORE_METHODS) }.map { |line| format(line) }
   end
 
   def self.select(lines, args)
@@ -32,14 +42,17 @@ module PicorubyPolyfillBacktrace
 end
 
 module Kernel
-  alias __caller_without_format caller
-
   def caller(*args)
-    lines = PicorubyPolyfillBacktrace.format_all(__caller_without_format(1))
+    lines = PicorubyPolyfillBacktrace.levels(__caller_locations_with_core_methods(1)).map(&:to_s)
     PicorubyPolyfillBacktrace.select(lines, args)
   end
 
-  module_function :caller
+  def caller_locations(*args)
+    locations = PicorubyPolyfillBacktrace.levels(__caller_locations_with_core_methods(1))
+    PicorubyPolyfillBacktrace.select(locations, args)
+  end
+
+  module_function :caller, :caller_locations
 end
 
 class Exception
@@ -49,5 +62,37 @@ class Exception
     lines = __backtrace_without_format
     return lines if @__backtrace_given
     PicorubyPolyfillBacktrace.format_all(lines)
+  end
+
+  alias __backtrace_locations_of_vm backtrace_locations
+
+  def backtrace_locations
+    return @__backtrace_locations if @__backtrace_given || @__backtrace_locations
+    locations = __backtrace_locations_of_vm
+    locations = PicorubyPolyfillBacktrace.without_core_methods(locations) if locations
+    @__backtrace_locations = locations if locations && !frozen?
+    locations
+  end
+end
+
+class Thread::Backtrace::Location
+  alias __to_s_without_format to_s
+  alias __label_without_main label
+  alias __base_label_without_main base_label
+
+  def to_s
+    PicorubyPolyfillBacktrace.format(__to_s_without_format)
+  end
+
+  def inspect
+    to_s.inspect
+  end
+
+  def label
+    __label_without_main || "<main>"
+  end
+
+  def base_label
+    __base_label_without_main || "<main>"
   end
 end

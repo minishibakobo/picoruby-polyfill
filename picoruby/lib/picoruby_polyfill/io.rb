@@ -209,7 +209,7 @@ class IO
     PicorubyPolyfillLines.parse_mode(self, mode, extra)
   rescue Errno::EBADF
     error = Errno::EBADF.new
-    error.set_backtrace(caller)
+    error.__set_locations(caller_locations)
     raise error
   end
 

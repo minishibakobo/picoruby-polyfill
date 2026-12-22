@@ -19,7 +19,7 @@ module PicorubyPolyfillFileOps
     text = output.to_s.strip.split(": ").last.to_s
     klass = errno_class(text) || fallback
     error = klass.new(path, function)
-    error.set_backtrace(caller)
+    error.__set_locations(caller_locations)
     raise error
   end
 
@@ -68,7 +68,7 @@ module PicorubyPolyfillFileOps
       path = self.path(item)
       unless exists?(path, follow)
         error = Errno::ENOENT.new(path, function)
-        error.set_backtrace(caller)
+        error.__set_locations(caller_locations)
         raise error
       end
       next if owner.nil? && group.nil?
@@ -108,7 +108,7 @@ module PicorubyPolyfillFileOps
     parent = File.dirname(full)
     unless File.exist?(parent)
       error = Errno::ENOENT.new(missing_component(full), "realpath_rec")
-      error.set_backtrace(caller)
+      error.__set_locations(caller_locations)
       raise error
     end
     File.join(File.realpath(parent), File.basename(full))
@@ -122,17 +122,17 @@ class File
     pair = "(#{old}, #{new})"
     unless File.exist?(old) || File.symlink?(old)
       error = Errno::ENOENT.new(pair, "rb_file_s_link")
-      error.set_backtrace(caller)
+      error.__set_locations(caller_locations)
       raise error
     end
     if File.exist?(new) || File.symlink?(new)
       error = Errno::EEXIST.new(new, "syserr_fail2_in")
-      error.set_backtrace(caller)
+      error.__set_locations(caller_locations)
       raise error
     end
     if File.directory?(old)
       error = Errno::EPERM.new(pair, "rb_file_s_link")
-      error.set_backtrace(caller)
+      error.__set_locations(caller_locations)
       raise error
     end
     success, output = PicorubyPolyfillFileOps.run("ln", old, new)
@@ -149,13 +149,13 @@ class File
     parent = File.dirname(path)
     if File.exist?(path) || File.symlink?(path)
       error = Errno::EEXIST.new(path, "rb_file_s_mkfifo")
-      error.set_backtrace(caller)
+      error.__set_locations(caller_locations)
       raise error
     end
     unless File.directory?(parent)
       klass = File.exist?(parent) ? Errno::ENOTDIR : Errno::ENOENT
       error = klass.new(path, "rb_file_s_mkfifo")
-      error.set_backtrace(caller)
+      error.__set_locations(caller_locations)
       raise error
     end
     effective = mode & ~File.umask & 07777
@@ -182,12 +182,12 @@ class File
       path = PicorubyPolyfillFileOps.path(item)
       unless File.exist?(path) || File.symlink?(path)
         error = Errno::ENOENT.new(path, "apply2files")
-        error.set_backtrace(caller)
+        error.__set_locations(caller_locations)
         raise error
       end
       if !PicorubyPolyfillFileOps::BSD && File.symlink?(path)
         error = Errno::ENOTSUP.new(path, "apply2files")
-        error.set_backtrace(caller)
+        error.__set_locations(caller_locations)
         raise error
       end
       flags = PicorubyPolyfillFileOps::BSD ? ["-h"] : []
@@ -204,7 +204,7 @@ class File
       File.open(path, File::WRONLY) { |file| file.truncate(length) }
     rescue SystemCallError => error
       rebuilt = error.class.new(path, "rb_file_s_truncate")
-      rebuilt.set_backtrace(caller)
+      rebuilt.__set_locations(caller_locations)
       raise rebuilt
     end
     0
@@ -232,7 +232,7 @@ class File
     rescue SystemCallError => error
       raise error unless error.message.include?("apply2files")
       rebuilt = error.class.new(path, "rb_file_chown")
-      rebuilt.set_backtrace(caller)
+      rebuilt.__set_locations(caller_locations)
       raise rebuilt
     end
     0

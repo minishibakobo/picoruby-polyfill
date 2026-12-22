@@ -43,7 +43,7 @@ module PicorubyPolyfillErrnoContext
       rescue SystemCallError => error
         rebuilt = PicorubyPolyfillErrnoContext.rebuild(error, function, subject, args)
         raise error if rebuilt.equal?(error)
-        rebuilt.set_backtrace(caller)
+        rebuilt.__set_locations(caller_locations)
         raise rebuilt
       end
     end
@@ -99,7 +99,7 @@ class IO
   rescue Errno::EINVAL => error
     raise error if error.message.include?(" @ ") || !respond_to?(:path) || path.nil?
     rebuilt = Errno::EINVAL.new(path, "rb_io_seek")
-    rebuilt.set_backtrace(caller)
+    rebuilt.__set_locations(caller_locations)
     raise rebuilt
   end
 end

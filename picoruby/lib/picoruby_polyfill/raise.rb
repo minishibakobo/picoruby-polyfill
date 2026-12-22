@@ -1,9 +1,17 @@
 module PicorubyPolyfillRaise
   BACKTRACE_MESSAGE = "backtrace must be an Array of String or an Array of Thread::Backtrace::Location"
 
+  class << self
+    attr_accessor :on_raise
+  end
+
+  def self.locations?(trace)
+    Array === trace && !trace.empty? && trace.all? { |line| Thread::Backtrace::Location === line }
+  end
+
   def self.backtrace_error(trace)
     return nil if String === trace
-    return nil if Array === trace && trace.all? { |line| String === line }
+    return nil if Array === trace && (trace.all? { |line| String === line } || locations?(trace))
     TypeError.new(BACKTRACE_MESSAGE)
   end
 
@@ -27,14 +35,24 @@ class Exception
   def set_backtrace(trace)
     return nil if trace.nil?
     error = PicorubyPolyfillRaise.backtrace_error(trace)
-    raise error.class, error.message, caller if error
+    raise error.class, error.message, caller_locations if error
+    return __set_locations(trace) if PicorubyPolyfillRaise.locations?(trace)
+    @__backtrace_locations = backtrace_locations
     result = __set_backtrace_of_array(String === trace ? [trace] : trace)
     @__backtrace_given = true
     result
   end
 
+  def __set_locations(locations)
+    lines = locations.map(&:to_s)
+    __set_backtrace_of_array(lines)
+    @__backtrace_locations = locations
+    @__backtrace_given = true
+    lines
+  end
+
   def instance_variables
-    super - [:@__backtrace_given]
+    super - [:@__backtrace_given, :@__backtrace_locations, :@__bindings]
   end
 end
 
@@ -67,7 +85,8 @@ module Kernel
         end
       end
     end
-    exc.set_backtrace(caller) if exc.backtrace.nil? && !exc.frozen?
+    exc.__set_locations(caller_locations) if exc.backtrace.nil? && !exc.frozen?
+    PicorubyPolyfillRaise.on_raise.call(exc) if PicorubyPolyfillRaise.on_raise && Exception === exc
     if cause_given
       __raise_without_backtrace(exc, cause: opts[:cause])
     else

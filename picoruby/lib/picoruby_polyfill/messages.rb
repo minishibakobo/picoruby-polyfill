@@ -31,7 +31,7 @@ class BasicObject
     description = ::PicorubyPolyfillMessages.describe(self)
     text = ::PicorubyPolyfillMessages.defined_for?(self, name) ? "super: no superclass method '#{name}' for #{description}" : "undefined method '#{name}' for #{description}"
     error = ::NoMethodError.new(text, name, args, receiver: self)
-    error.set_backtrace(::Kernel.caller)
+    error.__set_locations(::Kernel.caller_locations)
     ::Kernel.raise error
   end
 end
@@ -43,7 +43,7 @@ module Kernel
     interval = args[0]
     if args.size == 1 && Numeric === interval && interval < 0
       error = ArgumentError.new("time interval must not be negative")
-      error.set_backtrace(caller)
+      error.__set_locations(caller_locations)
       raise error
     end
     __sleep_without_check(*args)
@@ -65,7 +65,7 @@ class Hash
     end
     return args[1] if args.size == 2
     error = KeyError.new("key not found: #{key.inspect}", receiver: self, key: key)
-    error.set_backtrace(caller)
+    error.__set_locations(caller_locations)
     raise error
   end
 
