@@ -50,9 +50,9 @@ module Syslog
       self
     end
 
-    def LOG_MASK(pri) = Syslog.send(:__wrap_int, 1 << (Syslog.send(:__int, pri) & 31))
+    def LOG_MASK(pri) = Syslog.send(:__wrap_int, 1 << (PicorubyPolyfillConvert.int(pri) & 31))
 
-    def LOG_UPTO(pri) = Syslog.send(:__wrap_int, (1 << ((Syslog.send(:__int, pri) + 1) & 31)) - 1)
+    def LOG_UPTO(pri) = Syslog.send(:__wrap_int, (1 << ((PicorubyPolyfillConvert.int(pri) + 1) & 31)) - 1)
   end
 
   module Constants
@@ -83,53 +83,8 @@ module Syslog
 
     def __wrap_int(value) = ((value + 2147483648) & 4294967295) - 2147483648
 
-    def __name_of(value)
-      if value.nil?
-        "nil"
-      elsif true.equal?(value)
-        "true"
-      elsif false.equal?(value)
-        "false"
-      else
-        value.class
-      end
-    end
-
-    def __int(value)
-      raise TypeError, "no implicit conversion from nil to integer" if value.nil?
-      if value.is_a?(Float)
-        unless value.finite? && value > -9223372036854775808.0 && value < 9223372036854775808.0
-          raise RangeError, "float #{format("%-.10g", value)} out of range of integer"
-        end
-        value = value.to_i
-      elsif !value.is_a?(Integer)
-        raise TypeError, "no implicit conversion of #{__name_of(value)} into Integer" unless value.respond_to?(:to_int)
-        converted = value.to_int
-        unless converted.is_a?(Integer)
-          raise TypeError, "can't convert #{value.class} to Integer (#{value.class}#to_int gives #{converted.class})"
-        end
-        value = converted
-      end
-      if value > 9223372036854775807 || value < -9223372036854775808
-        raise RangeError, "bignum too big to convert into 'long'"
-      end
-      raise RangeError, "integer #{value} too big to convert to 'int'" if value > 2147483647
-      raise RangeError, "integer #{value} too small to convert to 'int'" if value < -2147483648
-      value
-    end
-
-    def __str(value)
-      return value if value.is_a?(String)
-      raise TypeError, "no implicit conversion of #{__name_of(value)} into String" unless value.respond_to?(:to_str)
-      converted = value.to_str
-      unless converted.is_a?(String)
-        raise TypeError, "can't convert #{value.class} to String (#{value.class}#to_str gives #{converted.class})"
-      end
-      converted
-    end
-
     def __cstr(value)
-      value = __str(value)
+      value = PicorubyPolyfillConvert.string(value)
       raise ArgumentError, "string contains null byte" if value.include?("\0")
       value
     end
@@ -147,7 +102,7 @@ module Syslog
     def __emit(priority, args)
       raise ArgumentError, "no log message supplied" if args.empty?
       raise RuntimeError, "must open syslog before write" unless @@opened
-      text = format(__str(args[0]), *args[1, args.size - 1])
+      text = format(PicorubyPolyfillConvert.string(args[0]), *args[1, args.size - 1])
       nul = text.index("\0")
       text = text[0, nul] if nul
       facility = priority & 1016
@@ -171,8 +126,8 @@ module Syslog
     ident, options, facility = args
     ident = $0 if ident.nil?
     ident = Syslog.send(:__cstr, ident)
-    options = options.nil? ? Option::LOG_PID | Option::LOG_CONS : Syslog.send(:__int, options)
-    facility = facility.nil? ? Facility::LOG_USER : Syslog.send(:__int, facility)
+    options = options.nil? ? Option::LOG_PID | Option::LOG_CONS : PicorubyPolyfillConvert.int(options)
+    facility = facility.nil? ? Facility::LOG_USER : PicorubyPolyfillConvert.int(facility)
     @@ident = ident.dup
     @@options = options
     @@facility = facility
@@ -210,7 +165,7 @@ module Syslog
 
   def mask=(mask)
     raise RuntimeError, "must open syslog before setting log mask" unless @@opened
-    @@mask = Syslog.send(:__int, mask)
+    @@mask = PicorubyPolyfillConvert.int(mask)
     @@kept_mask = @@mask unless RUBY_PLATFORM.downcase.include?("darwin") || @@mask == 0
     mask
   end
@@ -219,7 +174,7 @@ module Syslog
     raise ArgumentError, "wrong number of arguments (given #{args.size}, expected 2+)" if args.size < 2
     priority = args.shift
     raise TypeError, "type mismatch: #{priority.class} given" unless priority.is_a?(Integer) && priority >= -4611686018427387904 && priority <= 4611686018427387903
-    Syslog.send(:__emit, Syslog.send(:__int, priority), args)
+    Syslog.send(:__emit, PicorubyPolyfillConvert.int(priority), args)
     self
   end
 

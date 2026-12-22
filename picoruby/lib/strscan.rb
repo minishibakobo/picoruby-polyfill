@@ -30,17 +30,8 @@ class StringScanner
   end
 
   def self.string_arg(value)
-    raise TypeError, "no implicit conversion of #{StringScanner.type_name(value)} into String" unless value.is_a?(String)
+    raise TypeError, "no implicit conversion of #{PicorubyPolyfillConvert.type_name(value)} into String" unless value.is_a?(String)
     value
-  end
-
-  def self.type_name(value)
-    case value
-    when nil then "nil"
-    when true then "true"
-    when false then "false"
-    else value.class.to_s
-    end
   end
 
   def fixed_anchor? = @fixed
@@ -64,7 +55,7 @@ class StringScanner
   alias pointer pos
 
   def pos=(value)
-    raise TypeError, "no implicit conversion of #{StringScanner.type_name(value)} into Integer" unless value.is_a?(Integer)
+    raise TypeError, "no implicit conversion of #{PicorubyPolyfillConvert.type_name(value)} into Integer" unless value.is_a?(Integer)
     size = @string.bytesize
     value += size if value < 0
     raise RangeError, "index out of range" if value < 0 || value > size
@@ -210,7 +201,7 @@ class StringScanner
       return nil if index < 0 || index >= count
       @md ? @md[index] : matched
     else
-      raise TypeError, "no implicit conversion of #{StringScanner.type_name(index)} into Integer"
+      raise TypeError, "no implicit conversion of #{PicorubyPolyfillConvert.type_name(index)} into Integer"
     end
   end
 
@@ -266,7 +257,7 @@ class StringScanner
     case pattern
     when Regexp then pattern
     when String then StringScanner.literal(pattern)
-    else raise TypeError, "no implicit conversion of #{StringScanner.type_name(pattern)} into String"
+    else raise TypeError, "no implicit conversion of #{PicorubyPolyfillConvert.type_name(pattern)} into String"
     end
   end
 

@@ -154,4 +154,7 @@ check("Digest::SHA384 and SHA512 digest bytes", [48, 64, "ASCII-8BIT", "ASCII-8B
   [Digest::SHA384.digest("abc").bytesize, Digest::SHA512.digest("abc").bytesize, Digest::SHA384.digest("abc").encoding.name, Digest::SHA512.digest("abc").encoding.name]
 end
 
+to_str = Object.new.tap { |object| object.define_singleton_method(:to_str) { "abc" } }
+check("Digest::MD5#update with to_str", Digest::MD5.hexdigest("abc")) { Digest::MD5.new.update(to_str).hexdigest }
+check_raises("Digest::MD5#update with nil", TypeError, "no implicit conversion of nil into String") { Digest::MD5.new.update(nil) }
 check_finish

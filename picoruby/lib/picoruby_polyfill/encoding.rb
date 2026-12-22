@@ -22,24 +22,7 @@ module Encoding
     @default_internal = encoding.nil? ? nil : __encoding_from(encoding)
   end
 
-  def self.__encoding_from(value)
-    unless String === value
-      unless value.respond_to?(:to_str)
-        name = if value.nil?
-          "nil"
-        elsif true.equal?(value)
-          "true"
-        elsif false.equal?(value)
-          "false"
-        else
-          value.class
-        end
-        raise TypeError, "no implicit conversion of #{name} into String"
-      end
-      value = value.to_str
-    end
-    find(value)
-  end
+  def self.__encoding_from(value) = find(PicorubyPolyfillConvert.string(value))
 
   private_class_method :__encoding_from
 

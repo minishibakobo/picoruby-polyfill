@@ -2,7 +2,7 @@ require "mbedtls"
 
 module Digest
   def hexencode(str)
-    raise TypeError, "no implicit conversion of #{str.class} into String" unless str.is_a?(String)
+    str = PicorubyPolyfillConvert.string(str)
     str.unpack("H*")[0]
   end
   module_function :hexencode
@@ -92,7 +92,7 @@ module Digest
     end
 
     def update(str)
-      raise TypeError, "no implicit conversion of #{str.class} into String" unless str.is_a?(String)
+      str = PicorubyPolyfillConvert.string(str)
       @buffer << str
       self
     end

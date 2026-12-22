@@ -40,16 +40,8 @@ module Etc
 
   def self.shell_quote(str) = "'" + str.gsub("'") { "'\\''" } + "'"
 
-  def self.integer_arg(value)
-    return value if value.is_a?(Integer)
-    return value.to_i if value.is_a?(Float)
-    raise TypeError, "no implicit conversion of #{value.nil? ? 'nil' : value.class} into Integer"
-  end
-
   def self.string_arg(value)
-    unless value.is_a?(String)
-      raise TypeError, "no implicit conversion of #{value.nil? ? 'nil' : value.class} into String"
-    end
+    value = PicorubyPolyfillConvert.string(value)
     raise ArgumentError, "string contains null byte" if value.include?("\0")
     value
   end
@@ -62,7 +54,7 @@ module Etc
   end
 
   def self.getpwuid(uid = Process.uid)
-    uid = integer_arg(uid)
+    uid = PicorubyPolyfillConvert.integer(uid)
     found = records("user", "uid", unsigned_id(uid)).first
     raise ArgumentError, "can't find user for #{signed_id(uid)}" unless found
     passwd_entry(found)
@@ -76,7 +68,7 @@ module Etc
   end
 
   def self.getgrgid(gid = Process.gid)
-    gid = integer_arg(gid)
+    gid = PicorubyPolyfillConvert.integer(gid)
     found = records("group", "gid", unsigned_id(gid)).first
     raise ArgumentError, "can't find group for #{signed_id(gid)}" unless found
     group_entry(found)
@@ -170,8 +162,7 @@ module Etc
   end
 
   def self.sysconf(name)
-    raise TypeError, "no implicit conversion from nil to integer" if name.nil?
-    name = integer_arg(name)
+    name = PicorubyPolyfillConvert.int(name)
     return SYSCONF_FIXED[name] if SYSCONF_FIXED.key?(name)
     return @sysconf_values[name] if @sysconf_values.key?(name)
     value = sysconf_lookup(name)
@@ -188,7 +179,7 @@ module Etc
   end
 
   def self.confstr(name)
-    name = integer_arg(name)
+    name = PicorubyPolyfillConvert.int(name)
     return CONFSTR_FIXED[name] if CONFSTR_FIXED.key?(name)
     conf_name = CONFSTR_NAMES[name]
     raise invalid_argument("confstr") unless conf_name

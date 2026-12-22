@@ -213,14 +213,7 @@ class Oga::XML::Lexer
 
   def advance_native(data_block)
     html_p = html? == true
-    data = data_block
-    unless data.is_a?(String)
-      unless data.respond_to?(:to_str)
-        shown = data.nil? ? "nil" : data == true ? "true" : data == false ? "false" : data.class.to_s
-        raise TypeError, "no implicit conversion of #{shown} into String"
-      end
-      data = data.to_str
-    end
+    data = PicorubyPolyfillConvert.string(data_block)
     raise ArgumentError, "string contains null byte" if data.include?("\0")
 
     actions = LIBOGA_ACTIONS

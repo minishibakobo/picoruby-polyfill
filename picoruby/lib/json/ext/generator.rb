@@ -148,8 +148,7 @@ module JSON
               result = object.to_s
               unless String === result
                 raise TypeError, "wrong argument type #{result.nil? ? 'nil' : result.class} (expected String)" unless V31
-                raise TypeError, "no implicit conversion of #{result.nil? ? 'nil' : result.class} into String" unless result.respond_to?(:to_str)
-                result = result.to_str
+                result = PicorubyPolyfillConvert.string(result)
               end
               generate_string(buffer, result)
             end
@@ -870,7 +869,7 @@ module JSON
             raise TypeError, "as_json must be a Proc" unless Proc === converted
             return converted
           end
-          raise TypeError, "no implicit conversion of #{value.nil? ? 'nil' : value.class} into Proc" unless value.respond_to?(:to_proc)
+          raise TypeError, "no implicit conversion of #{PicorubyPolyfillConvert.type_name(value)} into Proc" unless value.respond_to?(:to_proc)
           value.to_proc
         end
 

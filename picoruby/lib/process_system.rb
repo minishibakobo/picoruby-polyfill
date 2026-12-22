@@ -56,7 +56,7 @@ module PicorubyPolyfillProcess
   def self.pgroup(value)
     return nil if value.nil? || value == false
     return 0 if value == true
-    raise TypeError, "no implicit conversion of #{value.class} into Integer" unless Integer === value
+    value = PicorubyPolyfillConvert.int(value)
     raise ArgumentError, "negative process group ID : #{value}" if value < 0
     value
   end

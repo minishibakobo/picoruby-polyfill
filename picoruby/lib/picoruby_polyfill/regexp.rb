@@ -44,27 +44,15 @@ class MatchData
         group_names.each { result[it.to_sym] = self[it] }
         return result
       end
-      raise TypeError, "wrong argument type #{MatchData.__type_name(keys)} (expected Array)" unless keys.is_a?(Array)
+      raise TypeError, "wrong argument type #{PicorubyPolyfillConvert.type_name(keys)} (expected Array)" unless keys.is_a?(Array)
       return {} if group_names.size < keys.size
       result = {}
       keys.each do |key|
-        raise TypeError, "wrong argument type #{MatchData.__type_name(key)} (expected Symbol)" unless key.is_a?(Symbol)
+        raise TypeError, "wrong argument type #{PicorubyPolyfillConvert.type_name(key)} (expected Symbol)" unless key.is_a?(Symbol)
         return result unless group_names.include?(key.to_s)
         result[key] = self[key]
       end
       result
-    end
-  end
-
-  def self.__type_name(value)
-    if value.nil?
-      "nil"
-    elsif true.equal?(value)
-      "true"
-    elsif false.equal?(value)
-      "false"
-    else
-      value.class
     end
   end
 end
@@ -105,11 +93,7 @@ class Regexp
     if pattern.is_a?(Regexp)
       source = pattern.source
     else
-      unless pattern.is_a?(String)
-        raise TypeError, "no implicit conversion of #{MatchData.__type_name(pattern)} into String" unless pattern.respond_to?(:to_str)
-        pattern = pattern.to_str
-      end
-      source = pattern
+      source = PicorubyPolyfillConvert.string(pattern)
       Regexp.new(source, options)
     end
     !__nonlinear_source?(source)
@@ -163,11 +147,7 @@ class Regexp
       encoding_probe = nil
       raise ArgumentError, "unknown regexp option: #{option}" if option.is_a?(String) && option.chars.any? { !"imxunes".include?(it) }
       if args.size.between?(1, 2) && !source.is_a?(Regexp)
-        unless source.is_a?(String)
-          raise TypeError, "no implicit conversion of #{MatchData.__type_name(source)} into String" unless source.respond_to?(:to_str)
-          source = source.to_str
-        end
-        source = source.dup
+        source = PicorubyPolyfillConvert.string(source).dup
         expanded = Regexp.__expand_grapheme_clusters(source)
         unless expanded == source
           original = source.freeze

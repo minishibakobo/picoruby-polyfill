@@ -2,44 +2,16 @@ module PicorubyPolyfillEnv
   SOURCE = ENV
   HASH = SOURCE.send(:_hash)
 
-  def self.describe(value)
-    if value.nil?
-      "nil"
-    elsif true.equal?(value)
-      "true"
-    elsif false.equal?(value)
-      "false"
-    else
-      value.class
-    end
-  end
-
-  def self.to_string(value)
-    return value if String === value
-    raise TypeError, "no implicit conversion of #{describe(value)} into String" unless value.respond_to?(:to_str)
-    converted = value.to_str
-    raise TypeError, "can't convert #{value.class} to String (#{value.class}#to_str gives #{converted.class})" unless String === converted
-    converted
-  end
-
   def self.name(value)
-    text = to_string(value)
+    text = PicorubyPolyfillConvert.string(value)
     raise ArgumentError, "bad environment variable name: contains null byte" if text.include?("\0")
     text
   end
 
   def self.text(value)
-    text = to_string(value)
+    text = PicorubyPolyfillConvert.string(value)
     raise ArgumentError, "bad environment variable value: contains null byte" if text.include?("\0")
     text
-  end
-
-  def self.to_hash(value)
-    return value if Hash === value
-    raise TypeError, "no implicit conversion of #{describe(value)} into Hash" unless value.respond_to?(:to_hash)
-    converted = value.to_hash
-    raise TypeError, "can't convert #{value.class} to Hash (#{value.class}#to_hash gives #{converted.class})" unless Hash === converted
-    converted
   end
 
   def self.set(name, value)
@@ -92,12 +64,12 @@ class << env
 
   def value?(value)
     return nil unless String === value || value.respond_to?(:to_str)
-    PicorubyPolyfillEnv::HASH.value?(PicorubyPolyfillEnv.to_string(value))
+    PicorubyPolyfillEnv::HASH.value?(PicorubyPolyfillConvert.string(value))
   end
 
   alias has_value? value?
 
-  def key(value) = PicorubyPolyfillEnv::HASH.key(PicorubyPolyfillEnv.to_string(value))
+  def key(value) = PicorubyPolyfillEnv::HASH.key(PicorubyPolyfillConvert.string(value))
 
   def keys = PicorubyPolyfillEnv::HASH.keys
 
@@ -129,7 +101,7 @@ class << env
 
   def rassoc(value)
     return nil unless String === value || value.respond_to?(:to_str)
-    content = PicorubyPolyfillEnv.to_string(value)
+    content = PicorubyPolyfillConvert.string(value)
     PicorubyPolyfillEnv::HASH.each { |key, current| return [key, current] if current == content }
     nil
   end
@@ -234,7 +206,7 @@ class << env
 
   def update(*hashes)
     hashes.each do |argument|
-      PicorubyPolyfillEnv.to_hash(argument).to_a.each do |key, value|
+      PicorubyPolyfillConvert.hash(argument).to_a.each do |key, value|
         if block_given? && PicorubyPolyfillEnv::HASH.key?(PicorubyPolyfillEnv.name(key))
           value = yield(key, PicorubyPolyfillEnv::HASH[key], value)
         end
@@ -247,7 +219,7 @@ class << env
   alias merge! update
 
   def replace(argument)
-    hash = PicorubyPolyfillEnv.to_hash(argument)
+    hash = PicorubyPolyfillConvert.hash(argument)
     stale = PicorubyPolyfillEnv::HASH.keys
     hash.to_a.each do |key, value|
       PicorubyPolyfillEnv.set(key, value)

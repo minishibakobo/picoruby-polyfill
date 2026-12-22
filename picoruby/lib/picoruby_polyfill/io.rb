@@ -1,29 +1,5 @@
 module PicorubyPolyfillLines
-  def self.integer(value)
-    return value if Integer === value
-    unless value.respond_to?(:to_int)
-      name = if value.nil?
-        "nil"
-      elsif true.equal?(value)
-        "true"
-      elsif false.equal?(value)
-        "false"
-      else
-        value.class
-      end
-      raise TypeError, "no implicit conversion of #{name} into Integer"
-    end
-    value.to_int
-  end
-
-  def self.separator(value)
-    return value if value.nil? || String === value
-    unless value.respond_to?(:to_str)
-      name = true.equal?(value) ? "true" : (false.equal?(value) ? "false" : value.class)
-      raise TypeError, "no implicit conversion of #{name} into String"
-    end
-    value.to_str
-  end
+  def self.separator(value) = value.nil? ? nil : PicorubyPolyfillConvert.string(value)
 
   def self.arguments(args)
     separator = $/ || "\n"
@@ -35,11 +11,11 @@ module PicorubyPolyfillLines
       if argument.nil? || String === argument || argument.respond_to?(:to_str)
         separator = separator(argument)
       else
-        limit = integer(argument)
+        limit = PicorubyPolyfillConvert.integer(argument)
       end
     when 2
       separator = separator(args[0])
-      limit = args[1].nil? ? nil : integer(args[1])
+      limit = args[1].nil? ? nil : PicorubyPolyfillConvert.integer(args[1])
     else
       raise ArgumentError, "wrong number of arguments (given #{args.size}, expected 0..2)"
     end
@@ -178,16 +154,10 @@ module PicorubyPolyfillLines
 
   def self.copy_source(source, offset)
     return [source, false] if source.respond_to?(:read) || source.respond_to?(:readpartial)
-    path = source.respond_to?(:to_path) ? source.to_path : PicorubyPolyfillLines.string(source)
+    path = source.respond_to?(:to_path) ? source.to_path : PicorubyPolyfillConvert.string(source)
     file = File.open(path, "rb")
     file.seek(offset) if offset
     [file, true]
-  end
-
-  def self.string(value)
-    return value if String === value
-    raise TypeError, "no implicit conversion of #{value.nil? ? "nil" : value.class} into String" unless value.respond_to?(:to_str)
-    value.to_str
   end
 end
 
@@ -250,7 +220,7 @@ class IO
 
   def lineno=(number)
     raise IOError, "closed stream" if closed?
-    @__lineno = PicorubyPolyfillLines.integer(number)
+    @__lineno = PicorubyPolyfillConvert.integer(number)
   end
 
   def rewind
@@ -260,10 +230,10 @@ class IO
   end
 
   def readpartial(length, buffer = nil)
-    length = PicorubyPolyfillLines.integer(length)
+    length = PicorubyPolyfillConvert.integer(length)
     raise ArgumentError, "negative length #{length} given" if length < 0
     unless buffer.nil?
-      buffer = PicorubyPolyfillLines.string(buffer)
+      buffer = PicorubyPolyfillConvert.string(buffer)
       buffer.replace("")
     end
     return buffer || "" if length == 0
@@ -336,7 +306,7 @@ class IO
     output = destination
     close_output = false
     unless destination.respond_to?(:write)
-      path = destination.respond_to?(:to_path) ? destination.to_path : PicorubyPolyfillLines.string(destination)
+      path = destination.respond_to?(:to_path) ? destination.to_path : PicorubyPolyfillConvert.string(destination)
       output = File.open(path, "wb")
       close_output = true
     end

@@ -120,8 +120,8 @@ class Date
     end
 
     def _strptime(str, fmt = "%F")
-      str = Calc.string_value(str)
-      fmt = Calc.string_value(fmt)
+      str = PicorubyPolyfillConvert.string(str)
+      fmt = PicorubyPolyfillConvert.string(fmt)
       Calc.strptime(str, fmt)
     end
 
@@ -665,7 +665,7 @@ class Date
   end
 
   def strftime(fmt = "%F")
-    fmt = Calc.string_value(fmt)
+    fmt = PicorubyPolyfillConvert.string(fmt)
     Calc.strftime_top(self, fmt)
   end
 

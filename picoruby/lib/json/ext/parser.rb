@@ -574,14 +574,7 @@ module JSON
       end
 
       def parse(source)
-        unless String === source
-          if source.respond_to?(:to_str)
-            source = source.to_str
-          else
-            name = source.nil? ? "nil" : (source == true ? "true" : (source == false ? "false" : source.class))
-            raise TypeError, "no implicit conversion of #{name} into String"
-          end
-        end
+        source = PicorubyPolyfillConvert.string(source)
         source = source.dup.force_encoding(Encoding::UTF_8) unless source.encoding == Encoding::UTF_8
         Run.new(source, @options).parse
       end

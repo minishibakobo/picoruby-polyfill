@@ -5,27 +5,7 @@ module PicorubyPolyfillExit
   def self.status(value)
     return 0 if true.equal?(value)
     return 1 if false.equal?(value)
-    return value if Integer === value
-    raise TypeError, "no implicit conversion from nil to integer" if value.nil?
-    raise TypeError, "no implicit conversion of #{value.class} into Integer" unless value.respond_to?(:to_int)
-    value.to_int
-  end
-
-  def self.string(value)
-    return value if String === value
-    unless value.respond_to?(:to_str)
-      name = if value.nil?
-        "nil"
-      elsif true.equal?(value)
-        "true"
-      elsif false.equal?(value)
-        "false"
-      else
-        value.class
-      end
-      raise TypeError, "no implicit conversion of #{name} into String"
-    end
-    value.to_str
+    PicorubyPolyfillConvert.int(value)
   end
 
   def self.arity(args)
@@ -100,7 +80,7 @@ module Kernel
       $stderr.write(error.full_message) if error
       message = "exit"
     else
-      message = PicorubyPolyfillExit.string(args[0])
+      message = PicorubyPolyfillConvert.string(args[0])
       $stderr.puts(message)
     end
     PicorubyPolyfillExit.terminate(1, message)

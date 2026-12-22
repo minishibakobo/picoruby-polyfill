@@ -21,18 +21,9 @@ module PicorubyPolyfillFileOps
     raise klass.new(path, function)
   end
 
-  def self.integer(value)
-    return value if Integer === value
-    return value.to_i if Float === value
-    if String === value
-      raise TypeError, "no implicit conversion of String into Integer"
-    end
-    PicorubyPolyfillLines.integer(value)
-  end
-
   def self.identity(value)
     return nil if value.nil?
-    number = integer(value)
+    number = PicorubyPolyfillConvert.integer(value)
     number < 0 ? nil : number
   end
 
@@ -73,7 +64,7 @@ module PicorubyPolyfillFileOps
     return value.to_i if Float === value
     raise TypeError, BSD ? "no implicit conversion from string" : "no implicit conversion of String into Integer" if String === value
     raise TypeError, "no implicit conversion from nil to integer" if value.nil?
-    PicorubyPolyfillLines.integer(value)
+    PicorubyPolyfillConvert.integer(value)
   end
 
   def self.missing_component(full)
@@ -125,7 +116,7 @@ class File
       raise ArgumentError, "wrong number of arguments (given #{args.size}, expected 1..2)"
     end
     path = PicorubyPolyfillFileOps.path(args[0])
-    mode = args.size == 2 ? PicorubyPolyfillFileOps.integer(args[1]) : 0666
+    mode = args.size == 2 ? PicorubyPolyfillConvert.integer(args[1]) : 0666
     parent = File.dirname(path)
     if File.exist?(path) || File.symlink?(path)
       raise Errno::EEXIST.new(path, "rb_file_s_mkfifo")
@@ -152,7 +143,7 @@ class File
 
   def self.lchmod(*args)
     raise ArgumentError, "wrong number of arguments (given 0, expected 1+)" if args.empty?
-    mode = PicorubyPolyfillFileOps.integer(args[0])
+    mode = PicorubyPolyfillConvert.integer(args[0])
     paths = args.drop(1)
     paths.each do |item|
       path = PicorubyPolyfillFileOps.path(item)
@@ -191,7 +182,7 @@ class File
 
   def chmod(mode)
     raise IOError, "closed stream" if closed?
-    File.chmod(PicorubyPolyfillFileOps.integer(mode), path)
+    File.chmod(PicorubyPolyfillConvert.integer(mode), path)
     0
   end
 

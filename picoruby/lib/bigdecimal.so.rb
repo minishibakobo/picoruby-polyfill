@@ -184,23 +184,8 @@ class BigDecimal < Numeric
         elsif Numeric === v && v.respond_to?(:to_i)
           v.to_i
         else
-          raise TypeError, "no implicit conversion of #{type_name(v)} into Integer"
+          raise TypeError, "no implicit conversion of #{PicorubyPolyfillConvert.type_name(v)} into Integer"
         end
-      end
-    end
-
-    def self.to_str(v)
-      return v if String === v
-      raise TypeError, "no implicit conversion of #{type_name(v)} into String" unless v.respond_to?(:to_str)
-      v.to_str
-    end
-
-    def self.type_name(v)
-      case v
-      when nil, true, false
-        v.inspect
-      else
-        v.class.name
       end
     end
 
@@ -1087,7 +1072,7 @@ class BigDecimal < Numeric
     end
 
     def interpret_loosely(str)
-      str = Impl.to_str(str)
+      str = PicorubyPolyfillConvert.string(str)
       nul = str.index("\0")
       str = str[0, nul] unless nul.nil?
       Impl.check_exception(Impl.parse(str, false, true))
@@ -1126,7 +1111,7 @@ class BigDecimal < Numeric
     def double_fig = 16
 
     def _load(str)
-      str = Impl.to_str(str)
+      str = PicorubyPolyfillConvert.string(str)
       i = 0
       while i < str.size
         ch = str[i]

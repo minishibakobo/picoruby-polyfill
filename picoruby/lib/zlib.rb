@@ -209,13 +209,6 @@ module Zlib
     LEVEL_CHAIN = [0, 4, 8, 32, 16, 32, 128, 256, 1024, 1024]
     LEVEL_NICE = [0, 8, 16, 32, 16, 32, 128, 128, 258, 258]
 
-    def self.str(x)
-      return x if x.is_a?(String)
-      return x.to_str if x.respond_to?(:to_str)
-      name = x.nil? ? "nil" : (x == true ? "true" : (x == false ? "false" : x.class.to_s))
-      raise TypeError, "no implicit conversion of #{name} into String"
-    end
-
     def self.crc32_range(crc, bytes, from, to)
       t = CRC_TABLE
       c = crc ^ 0xffffffff
@@ -451,12 +444,12 @@ module Zlib
 
   def self.crc32(str = nil, crc = 0)
     return 0 if str.nil?
-    Impl.crc32_str(crc & 0xffffffff, Impl.str(str))
+    Impl.crc32_str(crc & 0xffffffff, PicorubyPolyfillConvert.string(str))
   end
 
   def self.adler32(str = nil, adler = 1)
     return 1 if str.nil?
-    Impl.adler32_str(adler & 0xffffffff, Impl.str(str))
+    Impl.adler32_str(adler & 0xffffffff, PicorubyPolyfillConvert.string(str))
   end
 
   def self.crc_table = Impl::CRC_TABLE.dup
@@ -507,7 +500,7 @@ module Zlib
   def self.inflate(src) = Inflate.inflate(src)
 
   def self.gzip(src, level: nil, strategy: nil)
-    src = Impl.str(src)
+    src = PicorubyPolyfillConvert.string(src)
     lv = level.nil? ? DEFAULT_COMPRESSION : level
     z = Deflate.new(lv, -MAX_WBITS, DEF_MEM_LEVEL, strategy)
     body = z.deflate(src, FINISH)
@@ -519,7 +512,7 @@ module Zlib
   end
 
   def self.gunzip(src)
-    raw = Impl.str(src)
+    raw = PicorubyPolyfillConvert.string(src)
     info = Impl.parse_gzip_header(raw, "unexpected end of string", "unexpected end of string")
     z = Inflate.new(-MAX_WBITS)
     out = z.inflate(raw.byteslice(info[:length], raw.bytesize - info[:length]))
@@ -611,7 +604,7 @@ module Zlib
     CHUNK = 4096
 
     def self.deflate(src, level = DEFAULT_COMPRESSION)
-      src = Impl.str(src)
+      src = PicorubyPolyfillConvert.string(src)
       z = new(level)
       r = z.deflate(src, FINISH)
       z.close
@@ -672,7 +665,7 @@ module Zlib
     def deflate(src, flush = NO_FLUSH)
       ready!
       flush = FINISH if src.nil?
-      src = src.nil? ? "" : Impl.str(src)
+      src = src.nil? ? "" : PicorubyPolyfillConvert.string(src)
       check_flush(flush)
       raise StreamError, "stream error" if @finished && (!src.empty? || (flush != NO_FLUSH && flush != FINISH))
       write_input(src)
@@ -687,7 +680,7 @@ module Zlib
 
     def <<(src)
       ready!
-      src = Impl.str(src)
+      src = PicorubyPolyfillConvert.string(src)
       raise StreamError, "stream error" if @finished && !src.empty?
       write_input(src)
       run(NO_FLUSH)
@@ -717,7 +710,7 @@ module Zlib
 
     def set_dictionary(dict)
       ready!
-      dict = Impl.str(dict)
+      dict = PicorubyPolyfillConvert.string(dict)
       raise StreamError, "stream error" if @mode == :gzip || @header_done
       @dict_id = Impl.adler32_str(1, dict) if @mode == :zlib
       make_tables(0, false)
@@ -1135,7 +1128,7 @@ module Zlib
     DRAIN = 4096
 
     def self.inflate(src)
-      src = Impl.str(src)
+      src = PicorubyPolyfillConvert.string(src)
       z = new
       r = z.inflate(src)
       done = z.finished?
@@ -1204,7 +1197,7 @@ module Zlib
     def inflate(src, buffer: nil)
       ready!
       return finish if src.nil?
-      src = Impl.str(src)
+      src = PicorubyPolyfillConvert.string(src)
       if @finished
         @out << src
         r = "".b
@@ -1223,7 +1216,7 @@ module Zlib
 
     def <<(src)
       ready!
-      src = Impl.str(src)
+      src = PicorubyPolyfillConvert.string(src)
       if @finished
         @out << src
       else
@@ -1236,14 +1229,14 @@ module Zlib
 
     def add_dictionary(dict)
       ready!
-      dict = Impl.str(dict)
+      dict = PicorubyPolyfillConvert.string(dict)
       @dictionaries[Impl.adler32_str(1, dict)] = dict
       self
     end
 
     def set_dictionary(dict)
       ready!
-      dict = Impl.str(dict)
+      dict = PicorubyPolyfillConvert.string(dict)
       if @state == :dict_wait
         raise DataError, "data error" if Impl.adler32_str(1, dict) != @dictid
         load_dictionary(dict)
@@ -1258,7 +1251,7 @@ module Zlib
 
     def sync(src)
       ready!
-      src = Impl.str(src)
+      src = PicorubyPolyfillConvert.string(src)
       data = @inbuf[@ip..].pack("C*")
       data << @instr.byteslice(@spos, @instr.bytesize - @spos)
       data << src.b
@@ -1941,14 +1934,14 @@ module Zlib
     def orig_name=(name)
       ensure_open
       raise GzipFile::Error, "header is already written" if @header_done
-      @orig_name = Impl.str(name).b
+      @orig_name = PicorubyPolyfillConvert.string(name).b
       name
     end
 
     def comment=(text)
       ensure_open
       raise GzipFile::Error, "header is already written" if @header_done
-      @comment = Impl.str(text).b
+      @comment = PicorubyPolyfillConvert.string(text).b
       text
     end
 

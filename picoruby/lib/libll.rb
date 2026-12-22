@@ -15,12 +15,12 @@ class LL::DriverConfig
   end
 
   def rules_native=(array)
-    @__ll_rules = array.map { |row| row.map { __ll_int(it) } }
+    @__ll_rules = array.map { |row| row.map { PicorubyPolyfillConvert.int(it) } }
     nil
   end
 
   def table_native=(array)
-    @__ll_table = array.map { |row| row.map { __ll_int(it) } }
+    @__ll_table = array.map { |row| row.map { PicorubyPolyfillConvert.int(it) } }
     nil
   end
 
@@ -29,37 +29,11 @@ class LL::DriverConfig
     arg_amounts = []
     array.each do |row|
       names << row[0]
-      arg_amounts << __ll_int(row[1])
+      arg_amounts << PicorubyPolyfillConvert.int(row[1])
     end
     @__ll_action_names = names
     @__ll_action_arg_amounts = arg_amounts
     nil
-  end
-
-  private
-
-  def __ll_int(value)
-    if value.is_a?(Float)
-      if value.nan? || value.infinite? || value >= 9223372036854775808.0 || value <= -9223372036854775808.0
-        raise RangeError, "float #{format('%-.10g', value)} out of range of integer"
-      end
-      value = value.to_i
-    elsif !value.is_a?(Integer)
-      if value.nil?
-        raise TypeError, "no implicit conversion from nil to integer"
-      elsif value == true || value == false
-        raise TypeError, "no implicit conversion of #{value} into Integer"
-      elsif !value.respond_to?(:to_int)
-        raise TypeError, "no implicit conversion of #{value.class} into Integer"
-      end
-      value = value.to_int
-    end
-    if value > 2147483647
-      raise RangeError, "integer #{value} too big to convert to 'int'"
-    elsif value < -2147483648
-      raise RangeError, "integer #{value} too small to convert to 'int'"
-    end
-    value
   end
 end
 

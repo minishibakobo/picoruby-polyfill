@@ -38,7 +38,7 @@ class StringIO
   def string = @st.string
 
   def string=(str)
-    str = __to_string(str)
+    str = PicorubyPolyfillConvert.string(str)
     st = @st
     st.pos = 0
     st.lineno = 0
@@ -265,7 +265,7 @@ class StringIO
     if Integer === c
       bytes = (@st.enc || @st.string.encoding).to_s == "UTF-8" ? c.chr("UTF-8") : c.chr
     else
-      bytes = __to_string(c)
+      bytes = PicorubyPolyfillConvert.string(c)
     end
     __unget_bytes(bytes)
   end
@@ -276,7 +276,7 @@ class StringIO
     if Integer === b
       bytes = (b & 0xff).chr
     else
-      bytes = __to_string(b)
+      bytes = PicorubyPolyfillConvert.string(b)
     end
     __unget_bytes(bytes)
   end
@@ -403,7 +403,7 @@ class StringIO
 
   def __setup(args, opts)
     raise ArgumentError, "wrong number of arguments (given #{args.size}, expected 0..2)" if args.size > 2
-    string = args.empty? ? +"" : __to_string(args[0])
+    string = args.empty? ? +"" : PicorubyPolyfillConvert.string(args[0])
     mode = args.size > 1 ? args[1] : opts[:mode]
     readable = writable = append = trunc = false
     enc = nil
@@ -452,12 +452,6 @@ class StringIO
     st.append = append
     st.enc = enc
     @st = st
-  end
-
-  def __to_string(obj)
-    return obj if String === obj
-    return obj.to_str if obj.respond_to?(:to_str)
-    raise TypeError, "no implicit conversion of #{obj.class} into String"
   end
 
   def __enc_name(enc)
@@ -546,10 +540,10 @@ class StringIO
       elsif Integer === a
         limit = a
       else
-        sep = __to_string(a)
+        sep = PicorubyPolyfillConvert.string(a)
       end
     when 2
-      sep = args[0].nil? ? nil : __to_string(args[0])
+      sep = args[0].nil? ? nil : PicorubyPolyfillConvert.string(args[0])
       limit = args[1]
     else
       raise ArgumentError, "wrong number of arguments (given #{args.size}, expected 0..2)"

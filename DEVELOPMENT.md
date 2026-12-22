@@ -29,6 +29,8 @@ In the same way, on a PicoRuby that defines `NokogiriNative` the `require` of `n
 
 The C extension of bindex (`skiptrace/internal/cruby`) takes the bindings of all frames whenever an error is raised, which the development error pages of Rails use. bindex requires it only when `RUBY_ENGINE` is `ruby`. On a PicoRuby that defines `FrameNative`, `picoruby_polyfill/skiptrace_native.rb` is loaded with bindex's `skiptrace/location` instead, and sets `PicorubyPolyfillRaise.on_raise`, which `Kernel#raise` calls. Without bindex no error takes bindings.
 
+An argument that CRuby converts with `to_str`, `to_int` or `to_hash` goes through `PicorubyPolyfillConvert` (`picoruby_polyfill/implicit_conversion.rb`), which raises the `TypeError` and `RangeError` of CRuby's `StringValue`, `NUM2LONG` and `NUM2INT`.
+
 `Kernel#caller`, `Kernel#caller_locations` and the backtrace of an error leave out the frames whose file is in `picoruby/lib`, since the methods there are C functions in CRuby. To see these frames while working on the polyfill, call `__caller_locations_with_core_methods`.
 
 

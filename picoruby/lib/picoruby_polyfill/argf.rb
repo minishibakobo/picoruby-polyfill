@@ -16,8 +16,6 @@ module PicorubyPolyfillArgf
     end
   end
 
-  def self.integer(value) = PicorubyPolyfillLines.integer(value)
-
   def self.getline(io, args, chomp) = PicorubyPolyfillLines.getline(io, args, chomp)
 
   def self.close(state)
@@ -108,9 +106,9 @@ module PicorubyPolyfillArgf
   end
 
   def self.read(state, length, buffer)
-    length = integer(length) unless length.nil?
+    length = PicorubyPolyfillConvert.integer(length) unless length.nil?
     unless buffer.nil?
-      buffer = to_string(buffer)
+      buffer = PicorubyPolyfillConvert.string(buffer)
       buffer.replace("")
     end
     result = buffer
@@ -137,15 +135,9 @@ module PicorubyPolyfillArgf
     end
   end
 
-  def self.to_string(value)
-    return value if String === value
-    raise TypeError, "no implicit conversion of #{value.nil? ? "nil" : value.class} into String" unless value.respond_to?(:to_str)
-    value.to_str
-  end
-
   def self.partial(state, length, buffer, exception)
-    length = integer(length)
-    buffer = to_string(buffer) unless buffer.nil?
+    length = PicorubyPolyfillConvert.integer(length)
+    buffer = PicorubyPolyfillConvert.string(buffer) unless buffer.nil?
     unless next_argv(state)
       buffer.replace("") if buffer
       raise EOFError, "end of file reached" if exception
@@ -217,7 +209,7 @@ argf_class = Class.new do
   def lineno = @state.lineno
 
   def lineno=(value)
-    @state.lineno = PicorubyPolyfillArgf.integer(value)
+    @state.lineno = PicorubyPolyfillConvert.integer(value)
     @state.last_lineno = @state.lineno
     $. = @state.lineno
     value

@@ -107,24 +107,6 @@ class Date
       raise ArgumentError, "wrong number of arguments (given #{n}, expected #{expected})"
     end
 
-    def self.type_name(x)
-      if x.nil?
-        "nil"
-      elsif x == true
-        "true"
-      elsif x == false
-        "false"
-      else
-        x.class.to_s
-      end
-    end
-
-    def self.string_value(x)
-      return x if x.is_a?(String)
-      return x.to_str if x.respond_to?(:to_str)
-      raise TypeError, "no implicit conversion of #{type_name(x)} into String"
-    end
-
     def self.check_numeric(x, field)
       raise TypeError, "invalid #{field} (not numeric)" unless x.is_a?(Numeric)
     end
@@ -148,7 +130,7 @@ class Date
       elsif x.is_a?(Numeric)
         v = x.to_i
       else
-        raise TypeError, "no implicit conversion of #{type_name(x)} into Integer"
+        raise TypeError, "no implicit conversion of #{PicorubyPolyfillConvert.type_name(x)} into Integer"
       end
       raise RangeError, "integer #{v} too big to convert to 'int'" if v > INT_MAX
       raise RangeError, "integer #{v} too small to convert to 'int'" if v < INT_MIN
@@ -169,7 +151,7 @@ class Date
       elsif x.is_a?(String)
         raise TypeError, "no implicit conversion to float from string"
       else
-        raise TypeError, "can't convert #{type_name(x)} into Float"
+        raise TypeError, "can't convert #{PicorubyPolyfillConvert.type_name(x)} into Float"
       end
     end
 
@@ -2214,9 +2196,9 @@ class Date
     end
 
     def self.check_limit(str, opt_limit)
-      str = string_value(str)
+      str = PicorubyPolyfillConvert.string(str)
       unless opt_limit.nil?
-        raise TypeError, "no implicit conversion from #{type_name(opt_limit)} to integer" unless opt_limit.is_a?(Numeric)
+        raise TypeError, "no implicit conversion from #{PicorubyPolyfillConvert.type_name(opt_limit)} to integer" unless opt_limit.is_a?(Numeric)
         limit = opt_limit.to_i
         if limit >= 0 && str.size > limit
           raise ArgumentError, "string length (#{str.size}) exceeds the limit #{limit}"

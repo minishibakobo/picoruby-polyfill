@@ -8,13 +8,7 @@ module ObjectSpace
   end
 
   def _id2ref(id)
-    unless Integer === id
-      unless id.respond_to?(:to_int)
-        name = id.nil? ? "nil" : (id == true ? "true" : (id == false ? "false" : id.class))
-        raise TypeError, "no implicit conversion of #{name} into Integer"
-      end
-      id = id.to_int
-    end
+    id = PicorubyPolyfillConvert.integer(id)
     [nil, true, false].each { return it if it.object_id == id }
     ObjectSpace.each_object { return it if it.object_id == id }
     number = id ^ 0.object_id

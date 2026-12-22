@@ -289,10 +289,7 @@ class Thread
   def name = @name
 
   def name=(value)
-    unless value.nil? || value.is_a?(String)
-      ::Kernel.raise TypeError, "no implicit conversion of #{value.class} into String"
-    end
-    @name = value
+    @name = value.nil? ? nil : PicorubyPolyfillConvert.string(value)
   end
 
   def report_on_exception = @report_on_exception
@@ -601,7 +598,7 @@ class Thread
     attr_reader :max
 
     def initialize(max)
-      raise TypeError, "no implicit conversion of #{max.class} into Integer" unless max.is_a?(Integer)
+      max = PicorubyPolyfillConvert.integer(max)
       raise ArgumentError, "queue size must be positive" unless max > 0
       super()
       @max = max
@@ -611,7 +608,7 @@ class Thread
     end
 
     def max=(new_max)
-      raise TypeError, "no implicit conversion of #{new_max.class} into Integer" unless new_max.is_a?(Integer)
+      new_max = PicorubyPolyfillConvert.integer(new_max)
       raise ArgumentError, "queue size must be positive" unless new_max > 0
       delta = new_max - @max
       @max = new_max

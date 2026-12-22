@@ -1,19 +1,5 @@
 module PicorubyPolyfillErrno
-  def self.string(value)
-    return nil if value.nil?
-    return value if String === value
-    unless value.respond_to?(:to_str)
-      name = if true.equal?(value)
-        "true"
-      elsif false.equal?(value)
-        "false"
-      else
-        value.class
-      end
-      raise TypeError, "no implicit conversion of #{name} into String"
-    end
-    value.to_str
-  end
+  def self.string(value) = value.nil? ? nil : PicorubyPolyfillConvert.string(value)
 end
 
 class Exception

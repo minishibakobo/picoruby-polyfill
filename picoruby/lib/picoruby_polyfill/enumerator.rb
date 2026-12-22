@@ -88,13 +88,7 @@ stepping_size = lambda do |receiver, args|
   limit.nil? ? Float::INFINITY : interval_size.call(receiver, limit, step)
 end
 
-integer_of = lambda do |value|
-  if value.respond_to?(:to_int)
-    value.to_int
-  else
-    raise TypeError, "no implicit conversion of #{value.class} into Integer"
-  end
-end
+integer_of = PicorubyPolyfillConvert.method(:integer)
 
 combinations = lambda do |total, count|
   if count < 0 || count > total
