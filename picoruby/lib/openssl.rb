@@ -117,7 +117,7 @@ module OpenSSL
       @impl = other.instance_variable_get(:@impl).clone
     end
 
-    IMPLEMENTATIONS.each_key do |name|
+    [*IMPLEMENTATIONS.keys, "MD4", "RIPEMD160", "SHA224"].each do |name|
       klass = Class.new(self) do
         define_method(:initialize) { |data = nil| super(name, data) }
       end
@@ -333,13 +333,13 @@ module OpenSSL
     end
 
     def random_key
-      key = Random.urandom(key_len)
+      key = ::Random.urandom(key_len)
       self.key = key
       key
     end
 
     def random_iv
-      iv = Random.urandom(iv_len)
+      iv = ::Random.urandom(iv_len)
       self.iv = iv
       iv
     end
@@ -424,3 +424,7 @@ module OpenSSL
     end
   end
 end
+
+require "picoruby_polyfill/openssl_classes"
+
+%w[bn buffering cipher digest hmac marshal pkcs5 pkey ssl version x509].each { |name| require "openssl/#{name}" }
