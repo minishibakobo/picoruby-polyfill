@@ -1,0 +1,8 @@
+Random#rand
+Random#bytes
+Random.srand
+Random.new_seed
+Kernel#srand
+Array#shuffle
+Array#shuffle!
+Array#sample
