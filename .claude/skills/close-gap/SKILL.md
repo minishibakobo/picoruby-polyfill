@@ -15,7 +15,7 @@ Write a minimal probe in `tmp/` and run it on CRuby and PicoRuby. Load the setup
 
 ```
 ruby tmp/<probe>.rb
-<binary> -r test/generated/polyfillability/setup.rb tmp/<probe>.rb
+<binary> -r test/polyfillability/setup.rb tmp/<probe>.rb
 ```
 
 For a probe that loads gems, put a `Gemfile` in `tmp/<topic>/` with those gems, the plugin line from "Installing" in README, and `gem "picoruby-polyfill", path: "<this repository>"` so that the working tree is loaded. Run `bundle install` there and run the probe with `bundle picoruby exec`.

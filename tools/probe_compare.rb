@@ -6,15 +6,16 @@ ROOT = File.expand_path("..", __dir__)
 SETUP_DIR = File.join(ROOT, "test/generated/polyfillability")
 picoruby = ENV.fetch("PICORUBY", "picoruby")
 
-ENV["BUNDLE_GEMFILE"] = File.join(ROOT, "Gemfile")
+GEMFILE = File.join(ROOT, "Gemfile")
+ENV["BUNDLE_GEMFILE"] = GEMFILE
 definition = Bundler.definition
 specs = definition.specs
 ENV.delete("BUNDLE_GEMFILE")
 $LOAD_PATH.unshift(*specs["bundler-picoruby"].first.full_require_paths)
 require "bundler/picoruby"
-Bundler::Picoruby.write(SETUP_DIR, definition.dependencies, specs)
+Bundler::Picoruby.write(SETUP_DIR, GEMFILE, definition.dependencies, specs)
 
-pico_env = {"PICO_LOAD_PATH" => $LOAD_PATH.join(":"), "PICO_SETUP" => File.join(SETUP_DIR, "setup.rb")}
+pico_env = {"PICO_LOAD_PATH" => $LOAD_PATH.join(":"), "PICO_SETUP" => File.join(ROOT, "test/polyfillability/setup.rb")}
 
 ARGV.each do |script|
   c_out, c_err, = Open3.capture3(RbConfig.ruby, script)

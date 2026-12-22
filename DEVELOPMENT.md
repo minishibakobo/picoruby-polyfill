@@ -13,7 +13,7 @@ This repository is the gem `picoruby-polyfill`. The gem ships `picoruby/lib`, th
 | `test/polyfillability` | CRuby and PicoRuby | No | Polyfillability tests. Run the same code on CRuby and PicoRuby and compare the results |
 | `tools` | CRuby | No | Development scripts |
 
-picoruby-bundler (https://github.com/bash0C7/picoruby-bundler) loads the gem on PicoRuby through two entries of `spec.metadata` in the gemspec. In the `.bundle/picoruby/setup.rb` it writes on `bundle install`, it puts the gem's `picoruby_load_path` directory (`picoruby/lib`) in front of `$LOAD_PATH` and requires the `picoruby_require` feature (`picoruby_polyfill`). `picoruby/lib` is not in the gem's `require_paths`, so on CRuby its files are not on `$LOAD_PATH`.
+picoruby-bundler (https://github.com/bash0C7/picoruby-bundler) loads the gem on PicoRuby through two entries of `spec.metadata` in the gemspec. In the `.bundle/picoruby/boot.rb` it writes on `bundle install`, it puts the gem's `picoruby_load_path` directory (`picoruby/lib`) in front of `$LOAD_PATH` and requires the `picoruby_require` feature (`picoruby_polyfill`). `picoruby/lib` is not in the gem's `require_paths`, so on CRuby its files are not on `$LOAD_PATH`.
 
 On a PicoRuby that has `SQLite3` built in, `StdlibOnBuiltin::POLYFILLS` in `picoruby_polyfill/stdlib_on_builtin.rb` makes `require "sqlite3"` load `sqlite3_core.rb` and `sqlite3_pragmas.rb`, which bring the built-in SQLite3 to the behavior of the sqlite3 gem 2.9.2. A PicoRuby without `SQLite3` raises `LoadError` on `require "sqlite3"` before either is loaded.
 
@@ -43,6 +43,14 @@ Where a C function lies between the running code and the task scheduler, as in a
 
 `nio4r_ext.rb` stands for the C extension of the nio4r gem. It loads the gem's pure Ruby `nio/monitor`, `nio/selector` and `nio/bytebuffer`, makes `NIO::Selector#select` return `nil` when nothing is ready, and gives `NIO::ByteBuffer` `size` in place of `put`, as the C extension does.
 
+`picoruby_polyfill/global_alias.rb` makes `alias $new $old` work on a PicoRuby that defines `PrismNative`. PicoRuby's compiler has no code for the node, so `Sandbox#compile`, which `require`, `load` and `eval` of a file go through, gets a source in which the `alias` is `nil` and each use of `$new` is `$old`. The places come from the tokens of `PrismNative.lex`, and only a source that contains `alias $` or a known alias is lexed. The names stay as they are in symbols and in strings without interpolation, and line numbers do not change.
+
+`Kernel#system` and `spawn` in `process_system.rb` start the command with `PosixNative.spawn` on the descriptors of the parent, after flushing `STDOUT` and `STDERR`, so the output of the command and of the program keep their order and the command reads the parent's standard input.
+
+`openssl.rb` defines the parts of OpenSSL that `picoruby-mbedtls` can answer. `picoruby_polyfill/openssl_classes.rb` defines the rest of the classes and modules of the openssl gem, so that a gem can name, subclass and rescue them; they have none of the gem's methods. The files in `picoruby/lib/openssl` stand for the features `openssl/digest`, `openssl/ssl` and the rest, so that a `require` of one does not load the gem's file over these classes.
+
+`etc.rb` requires `etc/darwin.rb` or `etc/linux.rb` by `RbConfig::CONFIG["host_os"]`. `etc/linux.rb` reads users and groups with `getent` and the values of `sysconf`, `confstr` and `pathconf` with `getconf`, whose names for each constant are in `etc/linux_constants.rb`.
+
 `rbconfig` on PicoRuby comes from picoruby-bundler, which writes CRuby's `RbConfig` at `bundle install`. Files here that require `rbconfig`, such as `etc.rb`, use that one.
 
 ## Tests
@@ -63,11 +71,11 @@ runs the tests on `<binary>` and builds nothing. `<binary>` is a PicoRuby built 
 | --- | --- |
 | `rake test:polyfillability` | Runs each test in `test/polyfillability` on CRuby and PicoRuby, and checks that both exit 0, print no `NG` line and the same standard output, and that every name in `<name>_methods.txt` is checked |
 
-`rake test:polyfillability` runs `bundle install` on this repository's `Gemfile`, which holds this gem and `bundler-picoruby`, and then `test/polyfillability/run.rb`. `run.rb` writes the `setup.rb` that PicoRuby loads from that `Gemfile` with `bundler-picoruby`, as `bundle install` does for an app. To test with a local checkout of picoruby-bundler, run `bundle config set --local local.bundler-picoruby <checkout>`.
+`rake test:polyfillability` runs `bundle install` on this repository's `Gemfile`, which holds this gem and `bundler-picoruby`, and then `test/polyfillability/run.rb`. `run.rb` writes the files of `.bundle/picoruby` for that `Gemfile` with `bundler-picoruby`, as `bundle install` does for an app, and PicoRuby loads `test/polyfillability/setup.rb` before each test, which boots from them and sets up that bundle. To test with a local checkout of picoruby-bundler, run `bundle config set --local local.bundler-picoruby <checkout>`.
 
 `json_common` runs its script in a child interpreter (`RbConfig.ruby` on CRuby, `PICORUBY` on PicoRuby), so that `json/common` is the first json file the process requires. `sqlite3_compat` is not in `NAMES`: it runs only on a PicoRuby built with the picoruby-sqlite3 changes that #22 describes (`PICORUBY=<that binary> ruby test/polyfillability/run.rb sqlite3_compat`). `sqlite3` and `sqlite3_compat` run the sqlite3 gem 2.9.2 on CRuby.
 
-`JSON_VERSION=<version> PICORUBY=<binary> ruby test/polyfillability/run.rb json json_common json_add` runs those tests against an installed json gem of that version (`gem install json -v <version>`). On CRuby the tests call `gem "json", <version>`; for PicoRuby `run.rb` puts the gem's `lib` on `$LOAD_PATH` in the generated `setup.rb`. Without `JSON_VERSION` the tests run the default gem, 2.18.0. The method lists are `json_methods.txt` and `json_add_methods.txt` for 2.18.0 and `json_<major.minor>_methods.txt` and `json_add_2.19_methods.txt` for the other versions, written by `dump_methods.rb`; `json_add` does not run for json 3, which has no `json/add`.
+`JSON_VERSION=<version> PICORUBY=<binary> ruby test/polyfillability/run.rb json json_common json_add` runs those tests against an installed json gem of that version (`gem install json -v <version>`). On CRuby the tests call `gem "json", <version>`; for PicoRuby `run.rb` puts the gem's `lib` on the load path in the generated `bundle.literals`. Without `JSON_VERSION` the tests run the default gem, 2.18.0. The method lists are `json_methods.txt` and `json_add_methods.txt` for 2.18.0 and `json_<major.minor>_methods.txt` and `json_add_2.19_methods.txt` for the other versions, written by `dump_methods.rb`; `json_add` does not run for json 3, which has no `json/add`.
 
 `prism` and `ripper` run only on a PicoRuby that defines `PrismNative`, `regexp` only on one that defines `Regexp::STEP_LIMIT`, which `mruby-regexp` defines, and `io_file_constants`, `file_stat`, `io`, `io_wait`, `io_nonblock`, `pathname`, `process_system` and `cooperative_io` only on one that defines `PosixNative`. On any other, `run.rb` prints `SKIP <name>: <reason>` in place of `PASS` or `FAIL`, and the task still exits 0. `REQUIRED_CONSTANTS` in `run.rb` names, for each such test, the constant PicoRuby must define and the reason.
 
@@ -99,6 +107,7 @@ Values that vary by OS or machine are printed rather than written as expected va
 | --- | --- |
 | `tools/check_no_comments.rb <file>...` | Prints the comment lines in the given Ruby files and exits 1 if there are any |
 | `tools/gen_sha512_constants.rb` | Generates `picoruby/lib/digest/sha512_constants.rb` |
+| `tools/gen_etc_linux.rb` | Prints `picoruby/lib/etc/linux_constants.rb` from `Etc` of the running CRuby on Linux with glibc |
 | `tools/gen_grapheme_break.rb` | Generates `picoruby/lib/picoruby_polyfill/grapheme_break.rb` from the running CRuby |
 | `tools/gen_yaml_nonword.rb` | Generates `picoruby/lib/picoruby_polyfill/yaml_nonword.rb` from the running CRuby |
 | `tools/gen_ll_parser.rb <grammar.rll> <output.rb>` | Compiles a ruby-ll grammar with the ruby-ll 2.1.4 compiler and writes the parser without the comments the compiler emits. `test/polyfillability/libll_fixtures/sample_parser.rb` is made from `sample_parser.rll` |

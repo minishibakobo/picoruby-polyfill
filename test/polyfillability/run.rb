@@ -27,21 +27,22 @@ REQUIRED_CONSTANTS = {
 SETUP_DIR = File.join(ROOT, "test/generated/polyfillability")
 
 require "bundler"
-ENV["BUNDLE_GEMFILE"] = File.join(ROOT, "Gemfile")
+GEMFILE = File.join(ROOT, "Gemfile")
+ENV["BUNDLE_GEMFILE"] = GEMFILE
 definition = Bundler.definition
 specs = definition.specs
 ENV.delete("BUNDLE_GEMFILE")
 $LOAD_PATH.unshift(*specs["bundler-picoruby"].first.full_require_paths)
 require "bundler/picoruby"
-Bundler::Picoruby.write(SETUP_DIR, definition.dependencies, specs)
+Bundler::Picoruby.write(SETUP_DIR, GEMFILE, definition.dependencies, specs)
 
 JSON_VERSION = ENV["JSON_VERSION"]
 JSON_MINOR = JSON_VERSION&.split(".")&.first(2)&.join(".")
 if JSON_VERSION
   json_lib = File.join(RbConfig::CONFIG["rubylibprefix"], "gems", RbConfig::CONFIG["ruby_version"], "gems", "json-#{JSON_VERSION}", "lib")
   if File.directory?(json_lib)
-    setup = File.join(SETUP_DIR, "setup.rb")
-    File.write(setup, File.read(setup).sub(/^\$LOAD_PATH << /) { "$LOAD_PATH << #{json_lib.inspect}\n$LOAD_PATH << " })
+    literals = Bundler::Picoruby.bundle_literals(SETUP_DIR, GEMFILE)
+    File.write(File.join(Bundler::Picoruby.bundle_dir(SETUP_DIR, GEMFILE), "bundle.literals"), Bundler::Picoruby.literals(literals.merge("load_path" => [json_lib, *literals["load_path"]])))
   end
 end
 
@@ -121,7 +122,7 @@ names.each do |name|
   end
 
   c_out, c_err, c_status = run_interpreter({}, RbConfig.ruby, test)
-  p_out, p_err, p_status = run_interpreter({"PICO_LOAD_PATH" => $LOAD_PATH.join(":"), "PICO_SETUP" => File.join(SETUP_DIR, "setup.rb"), "PICORUBY_HEAP_SIZE" => ENV.fetch("PICORUBY_HEAP_SIZE", Bundler::Picoruby::DEFAULT_HEAP_SIZE)}, PICORUBY, test)
+  p_out, p_err, p_status = run_interpreter({"PICO_LOAD_PATH" => $LOAD_PATH.join(":"), "PICO_SETUP" => File.join(DIR, "setup.rb"), "PICORUBY_HEAP_SIZE" => ENV.fetch("PICORUBY_HEAP_SIZE", Bundler::Picoruby::DEFAULT_HEAP_SIZE)}, PICORUBY, test)
 
   puts "-- CRuby stdout"
   puts c_out
