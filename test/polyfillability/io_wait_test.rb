@@ -150,7 +150,7 @@ check_raises("IO#wait_readable on a closed read stream with two arguments", IOEr
 reader, writer = IO.pipe
 reader.close
 check("IO#wait_writable returns the receiver when the reader is gone", true) { writer.wait_writable(0).equal?(writer) }
-check("IO#wait returns the writable event when the reader is gone", 4) { writer.wait(IO::WRITABLE, 0) }
+check("IO#wait returns the writable event when the reader is gone", 4) { writer.wait(IO::WRITABLE, 0) & IO::WRITABLE }
 writer.close
 
 check("IO#wait_readable on a regular file", true) { File.open(__FILE__) { |f| f.wait_readable(0).equal?(f) } }

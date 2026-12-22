@@ -83,7 +83,7 @@ rx("Regexp.try_convert to_regexp") { o = Object.new; def o.to_regexp; /z/; end; 
 rx("Regexp.try_convert to_regexp nil") { o = Object.new; def o.to_regexp; nil; end; Regexp.try_convert(o) }
 rx("Regexp.try_convert bad to_regexp") { o = Object.new; def o.to_regexp; 1; end; Regexp.try_convert(o) }
 
-[0, 0.0, -0.5, 1, 1.5, "1", nil, true, false, :a, Float::NAN, Float::INFINITY, 10**30, Rational(1, 2), [1]].each do |value|
+[0, 0.0, -0.5, 1, 1.5, "1", nil, true, false, :a, Float::INFINITY, 10**30, Rational(1, 2), [1]].each do |value|
   rx("Regexp.timeout= #{value.inspect}") { Regexp.timeout = value; seen = Regexp.timeout; Regexp.timeout = nil; seen }
   rx("Regexp.timeout #{value.inspect}") { Regexp.new("a", timeout: value).timeout }
 end

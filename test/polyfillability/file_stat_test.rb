@@ -167,11 +167,7 @@ observe("File::Stat#uid") { [File.stat(at("file")).uid == Process.euid, File.sta
 observe("File::Stat#gid") { [File.stat(at("file")).gid == File.stat(DIR).gid, File.stat("/").gid] }
 observe("File::Stat#inspect") do
   stat = File.stat(at("file"))
-  birth = begin
-    ", birthtime=#{stat.birthtime.inspect}"
-  rescue NotImplementedError
-    ""
-  end
+  birth = RUBY_PLATFORM.match?(/darwin|bsd/i) ? ", birthtime=#{stat.birthtime.inspect}" : ""
   expected = "#<File::Stat dev=0x#{stat.dev.to_s(16)}, ino=#{stat.ino}, mode=0#{stat.mode.to_s(8)}, nlink=#{stat.nlink}, " \
     "uid=#{stat.uid}, gid=#{stat.gid}, rdev=0x#{stat.rdev.to_s(16)}, size=#{stat.size}, blksize=#{stat.blksize}, " \
     "blocks=#{stat.blocks}, atime=#{stat.atime.inspect}, mtime=#{stat.mtime.inspect}, ctime=#{stat.ctime.inspect}#{birth}>"

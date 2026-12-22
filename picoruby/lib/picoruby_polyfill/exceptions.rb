@@ -67,10 +67,11 @@ unless Errno.const_defined?(:EHWPOISON)
     Errno.const_set(:EHWPOISON, Errno::NOERROR)
   end
 end
-Errno.const_set(:ELAST, Errno::ENOTCAPABLE) unless Errno::ENOTCAPABLE == Errno::NOERROR
-Errno.constants.each do |name|
+Errno.const_set(:ELAST, Errno::ENOTCAPABLE)
+numbers = {}
+Errno.constants.sort.each do |name|
   klass = Errno.const_get(name)
-  Errno.const_set(name, klass) if klass == Errno::NOERROR
+  Errno.const_set(name, klass == Errno::NOERROR ? klass : numbers[klass::Errno] ||= klass)
 end
 
 module PicorubyPolyfillException

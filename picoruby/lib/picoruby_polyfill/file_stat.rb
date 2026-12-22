@@ -1,4 +1,5 @@
 module PicorubyPolyfillStat
+  BSD = RUBY_PLATFORM.match?(/darwin|bsd/i)
   S_IFMT = 0o170000
   TYPES = {
     0o100000 => "file", 0o040000 => "directory", 0o020000 => "characterSpecial", 0o060000 => "blockSpecial",
@@ -148,7 +149,7 @@ class File
         "rdev=0x#{rdev.to_s(16)}", "size=#{size}", "blksize=#{blksize}", "blocks=#{blocks}"
       ]
       fields << "atime=#{atime.inspect}" << "mtime=#{mtime.inspect}" << "ctime=#{ctime.inspect}"
-      fields << "birthtime=#{birthtime.inspect}" unless @values[16].nil?
+      fields << "birthtime=#{birthtime.inspect}" if PicorubyPolyfillStat::BSD && !@values[16].nil?
       "#<File::Stat #{fields.join(", ")}>"
     end
 

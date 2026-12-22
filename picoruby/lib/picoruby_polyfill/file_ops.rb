@@ -1,4 +1,5 @@
 module PicorubyPolyfillFileOps
+  BSD = RUBY_PLATFORM.match?(/darwin|bsd/i)
   @errno_by_text = nil
 
   def self.errno_class(text)
@@ -79,15 +80,10 @@ module PicorubyPolyfillFileOps
     paths.size
   end
 
-  def self.platform_has_lchmod?
-    @lchmod = (`uname -s`.strip =~ /Darwin|BSD/) ? true : false if @lchmod.nil?
-    @lchmod
-  end
-
   def self.truncate_length(value)
     return value if Integer === value
     return value.to_i if Float === value
-    raise TypeError, "no implicit conversion from string" if String === value
+    raise TypeError, BSD ? "no implicit conversion from string" : "no implicit conversion of String into Integer" if String === value
     raise TypeError, "no implicit conversion from nil to integer" if value.nil?
     PicorubyPolyfillLines.integer(value)
   end
@@ -180,7 +176,6 @@ class File
 
   def self.lchmod(*args)
     raise ArgumentError, "wrong number of arguments (given 0, expected 1+)" if args.empty?
-    raise NotImplementedError, "lchmod() function is unimplemented on this machine" unless PicorubyPolyfillFileOps.platform_has_lchmod?
     mode = PicorubyPolyfillFileOps.integer(args[0])
     paths = args.drop(1)
     paths.each do |item|
@@ -190,7 +185,13 @@ class File
         error.set_backtrace(caller)
         raise error
       end
-      success, output = PicorubyPolyfillFileOps.run("chmod", "-h", (mode & 07777).to_s(8), path)
+      if !PicorubyPolyfillFileOps::BSD && File.symlink?(path)
+        error = Errno::ENOTSUP.new(path, "apply2files")
+        error.set_backtrace(caller)
+        raise error
+      end
+      flags = PicorubyPolyfillFileOps::BSD ? ["-h"] : []
+      success, output = PicorubyPolyfillFileOps.run("chmod", *flags, (mode & 07777).to_s(8), path)
       PicorubyPolyfillFileOps.failure(output, path, "apply2files", Errno::EPERM) unless success
     end
     paths.size

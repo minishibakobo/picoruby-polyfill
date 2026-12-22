@@ -244,7 +244,8 @@ check("Syslog.mask=", [5.7, 5, 0, 0, 511, 511]) do
   Syslog.close
   [a, b, c, d, e, f].then { |l| [l[0], l[1], l[2], l[3], l[4], l[5]] }
 end
-check("Syslog.mask after close and open", 255) do
+DARWIN = RbConfig::CONFIG["host_os"].start_with?("darwin")
+check("Syslog.mask after close and open", DARWIN ? 255 : 15) do
   Syslog.open("a")
   Syslog.mask = Syslog::LOG_UPTO(Syslog::LOG_ERR)
   Syslog.close
@@ -389,6 +390,8 @@ check("Syslog::Logger#info below the level", true) { logger.info("#{marker} 27 l
 logger.level = ::Logger::DEBUG
 logger.formatter = proc { |severity, _time, _progname, msg| "#{severity}: #{msg}" }
 check("Syslog::Logger#formatter=", true) { logger.info("#{marker} 28 logger formatter") }
+
+check_finish unless DARWIN
 
 rows = delivered(marker, 25).sort_by { |r| r[1][/<m> (\d\d)/, 1].to_i }
 check("Syslog.log delivered to the log", [

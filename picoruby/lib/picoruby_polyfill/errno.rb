@@ -35,6 +35,12 @@ class SystemCallError
     else
       raise ArgumentError, "wrong number of arguments (given #{args.size}, expected 1..3)" if args.empty? || args.size > 3
       __system_call_error_initialize(*args.first(2))
+      number = args.size == 1 ? args[0] : args[1]
+      if defined?(PosixNative) && Integer === number && self.message.start_with?("Unknown error: ")
+        text = PosixNative.strerror(number)
+        text += " - #{PicorubyPolyfillErrno.string(args[0])}" unless args.size == 1 || args[0].nil?
+        __exception_initialize(text)
+      end
       func = args[2]
       if func && !args[0].nil? && !args[1].nil?
         __exception_initialize("#{SystemCallError.new(args[1]).message} @ #{func} - #{args[0]}")

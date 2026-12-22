@@ -78,6 +78,7 @@ module Syslog
   @@options = nil
   @@facility = nil
   @@mask = nil
+  @@kept_mask = 255
 
   class << self
     private
@@ -186,7 +187,7 @@ module Syslog
     @@options = options
     @@facility = facility
     @@opened = true
-    @@mask = 255
+    @@mask = @@kept_mask
     if block_given?
       begin
         yield self
@@ -230,6 +231,7 @@ module Syslog
   def mask=(mask)
     raise RuntimeError, "must open syslog before setting log mask" unless @@opened
     @@mask = Syslog.send(:__int, mask)
+    @@kept_mask = @@mask unless RUBY_PLATFORM.downcase.include?("darwin") || @@mask == 0
     mask
   end
 
