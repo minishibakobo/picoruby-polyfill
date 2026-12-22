@@ -78,7 +78,7 @@ class IO
       __sysopen_without_mode_text(*args, **options)
     rescue ArgumentError => error
       raise error unless error.message.start_with?("illegal access mode")
-      raise ArgumentError, error.message.sub("illegal access mode", "invalid access mode"), caller
+      raise ArgumentError, error.message.sub("illegal access mode", "invalid access mode"), caller(0)
     end
   end
 

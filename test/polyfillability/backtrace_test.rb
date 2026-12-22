@@ -83,4 +83,78 @@ check("Thread.each_caller_location leaves out the files of core methods", true) 
 end
 check("Kernel#caller_locations takes a start and a length", 1) { caller_locations(0, 1).size }
 check("Kernel#caller_locations answers nil past the stack", nil) { caller_locations(1000) }
+
+class Labels
+  def each_block = [1].each { return caller(0) }
+  def times_block = 1.times { return caller(0) }
+  def self.nested = [1].map { [2].map { caller(0) } }.flatten
+  def missing_key = {}.fetch(:x)
+  def evaluated = eval("caller(0)", binding, "evaluated.rb", 7)
+  def initialize(trace = false) = (@trace = caller(0) if trace)
+  attr_reader :trace
+  define_method(:defined) { caller(0) }
+  alias other_name times_block
+  BODY = caller(0)
+  class << self
+    def of_singleton = caller(0)
+    BODY = caller(0)
+  end
+  module Inner
+    BODY = caller(0)
+    def of_module = caller(0)
+  end
+  include Inner
+end
+
+class LabelsBelow < Labels
+  def each_block = super
+end
+
+def lines_of(trace) = trace.map { it.delete_prefix("#{__dir__}/") }
+
+labels = Labels.new
+singleton = Object.new
+def singleton.of_object = caller(0)
+{
+  "a block in a method" => -> { labels.each_block },
+  "Integer#times" => -> { labels.times_block },
+  "an aliased method" => -> { labels.other_name },
+  "a super method" => -> { LabelsBelow.new.each_block },
+  "nested blocks in a class method" => -> { Labels.nested },
+  "eval" => -> { labels.evaluated },
+  "initialize" => -> { Labels.new(true).trace },
+  "define_method" => -> { labels.defined },
+  "a class body" => -> { Labels::BODY },
+  "a singleton class body" => -> { Labels.singleton_class::BODY },
+  "a singleton class" => -> { Labels.of_singleton },
+  "a module body" => -> { Labels::Inner::BODY },
+  "a module" => -> { labels.of_module },
+  "a singleton method" => -> { singleton.of_object },
+  "an anonymous class" => -> { Class.new { def unnamed = caller(0) }.new.unnamed },
+  "instance_eval" => -> { labels.instance_eval { caller(0) } },
+  "class_eval" => -> { Labels.class_eval { caller(0) } },
+  "Enumerable#inject" => -> { [1, 2].inject { break caller(0) } },
+  "Enumerable#each_with_index" => -> { [1].each_with_index { break caller(0) } },
+  "Hash#each" => -> { { a: 1 }.each { break caller(0) } },
+  "Kernel#loop" => -> { loop { break caller(0) } },
+  "Kernel#then" => -> { 1.then { caller(0) } },
+  "Kernel#catch" => -> { catch(:x) { caller(0) } },
+  "Symbol#to_proc" => -> { [labels].map(&:of_module).first },
+  "Thread.new" => -> { Thread.new { caller(0) }.value }
+}.each { |name, body| observe("Kernel#caller of #{name}") { lines_of(body.call) } }
+{
+  "Integer#/" => -> { 1 / 0 },
+  "Integer#%" => -> { 1 % 0 },
+  "Hash#fetch" => -> { labels.missing_key },
+  "Kernel#Integer" => -> { Integer("z") },
+  "Array#first" => -> { [1].first("a") },
+  "Array#sort" => -> { [1, "a"].sort },
+  "an undefined method" => -> { nil.no_such_method_here },
+  "an undefined constant" => -> { NoSuchConstant },
+  "a wrong number of arguments" => -> { labels.each_block(1) },
+  "raise" => -> { raise "x" },
+  "require" => -> { require "no_such_file_here" }
+}.each { |name, body| observe("Exception#backtrace of #{name}") { lines_of(error_of(&body).backtrace).reject { it.start_with?("<internal:") || it.include?("rubygems") || it.include?("bundled_gems") } } }
+observe("Thread::Backtrace::Location#label") { Labels.new(true).instance_eval { caller_locations(0) }.map { [it.label, it.base_label] } }
+observe("Thread::Backtrace::Location#base_label of blocks and bodies") { Labels.nested.size.then { [1].map { [2].map { caller_locations(0) } } }.flatten.map(&:base_label) }
 check_finish

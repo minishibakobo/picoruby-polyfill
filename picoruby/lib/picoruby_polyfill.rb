@@ -43,3 +43,4 @@ require "process_system"
 require "picoruby_polyfill/syntax_error" if defined?(PrismNative)
 require "picoruby_polyfill/global_alias" if defined?(PrismNative)
 require "picoruby_polyfill/kernel"
+require "picoruby_polyfill/method_owner"

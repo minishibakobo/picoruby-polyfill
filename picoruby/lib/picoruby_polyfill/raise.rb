@@ -38,10 +38,10 @@ class Exception
     raise error if error
     locations = PicorubyPolyfillRaise.locations?(trace)
     @__backtrace_locations = locations ? trace : backtrace_locations
-    @__backtrace = __set_backtrace_of_array(locations ? trace.map(&:to_s) : Array(trace))
+    __set_backtrace_of_array(locations ? trace.map(&:to_s) : Array(trace))
   end
 
-  def instance_variables = super - %i[@__backtrace @__backtrace_locations @__bindings]
+  def instance_variables = super - %i[@__backtrace_locations @__bindings]
 end
 
 module Kernel
@@ -56,7 +56,6 @@ module Kernel
       args << ArgumentError.new("only cause is given with no arguments")
     end
     exc = PicorubyPolyfillRaise.exception_from(args)
-    exc.set_backtrace(caller_locations) unless exc.frozen? || exc.backtrace
     PicorubyPolyfillRaise.on_raise&.call(exc)
     __raise_without_backtrace(exc, **cause)
   end

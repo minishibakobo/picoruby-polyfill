@@ -8,8 +8,3 @@ Thread::Backtrace::Location#label
 Thread::Backtrace::Location#base_label
 Thread::Backtrace::Location#to_s
 Thread::Backtrace::Location#inspect
-Kernel#caller(class name in the label)
-Kernel#caller(block label)
-Kernel#caller(frames of core methods written in Ruby)
-Exception#backtrace(frame of an operator method)
-Kernel#caller(class body label)

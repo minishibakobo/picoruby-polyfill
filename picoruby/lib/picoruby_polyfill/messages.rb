@@ -56,7 +56,7 @@ class Hash
     key = args[0]
     return self[key] if key?(key)
     if block_given?
-      warn("#{caller.first.to_s[/\A.*?:\d+/]}: warning: block supersedes default value argument") if args.size == 2
+      warn("#{caller(0, 1).first.to_s[/\A.*?:\d+/]}: warning: block supersedes default value argument") if args.size == 2
       return yield(key)
     end
     return args[1] if args.size == 2

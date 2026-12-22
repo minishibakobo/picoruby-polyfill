@@ -21,15 +21,7 @@ class Thread
 
     def main = @main
 
-    def each_caller_location
-      frames = caller_locations(2)
-      i = 0
-      while i < frames.size
-        yield frames[i]
-        i += 1
-      end
-      nil
-    end
+    def each_caller_location(...) = caller_locations(...).each { yield it }.then { nil }
 
     def list
       alive = []

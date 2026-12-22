@@ -225,7 +225,7 @@ class Exception
     end
     reverse = order == :bottom
     options = opts.merge(highlight:)
-    position = caller.first.to_s[/\A.*?:\d+/].to_s
+    position = caller(0, 1)&.first.to_s[/\A.*?:\d+/].to_s
     origin = position.empty? ? "" : "#{position}:in 'full_message': "
     trace = backtrace
     text = detailed_message(**options)

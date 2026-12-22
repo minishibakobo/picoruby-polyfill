@@ -1,7 +1,7 @@
 module ObjectSpace
   def garbage_collect(full_mark: true, immediate_sweep: true, **unknown)
     unless unknown.empty?
-      raise ArgumentError, "unknown keyword#{unknown.size == 1 ? "" : "s"}: #{unknown.keys.map { it.inspect }.join(", ")}", caller
+      raise ArgumentError, "unknown keyword#{unknown.size == 1 ? "" : "s"}: #{unknown.keys.map { it.inspect }.join(", ")}", caller(0)
     end
     GC.start
     nil
