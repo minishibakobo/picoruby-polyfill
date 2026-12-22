@@ -6,3 +6,4 @@ check("RUBY_REVISION is a non-empty string", true) { String === RUBY_REVISION &&
 check("RUBY_REVISION is frozen", true) { RUBY_REVISION.frozen? }
 check("RUBY_COPYRIGHT names the engine", true) { RUBY_COPYRIGHT.start_with?("#{RUBY_ENGINE} - Copyright") }
 check("RUBY_COPYRIGHT is frozen", true) { RUBY_COPYRIGHT.frozen? }
+check("RUBY_PATCHLEVEL is not negative", true) { RUBY_PATCHLEVEL >= 0 }

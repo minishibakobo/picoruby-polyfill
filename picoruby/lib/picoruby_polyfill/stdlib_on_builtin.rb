@@ -19,11 +19,12 @@ module StdlibOnBuiltin
     "json/common" => %w[picoruby_polyfill/json_builtin]
   }
   POLYFILLS = {"sqlite3" => %w[picoruby_polyfill/sqlite3_core picoruby_polyfill/sqlite3_pragmas], "yaml" => %w[picoruby_polyfill/yaml_dump psych]}
-  REPLACEMENTS = {"prism/ffi" => "picoruby_polyfill/prism_ffi", "prism/translation/ripper/sexp" => "picoruby_polyfill/prism_ripper_sexp"}
+  REPLACEMENTS = {}
+  REPLACEMENTS.update("prism/ffi" => "picoruby_polyfill/prism_ffi", "prism/translation/ripper/sexp" => "picoruby_polyfill/prism_ripper_sexp") if defined?(PrismNative)
+  REPLACEMENTS.update("herb/herb" => "picoruby_polyfill/herb_native") if defined?(HerbNative)
   LOADED = {}
 
   def self.replacement(name)
-    return name unless defined?(PrismNative)
     REPLACEMENTS.each { |suffix, file| return file if name == suffix || name.end_with?("/#{suffix}") }
     name
   end

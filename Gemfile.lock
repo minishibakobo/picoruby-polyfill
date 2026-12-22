@@ -1,6 +1,6 @@
 GIT
   remote: https://github.com/bash0C7/picoruby-bundler
-  revision: 5e751d6e831f96c177b9b97e7311f042b8863a69
+  revision: 1ae4856b6e1db8b820c310387253c416268f8473
   branch: main
   specs:
     bundler-picoruby (0.1.0)
@@ -17,6 +17,8 @@ GEM
       logger
     ast (2.4.3)
     date (3.7.1)
+    herb (0.11.3)
+    herb (0.11.3-arm64-darwin)
     logger (1.7.0)
     nio4r (2.7.5)
     oga (3.4)
@@ -35,6 +37,7 @@ PLATFORMS
 DEPENDENCIES
   bundler-picoruby!
   date (= 3.7.1)
+  herb (= 0.11.3)
   nio4r (= 2.7.5)
   oga (= 3.4)
   picoruby-polyfill!
@@ -47,6 +50,8 @@ CHECKSUMS
   bundler (4.0.12) sha256=7f8b757d28dfb636e7b24fba2344ac6dd13b5b24f4b46d62573d483f211825ac
   bundler-picoruby (0.1.0)
   date (3.7.1) sha256=43ee12d968755d823e88b146f226e4d82895988d213aeb3bba7b2583b5e9ded7
+  herb (0.11.3) sha256=9a7e18732354a44fb40e009522243fb24b882346f184c9df411a56cc44e91cd1
+  herb (0.11.3-arm64-darwin) sha256=2455cb33c85056aee29b72759ac272c63daa77f95c40d15c134b27cb462dfbb6
   logger (1.7.0) sha256=196edec7cc44b66cfb40f9755ce11b392f21f7967696af15d274dde7edff0203
   nio4r (2.7.5) sha256=6c90168e48fb5f8e768419c93abb94ba2b892a1d0602cb06eef16d8b7df1dca1
   oga (3.4) sha256=953039cd7be8dc50dfdafe052588e369c707ff1a82e06980b90944e1a1061b6d
