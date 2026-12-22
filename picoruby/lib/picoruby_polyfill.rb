@@ -35,4 +35,5 @@ require "picoruby_polyfill/private_initialize"
 require "thread"
 require "picoruby_polyfill/cooperative_io"
 require "process_system"
+require "picoruby_polyfill/global_alias" if defined?(PrismNative)
 require "picoruby_polyfill/kernel"
