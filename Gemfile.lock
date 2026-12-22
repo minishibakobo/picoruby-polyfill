@@ -19,6 +19,7 @@ GEM
     bindex (0.8.1)
     crass (1.0.10)
     date (3.7.1)
+    fiddle (1.1.9)
     herb (0.11.3)
     herb (0.11.3-arm64-darwin)
     herb (0.11.3-x86_64-linux-gnu)
@@ -58,6 +59,7 @@ DEPENDENCIES
   bindex (= 0.8.1)
   bundler-picoruby!
   date (= 3.7.1)
+  fiddle (= 1.1.9)
   herb (= 0.11.3)
   nio4r (= 2.7.5)
   nokogiri (= 1.19.7)
@@ -75,6 +77,7 @@ CHECKSUMS
   bundler-picoruby (0.1.0)
   crass (1.0.10) sha256=2265b74cc2ed5ebce23a0253fc51041ed37049bd48ad9669d330fd1b036306f1
   date (3.7.1) sha256=43ee12d968755d823e88b146f226e4d82895988d213aeb3bba7b2583b5e9ded7
+  fiddle (1.1.9) sha256=1caf25cf1d98005b30de44dc6a5f9db7b3bc599e880a30596b9ecdc1376904e2
   herb (0.11.3) sha256=9a7e18732354a44fb40e009522243fb24b882346f184c9df411a56cc44e91cd1
   herb (0.11.3-arm64-darwin) sha256=2455cb33c85056aee29b72759ac272c63daa77f95c40d15c134b27cb462dfbb6
   herb (0.11.3-x86_64-linux-gnu) sha256=a1f5d4b26cb097ce1d6785c7dd24f4551c43cf3d5713d1aa1898f440b86d2799

@@ -52,4 +52,3 @@ Rails::HTML::LinkSanitizer
 Rails::HTML::SafeListSanitizer#sanitize_css
 Nokogiri::HTML4::Builder(tag named like a Kernel method)
 Nokogiri::XML::Node#to_html(encoding other than UTF-8)
-Nokogiri::CSS.xpath_for(error at the end of the selector)

@@ -42,6 +42,7 @@ show("Nokogiri::XML::Node#xpath with a handler") { xml_document.xpath("//a[nokog
 show("Nokogiri::XML::Node#xpath with a handler that raises") { xml_document.xpath("//a[nokogiri:pick(.)]", Class.new { def pick(nodes) = raise("boom") }.new) }
 show("Nokogiri::XML::Node#css") { html_document.css("p.a > b, body img[src]").map(&:to_html) }
 show("Nokogiri::CSS.xpath_for") { Nokogiri::CSS.xpath_for("a#b.c:nth-child(2n+1) ~ d") }
+show("Nokogiri::CSS.xpath_for with an error at the end of the selector") { Nokogiri::CSS.xpath_for("a[") }
 
 show("Nokogiri::XML::NodeSet#[]") { set = xml_document.css("a"); [set[0].text, set[-1].text, set[0..1].size, set[5], set[5..6]] }
 show("Nokogiri::XML::NodeSet#|") { doc = xml_document; (doc.css("a") | doc.css("n")).map(&:name) }

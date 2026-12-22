@@ -14,6 +14,8 @@ module StdlibOnBuiltin
   REPLACEMENTS.update("prism/ffi" => "picoruby_polyfill/prism_ffi", "prism/translation/ripper/sexp" => "picoruby_polyfill/prism_ripper_sexp") if defined?(PrismNative)
   REPLACEMENTS.update("herb/herb" => "picoruby_polyfill/herb_native") if defined?(HerbNative)
   REPLACEMENTS.update("nokogiri/nokogiri" => "picoruby_polyfill/nokogiri_native") if defined?(NokogiriNative)
+  REPLACEMENTS.update("fiddle/ffi_backend" => "picoruby_polyfill/fiddle_native") if defined?(FiddleNative)
+  REPLACEMENTS.update("racc/cparse" => "picoruby_polyfill/racc_native") if defined?(RaccNative)
   LOADED = {}
 
   def self.load_over_builtin(name)

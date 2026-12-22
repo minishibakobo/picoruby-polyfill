@@ -1,3 +1,2 @@
 Nokogiri::HTML4::Builder(tag named like a Kernel method): the VM raises NoMethodError for a private method called with a receiver and does not call method_missing (#29)
 Nokogiri::XML::Node#to_html(encoding other than UTF-8): a PicoRuby String is in UTF-8 or BINARY only (#30)
-Nokogiri::CSS.xpath_for(error at the end of the selector): PicoRuby has no racc/cparse, and racc's runtime written in Ruby gives the end of the input the value nil where the C one gives '$' (#31)
