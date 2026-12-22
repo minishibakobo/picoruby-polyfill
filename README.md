@@ -23,6 +23,26 @@ bundle picoruby polyfills
 
 lists the files that picoruby-bundler and this gem put in front of PicoRuby's `$LOAD_PATH`, and for each one the files of your gems and of the standard library it takes the place of.
 
+## Known limitations
+
+PicoRuby behaves differently from CRuby here even with this gem. The linked issues have the causes.
+
+| On PicoRuby | Issue |
+| --- | --- |
+| A `String` is in UTF-8 or BINARY only. `encode` and `force_encoding` raise for other encodings such as Shift_JIS, and `File.read(path, encoding: "Shift_JIS:UTF-8")` returns the bytes unconverted without an error | [#30](https://github.com/bash0C7/picoruby-polyfill/issues/30) |
+| A UTF-8 and a BINARY `String` of the same bytes are equal, also as keys of a `Hash` | [#19](https://github.com/bash0C7/picoruby-polyfill/issues/19) |
+| `rescue` with a module that defines `===` does not catch the error, so rspec prints "0 failures" for a failing example | [#8](https://github.com/bash0C7/picoruby-polyfill/issues/8) |
+| A call to a private method with a receiver raises `NoMethodError` and does not call `method_missing` | [#29](https://github.com/bash0C7/picoruby-polyfill/issues/29) |
+| A method defined at the top level is public | [#33](https://github.com/bash0C7/picoruby-polyfill/issues/33) |
+| `Ractor` is not defined | [#20](https://github.com/bash0C7/picoruby-polyfill/issues/20) |
+| `TracePoint` is not defined, so power_assert does not load | [#14](https://github.com/bash0C7/picoruby-polyfill/issues/14) |
+| The debug gem does not load | [#15](https://github.com/bash0C7/picoruby-polyfill/issues/15) |
+| `accept_nonblock`, `recv_nonblock` and `recvfrom_nonblock` of a socket raise `Errno::EAGAIN` instead of `IO::EAGAINWaitReadable`, and do not take `exception: false` | [#26](https://github.com/bash0C7/picoruby-polyfill/issues/26) |
+| `IO::Buffer` is not defined | [#25](https://github.com/bash0C7/picoruby-polyfill/issues/25) |
+| A `Time` has microseconds, not nanoseconds | [#4](https://github.com/bash0C7/picoruby-polyfill/issues/4) |
+| Some messages of errors raised in mruby's C code differ | [#21](https://github.com/bash0C7/picoruby-polyfill/issues/21) |
+| Some settings and options of sqlite3 differ | [#22](https://github.com/bash0C7/picoruby-polyfill/issues/22) |
+
 ## License
 
 MIT (`LICENSE`), except for the following.

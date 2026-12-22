@@ -8,6 +8,8 @@ Make pure Ruby gems written for CRuby run unchanged on PicoRuby through picoruby
 
 Do not make fixes tailored to a particular gem or framework. Treat a difference found through one gem as one instance of its kind, and fix the whole kind. For example, when rspec failed by referencing `SecurityError`, do not add `SecurityError` alone; compare every core exception class of CRuby with PicoRuby and add the missing ones.
 
+Fix a difference when a gem, an app or a test that someone wants to run fails because of it. When nothing is known to fail, do not work on it: record it in an issue with the reason, close the issue as not planned, and reopen it when a real failure turns up. A difference that a user of the gem can run into and that stays gets a line in "Known limitations" of README.md with a link to its issue. Remove the line when the difference is fixed.
+
 ## Where changes go
 
 Change only this repository. Do not change PicoRuby itself, mruby, or installed gems. How the polyfill is put on `$LOAD_PATH` and required belongs to picoruby-bundler.
