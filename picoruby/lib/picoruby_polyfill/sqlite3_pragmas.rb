@@ -15,9 +15,7 @@ class SQLite3
       "passive" => "passive", "full" => "full", "restart" => "restart", "truncate" => "truncate"
     }.freeze
 
-    def get_boolean_pragma(name)
-      get_first_value("PRAGMA #{name}") != 0
-    end
+    def get_boolean_pragma(name) = get_first_value("PRAGMA #{name}") != 0
 
     def set_boolean_pragma(name, mode)
       literal = case mode
@@ -41,14 +39,12 @@ class SQLite3
       execute("PRAGMA #{name}( #{quoted} )", &block)
     end
 
-    def get_enum_pragma(name)
-      get_first_value("PRAGMA #{name}")
-    end
+    def get_enum_pragma(name) = get_first_value("PRAGMA #{name}")
 
     def set_enum_pragma(name, mode, enums)
       wanted = mode.to_s.downcase
       match = if enums.is_a?(Array)
-                enums.find { |names| names.find { |candidate| candidate.to_s.downcase == wanted } }
+                enums.find { |names| names.find { it.to_s.downcase == wanted } }
               elsif mode.is_a?(String)
                 enums.fetch(wanted)
               else
@@ -58,13 +54,9 @@ class SQLite3
       execute("PRAGMA #{name}='#{match}'")
     end
 
-    def get_int_pragma(name)
-      get_first_value("PRAGMA #{name}").to_i
-    end
+    def get_int_pragma(name) = get_first_value("PRAGMA #{name}").to_i
 
-    def set_int_pragma(name, value)
-      execute("PRAGMA #{name}=#{value.to_i}")
-    end
+    def set_int_pragma(name, value) = execute("PRAGMA #{name}=#{value.to_i}")
 
     %w[
       automatic_index cache_spill cell_size_check checkpoint_fullfsync count_changes
@@ -134,9 +126,7 @@ class SQLite3
       set_int_pragma("optimize", bitmask)
     end
 
-    def shrink_memory
-      execute("PRAGMA shrink_memory")
-    end
+    def shrink_memory = execute("PRAGMA shrink_memory")
 
     def table_info(table)
       statement = prepare("PRAGMA table_info(#{table})")

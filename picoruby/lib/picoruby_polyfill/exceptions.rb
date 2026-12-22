@@ -2,9 +2,7 @@ class SecurityError < Exception
 end
 
 class SyntaxError
-  def path
-    @path
-  end
+  def path = @path
 end
 
 class NoMatchingPatternKeyError < NoMatchingPatternError
@@ -168,7 +166,7 @@ module PicorubyPolyfillException
   def self.causes(exc, options, highlight, reverse, shown, origin)
     cause = exc.cause
     return "" unless Exception === cause
-    return "" if shown.any? { |seen| seen.equal?(cause) }
+    return "" if shown.any? { it.equal?(cause) }
     shown << cause
     trace = cause.backtrace
     text = cause.detailed_message(**options)
@@ -185,9 +183,7 @@ end
 class Exception
   alias __to_s_of_message to_s
 
-  def self.to_tty?
-    $stderr.tty?
-  end
+  def self.to_tty? = $stderr.tty?
 
   def ==(other)
     return true if equal?(other)
@@ -208,9 +204,7 @@ class Exception
     backtrace == other.backtrace
   end
 
-  def message
-    to_s
-  end
+  def message = to_s
 
   def inspect
     text = to_s
@@ -230,7 +224,7 @@ class Exception
       raise ArgumentError, "expected :top or :bottom as order: #{order.inspect}"
     end
     reverse = order == :bottom
-    options = opts.merge(highlight: highlight)
+    options = opts.merge(highlight:)
     position = caller.first.to_s[/\A.*?:\d+/].to_s
     origin = position.empty? ? "" : "#{position}:in 'full_message': "
     trace = backtrace

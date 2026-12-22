@@ -50,13 +50,9 @@ module Syslog
       self
     end
 
-    def LOG_MASK(pri)
-      Syslog.send(:__wrap_int, 1 << (Syslog.send(:__int, pri) & 31))
-    end
+    def LOG_MASK(pri) = Syslog.send(:__wrap_int, 1 << (Syslog.send(:__int, pri) & 31))
 
-    def LOG_UPTO(pri)
-      Syslog.send(:__wrap_int, (1 << ((Syslog.send(:__int, pri) + 1) & 31)) - 1)
-    end
+    def LOG_UPTO(pri) = Syslog.send(:__wrap_int, (1 << ((Syslog.send(:__int, pri) + 1) & 31)) - 1)
   end
 
   module Constants
@@ -83,13 +79,9 @@ module Syslog
   class << self
     private
 
-    def __logger
-      "/usr/bin/logger"
-    end
+    def __logger = "/usr/bin/logger"
 
-    def __wrap_int(value)
-      ((value + 2147483648) & 4294967295) - 2147483648
-    end
+    def __wrap_int(value) = ((value + 2147483648) & 4294967295) - 2147483648
 
     def __name_of(value)
       if value.nil?
@@ -142,9 +134,7 @@ module Syslog
       value
     end
 
-    def __quote(text)
-      "'" + text.gsub("'") { "'\\''" } + "'"
-    end
+    def __quote(text) = "'" + text.gsub("'") { "'\\''" } + "'"
 
     def __facility_name(facility)
       names = { 0 => "kern", 8 => "user", 16 => "mail", 24 => "daemon", 32 => "auth", 40 => "syslog", 48 => "lpr",
@@ -208,25 +198,15 @@ module Syslog
     open(*args, &block)
   end
 
-  def opened?
-    @@opened
-  end
+  def opened? = @@opened
 
-  def ident
-    @@opened ? @@ident.dup : nil
-  end
+  def ident = @@opened ? @@ident.dup : nil
 
-  def options
-    @@opened ? @@options : nil
-  end
+  def options = @@opened ? @@options : nil
 
-  def facility
-    @@opened ? @@facility : nil
-  end
+  def facility = @@opened ? @@facility : nil
 
-  def mask
-    @@opened ? @@mask : nil
-  end
+  def mask = @@opened ? @@mask : nil
 
   def mask=(mask)
     raise RuntimeError, "must open syslog before setting log mask" unless @@opened
@@ -251,9 +231,7 @@ module Syslog
     nil
   end
 
-  def instance
-    self
-  end
+  def instance = self
 
   { emerg: Level::LOG_EMERG, alert: Level::LOG_ALERT, crit: Level::LOG_CRIT, err: Level::LOG_ERR,
     warning: Level::LOG_WARNING, notice: Level::LOG_NOTICE, info: Level::LOG_INFO, debug: Level::LOG_DEBUG }.each do |name, level|

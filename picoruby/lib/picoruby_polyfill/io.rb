@@ -60,13 +60,9 @@ module PicorubyPolyfillLines
     chomp ? chomped(line, separator, paragraph) : line
   end
 
-  def self.counted?
-    @counted
-  end
+  def self.counted? = @counted
 
-  def self.native_gets(io, *args)
-    io.respond_to?(:__gets_native) ? io.__gets_native(*args) : io.gets(*args)
-  end
+  def self.native_gets(io, *args) = io.respond_to?(:__gets_native) ? io.__gets_native(*args) : io.gets(*args)
 
   def self.whole_line(io, separator)
     return native_gets(io) if separator == "\n"
@@ -216,7 +212,7 @@ class IO
   end
 
   def readline(*args, chomp: false)
-    line = gets(*args, chomp: chomp)
+    line = gets(*args, chomp:)
     raise EOFError, "end of file reached" if line.nil?
     line
   end
@@ -231,7 +227,7 @@ class IO
   end
 
   def each_line(*args, chomp: false)
-    return enum_for(:each_line, *args, chomp: chomp) unless block_given?
+    return enum_for(:each_line, *args, chomp:) unless block_given?
     PicorubyPolyfillLines.check_limit(args, "each_line")
     while (line = PicorubyPolyfillLines.read(self, args, chomp))
       yield line
@@ -243,7 +239,7 @@ class IO
 
   def each_codepoint
     return enum_for(:each_codepoint) unless block_given?
-    each_char { |char| yield char.ord }
+    each_char { yield it.ord }
     self
   end
 
@@ -319,22 +315,20 @@ class IO
     self
   end
 
-  def to_io
-    self
-  end
+  def to_io = self
 
   def self.foreach(path, *args, chomp: false, **options, &block)
-    return enum_for(:foreach, path, *args, chomp: chomp, **options) unless block
+    return enum_for(:foreach, path, *args, chomp:, **options) unless block
     PicorubyPolyfillLines.check_limit(args, "foreach")
     File.open(path, **options) do |file|
-      file.each_line(*args, chomp: chomp, &block)
+      file.each_line(*args, chomp:, &block)
     end
     nil
   end
 
   def self.readlines(path, *args, chomp: false, **options)
     PicorubyPolyfillLines.check_limit(args, "readlines")
-    File.open(path, **options) { |file| file.readlines(*args, chomp: chomp) }
+    File.open(path, **options) { it.readlines(*args, chomp:) }
   end
 
   def self.copy_stream(source, destination, length = nil, offset = nil)

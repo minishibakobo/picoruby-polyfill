@@ -8,9 +8,7 @@ class StringScanner
   ANCHORED_FIXED = {}
   LITERALS = {}
 
-  def self.must_C_version
-    self
-  end
+  def self.must_C_version = self
 
   def self.anchored(regexp, fixed)
     table = fixed ? ANCHORED_FIXED : ANCHORED
@@ -45,13 +43,9 @@ class StringScanner
     end
   end
 
-  def fixed_anchor?
-    @fixed
-  end
+  def fixed_anchor? = @fixed
 
-  def string
-    @string
-  end
+  def string = @string
 
   def string=(value)
     @string = StringScanner.string_arg(value)
@@ -66,9 +60,7 @@ class StringScanner
   end
   alias << concat
 
-  def pos
-    @pos
-  end
+  def pos = @pos
   alias pointer pos
 
   def pos=(value)
@@ -80,9 +72,7 @@ class StringScanner
   end
   alias pointer= pos=
 
-  def charpos
-    @string.byteslice(0, @pos).size
-  end
+  def charpos = @string.byteslice(0, @pos).size
 
   def reset
     @pos = 0
@@ -103,17 +93,11 @@ class StringScanner
     self
   end
 
-  def eos?
-    @pos >= @string.bytesize
-  end
+  def eos? = @pos >= @string.bytesize
 
-  def rest?
-    !eos?
-  end
+  def rest? = !eos?
 
-  def rest
-    @string.byteslice(@pos, @string.bytesize)
-  end
+  def rest = @string.byteslice(@pos, @string.bytesize)
 
   def rest_size
     left = @string.bytesize - @pos
@@ -126,13 +110,9 @@ class StringScanner
   end
   alias bol? beginning_of_line?
 
-  def peek(length)
-    @string.byteslice(@pos, length) || ""
-  end
+  def peek(length) = @string.byteslice(@pos, length) || ""
 
-  def peek_byte
-    @string.getbyte(@pos)
-  end
+  def peek_byte = @string.getbyte(@pos)
 
   def scan_byte
     byte = @string.getbyte(@pos)
@@ -154,45 +134,25 @@ class StringScanner
     @string.byteslice(@prev, width)
   end
 
-  def scan(pattern)
-    __scan(pattern, true, true, true)
-  end
+  def scan(pattern) = __scan(pattern, true, true, true)
 
-  def match?(pattern)
-    __scan(pattern, false, false, true)
-  end
+  def match?(pattern) = __scan(pattern, false, false, true)
 
-  def skip(pattern)
-    __scan(pattern, true, false, true)
-  end
+  def skip(pattern) = __scan(pattern, true, false, true)
 
-  def check(pattern)
-    __scan(pattern, false, true, true)
-  end
+  def check(pattern) = __scan(pattern, false, true, true)
 
-  def scan_full(pattern, advance, return_string)
-    __scan(pattern, advance, return_string, true)
-  end
+  def scan_full(pattern, advance, return_string) = __scan(pattern, advance, return_string, true)
 
-  def scan_until(pattern)
-    __scan(pattern, true, true, false)
-  end
+  def scan_until(pattern) = __scan(pattern, true, true, false)
 
-  def exist?(pattern)
-    __scan(pattern, false, false, false)
-  end
+  def exist?(pattern) = __scan(pattern, false, false, false)
 
-  def skip_until(pattern)
-    __scan(pattern, true, false, false)
-  end
+  def skip_until(pattern) = __scan(pattern, true, false, false)
 
-  def check_until(pattern)
-    __scan(pattern, false, true, false)
-  end
+  def check_until(pattern) = __scan(pattern, false, true, false)
 
-  def search_full(pattern, advance, return_string)
-    __scan(pattern, advance, return_string, false)
-  end
+  def search_full(pattern, advance, return_string) = __scan(pattern, advance, return_string, false)
 
   def scan_integer(base: 10)
     case base
@@ -211,9 +171,7 @@ class StringScanner
     end
   end
 
-  def matched?
-    !@mend.nil?
-  end
+  def matched? = !@mend.nil?
 
   def matched
     return nil unless @mend
@@ -264,7 +222,7 @@ class StringScanner
 
   def values_at(*indexes)
     return nil unless @mend
-    indexes.map { |i| self[i] }
+    indexes.map { self[it] }
   end
 
   def named_captures

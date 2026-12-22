@@ -5,15 +5,13 @@ class Set
 
   @inspect_ids = []
 
-  def self.[](*ary)
-    new(ary)
-  end
+  def self.[](*ary) = new(ary)
 
   def initialize(enum = nil, &block)
     @hash = {}
     return if enum.nil?
     if block
-      __do_with_enum(enum) { |o| __add(block.call(o)) }
+      __do_with_enum(enum) { __add(block.call(it)) }
     else
       merge(enum)
     end
@@ -30,18 +28,12 @@ class Set
     self
   end
 
-  def compare_by_identity?
-    @hash.compare_by_identity?
-  end
+  def compare_by_identity? = @hash.compare_by_identity?
 
-  def size
-    @hash.size
-  end
+  def size = @hash.size
   alias length size
 
-  def empty?
-    @hash.empty?
-  end
+  def empty? = @hash.empty?
 
   def clear
     __check_frozen
@@ -57,50 +49,44 @@ class Set
     merge(enum)
   end
 
-  def to_a
-    @hash.keys
-  end
+  def to_a = @hash.keys
 
   def to_set(klass = Set, *args, &block)
     return self if instance_of?(Set) && klass == Set && block.nil? && args.empty?
     klass.new(self, *args, &block)
   end
 
-  def flatten
-    self.class.new.__send__(:__flatten_merge, self, [])
-  end
+  def flatten = self.class.new.__send__(:__flatten_merge, self, [])
 
   def flatten!
-    replace(flatten) if any? { |o| o.is_a?(Set) }
+    replace(flatten) if any? { it.is_a?(Set) }
   end
 
-  def include?(o)
-    @hash.key?(o)
-  end
+  def include?(o) = @hash.key?(o)
   alias member? include?
   alias === include?
 
   def superset?(set)
     raise ArgumentError, "value must be a set" unless set.is_a?(Set)
-    size >= set.size && set.all? { |o| include?(o) }
+    size >= set.size && set.all? { include?(it) }
   end
   alias >= superset?
 
   def proper_superset?(set)
     raise ArgumentError, "value must be a set" unless set.is_a?(Set)
-    size > set.size && set.all? { |o| include?(o) }
+    size > set.size && set.all? { include?(it) }
   end
   alias > proper_superset?
 
   def subset?(set)
     raise ArgumentError, "value must be a set" unless set.is_a?(Set)
-    size <= set.size && all? { |o| set.include?(o) }
+    size <= set.size && all? { set.include?(it) }
   end
   alias <= subset?
 
   def proper_subset?(set)
     raise ArgumentError, "value must be a set" unless set.is_a?(Set)
-    size < set.size && all? { |o| set.include?(o) }
+    size < set.size && all? { set.include?(it) }
   end
   alias < proper_subset?
 
@@ -117,20 +103,18 @@ class Set
     case set
     when Set
       if size < set.size
-        any? { |o| set.include?(o) }
+        any? { set.include?(it) }
       else
-        set.any? { |o| include?(o) }
+        set.any? { include?(it) }
       end
     when Enumerable
-      set.any? { |o| include?(o) }
+      set.any? { include?(it) }
     else
       raise ArgumentError, "value must be enumerable"
     end
   end
 
-  def disjoint?(set)
-    !intersect?(set)
-  end
+  def disjoint?(set) = !intersect?(set)
 
   def each(&block)
     return to_enum(:each) { size } unless block
@@ -163,14 +147,14 @@ class Set
   def delete_if
     return to_enum(:delete_if) { size } unless block_given?
     __check_frozen
-    select { |o| yield o }.each { |o| @hash.delete(o) }
+    select { yield it }.each { @hash.delete(it) }
     self
   end
 
   def keep_if
     return to_enum(:keep_if) { size } unless block_given?
     __check_frozen
-    reject { |o| yield o }.each { |o| @hash.delete(o) }
+    reject { yield it }.each { @hash.delete(it) }
     self
   end
 
@@ -178,7 +162,7 @@ class Set
     return to_enum(:collect!) { size } unless block_given?
     __check_frozen
     set = self.class.new
-    each { |o| set << yield(o) }
+    each { set << yield(it) }
     replace(set)
   end
   alias map! collect!
@@ -203,38 +187,34 @@ class Set
   def merge(*enums, **nil)
     __check_frozen
     enums.each do |enum|
-      __do_with_enum(enum) { |o| @hash[o] = true }
+      __do_with_enum(enum) { @hash[it] = true }
     end
     self
   end
 
   def subtract(enum)
     __check_frozen
-    __do_with_enum(enum) { |o| @hash.delete(o) }
+    __do_with_enum(enum) { @hash.delete(it) }
     self
   end
 
-  def |(enum)
-    dup.merge(enum)
-  end
+  def |(enum) = dup.merge(enum)
   alias + |
   alias union |
 
-  def -(enum)
-    dup.subtract(enum)
-  end
+  def -(enum) = dup.subtract(enum)
   alias difference -
 
   def &(enum)
     n = self.class.new
     if enum.is_a?(Set)
       if enum.size > size
-        each { |o| n.add(o) if enum.include?(o) }
+        each { n.add(it) if enum.include?(it) }
       else
-        enum.each { |o| n.add(o) if include?(o) }
+        enum.each { n.add(it) if include?(it) }
       end
     else
-      __do_with_enum(enum) { |o| n.add(o) if include?(o) }
+      __do_with_enum(enum) { n.add(it) if include?(it) }
     end
     n
   end
@@ -242,7 +222,7 @@ class Set
 
   def ^(enum)
     n = dup
-    __do_with_enum(enum) { |o| n.add(o) unless n.delete?(o) }
+    __do_with_enum(enum) { n.add(it) unless n.delete?(it) }
     n
   end
 
@@ -250,15 +230,13 @@ class Set
     if equal?(other)
       true
     elsif other.is_a?(Set) && size == other.size
-      other.all? { |o| @hash.key?(o) }
+      other.all? { @hash.key?(it) }
     else
       false
     end
   end
 
-  def hash
-    @hash.keys.map(&:hash).sort.hash
-  end
+  def hash = @hash.keys.map(&:hash).sort.hash
 
   def eql?(o)
     return false unless o.is_a?(Set)
@@ -274,7 +252,7 @@ class Set
   def classify
     return to_enum(:classify) { size } unless block_given?
     h = {}
-    each { |i| (h[yield(i)] ||= self.class.new).add(i) }
+    each { (h[yield(it)] ||= self.class.new).add(it) }
     h
   end
 
@@ -282,7 +260,7 @@ class Set
     return to_enum(:divide) { size } unless func
     if func.arity == 2
       elems = to_a
-      parent = Array.new(elems.size) { |i| i }
+      parent = Array.new(elems.size) { it }
       root = lambda do |i|
         i = parent[i] while parent[i] != i
         i
@@ -296,15 +274,13 @@ class Set
       end
       groups = {}
       elems.each_with_index { |e, i| (groups[root.call(i)] ||= []) << e }
-      Set.new(groups.values.map { |members| self.class.new(members) })
+      Set.new(groups.values.map { self.class.new(it) })
     else
       Set.new(classify(&func).values)
     end
   end
 
-  def join(separator = nil)
-    to_a.join(separator)
-  end
+  def join(separator = nil) = to_a.join(separator)
 
   def inspect
     ids = Set.instance_variable_get(:@inspect_ids)

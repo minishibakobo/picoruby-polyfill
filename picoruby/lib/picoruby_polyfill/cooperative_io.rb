@@ -34,9 +34,7 @@ module PicorubyPolyfillCoio
     value
   end
 
-  def self.active?(io)
-    (Thread.__multi? || nonblock?(io)) && !plain?(io)
-  end
+  def self.active?(io) = (Thread.__multi? || nonblock?(io)) && !plain?(io)
 
   def self.wait_readable(io)
     io.__ungetbyte_native(nil)
@@ -202,12 +200,12 @@ class IO
 
     def pipe(*args, **opts)
       pair = __coio_pipe(*args, **opts)
-      pair.each { |io| PicorubyPolyfillCoio.set_nonblock(io, true) }
+      pair.each { PicorubyPolyfillCoio.set_nonblock(it, true) }
       return pair unless block_given?
       begin
         yield pair
       ensure
-        pair.each { |io| io.close unless io.closed? }
+        pair.each { it.close unless it.closed? }
       end
     end
 

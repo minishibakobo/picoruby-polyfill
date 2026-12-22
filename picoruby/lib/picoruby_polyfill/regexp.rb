@@ -18,13 +18,9 @@ class MatchData
     result
   end
 
-  def bytebegin(n)
-    byteoffset(n)[0]
-  end
+  def bytebegin(n) = byteoffset(n)[0]
 
-  def byteend(n)
-    byteoffset(n)[1]
-  end
+  def byteend(n) = byteoffset(n)[1]
 
   def match(n)
     self.begin(n)
@@ -37,9 +33,7 @@ class MatchData
   end
 
   unless method_defined?(:deconstruct)
-    def deconstruct
-      captures
-    end
+    def deconstruct = captures
   end
 
   unless method_defined?(:deconstruct_keys)
@@ -47,7 +41,7 @@ class MatchData
       group_names = names
       if keys.nil?
         result = {}
-        group_names.each { |name| result[name.to_sym] = self[name] }
+        group_names.each { result[it.to_sym] = self[it] }
         return result
       end
       raise TypeError, "wrong argument type #{MatchData.__type_name(keys)} (expected Array)" unless keys.is_a?(Array)
@@ -101,9 +95,7 @@ class Regexp
     seconds > TIMEOUT_LIMIT ? TIMEOUT_LIMIT : seconds
   end
 
-  def self.timeout
-    @__timeout
-  end
+  def self.timeout = @__timeout
 
   def self.timeout=(value)
     @__timeout = __timeout_value(value)
@@ -153,9 +145,7 @@ class Regexp
     false
   end
 
-  def timeout
-    @__timeout
-  end
+  def timeout = @__timeout
 
   def ~
     line = $_
@@ -171,7 +161,7 @@ class Regexp
       option = args[1]
       original = nil
       encoding_probe = nil
-      raise ArgumentError, "unknown regexp option: #{option}" if option.is_a?(String) && option.chars.any? { |letter| !"imxunes".include?(letter) }
+      raise ArgumentError, "unknown regexp option: #{option}" if option.is_a?(String) && option.chars.any? { !"imxunes".include?(it) }
       if args.size.between?(1, 2) && !source.is_a?(Regexp)
         unless source.is_a?(String)
           raise TypeError, "no implicit conversion of #{MatchData.__type_name(source)} into String" unless source.respond_to?(:to_str)
@@ -243,20 +233,14 @@ class Regexp
     expanded
   end
 
-  def __original_source
-    @__source
-  end
+  def __original_source = @__source
 
-  def __encoding_probe
-    @__encoding_probe
-  end
+  def __encoding_probe = @__encoding_probe
 
   alias_method :__source_engine, :source
   alias_method :__to_s_engine, :to_s
 
-  def source
-    @__source || __source_engine
-  end
+  def source = @__source || __source_engine
 
   def to_s
     text = __to_s_engine
@@ -301,22 +285,16 @@ class Regexp
   class << self
     alias_method :__escape_engine, :escape
 
-    def escape(string)
-      __escape_engine(string.is_a?(Symbol) ? string.to_s : string)
-    end
+    def escape(string) = __escape_engine(string.is_a?(Symbol) ? string.to_s : string)
 
     alias_method :quote, :escape
   end
 
-  def fixed_encoding?
-    options & FIXEDENCODING != 0
-  end
+  def fixed_encoding? = options & FIXEDENCODING != 0
 
   alias_method :__encoding_engine, :encoding
 
-  def encoding
-    @__encoding_probe ? @__encoding_probe.encoding : __encoding_engine
-  end
+  def encoding = @__encoding_probe ? @__encoding_probe.encoding : __encoding_engine
 end
 
 class String
@@ -330,13 +308,11 @@ class String
   end
 
   if defined?(Regexp::STEP_LIMIT) && !method_defined?(:grapheme_clusters)
-    def grapheme_clusters
-      scan(/\X/)
-    end
+    def grapheme_clusters = scan(/\X/)
 
     def each_grapheme_cluster
       return to_enum(:each_grapheme_cluster) unless block_given?
-      grapheme_clusters.each { |cluster| yield cluster }
+      grapheme_clusters.each { yield it }
       self
     end
   end

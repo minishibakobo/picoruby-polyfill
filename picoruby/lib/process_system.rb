@@ -32,7 +32,7 @@ module PicorubyPolyfillProcess
   end
 
   def self.plain_string?(command)
-    return false if command.each_char.any? { |character| SHELL_CHARACTERS.include?(character) }
+    return false if command.each_char.any? { SHELL_CHARACTERS.include?(it) }
     !SHELL_WORDS.include?(command.split(" ").first)
   end
 
@@ -50,7 +50,7 @@ module PicorubyPolyfillProcess
 
   def self.command_line(args)
     return args[0] if args.size == 1 && String === args[0]
-    args.map { |arg| __system_quote(Array === arg ? arg[0] : arg) }.join(" ")
+    args.map { __system_quote(Array === it ? it[0] : it) }.join(" ")
   end
 
   def self.pgroup(value)
@@ -169,13 +169,11 @@ module Kernel
     PicorubyPolyfillProcess.wait(pid)
     status = $?
     success = status.success? || false
-    raise RuntimeError, "Command failed with #{PicorubyPolyfillProcess.outcome(status)}: #{args.find { |arg| !arg.is_a?(Hash) }}" if raising && !success
+    raise RuntimeError, "Command failed with #{PicorubyPolyfillProcess.outcome(status)}: #{args.find { !it.is_a?(Hash) }}" if raising && !success
     success
   end
 
-  def __system_quote(text)
-    "'" + text.to_s.gsub("'", "'\\\\''") + "'"
-  end
+  def __system_quote(text) = "'" + text.to_s.gsub("'", "'\\\\''") + "'"
 end
 
 class IO
@@ -197,7 +195,7 @@ class IO
         command = command.dup
         env = env.merge(command.shift) if command.first.is_a?(Hash)
         PicorubyPolyfillProcess.check(command.first) if String === command.first
-        command = command.map { |arg| __system_quote(arg) }.join(" ")
+        command = command.map { __system_quote(it) }.join(" ")
       elsif command != "-"
         PicorubyPolyfillProcess.check_string(command) if String === command
       end
@@ -219,9 +217,7 @@ end
 module Kernel
   module_function
 
-  def spawn(*args)
-    Process.spawn(*args)
-  end
+  def spawn(*args) = Process.spawn(*args)
 end
 
 module Process
@@ -231,9 +227,7 @@ module Process
       super(&block)
     end
 
-    def pid
-      @pid
-    end
+    def pid = @pid
   end
 
   class << self
@@ -259,29 +253,17 @@ module Process
       pid
     end
 
-    def wait(pid = -1, flags = 0)
-      waitpid(pid, flags)
-    end
+    def wait(pid = -1, flags = 0) = waitpid(pid, flags)
 
-    def wait2(pid = -1, flags = 0)
-      waitpid2(pid, flags)
-    end
+    def wait2(pid = -1, flags = 0) = waitpid2(pid, flags)
 
-    def spawn(*args)
-      PicorubyPolyfillProcess.spawn(*args)
-    end
+    def spawn(*args) = PicorubyPolyfillProcess.spawn(*args)
 
-    def setpgid(pid, pgid)
-      PosixNative.setpgid(pid, pgid)
-    end
+    def setpgid(pid, pgid) = PosixNative.setpgid(pid, pgid)
 
-    def getpgid(pid)
-      PosixNative.getpgid(pid)
-    end
+    def getpgid(pid) = PosixNative.getpgid(pid)
 
-    def getpgrp
-      PosixNative.getpgrp
-    end
+    def getpgrp = PosixNative.getpgrp
 
     def detach(pid)
       Waiter.new(pid) do

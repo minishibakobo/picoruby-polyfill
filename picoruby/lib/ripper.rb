@@ -13,18 +13,14 @@ class Ripper
       name.empty? ? "NONE" : name
     end
 
-    def dedent_string(string, width)
-      new("").__send__(:dedent_string, string, width)
-    end
+    def dedent_string(string, width) = new("").__send__(:dedent_string, string, width)
 
     def slice(src, pattern, n = 0)
       match = token_match(src, pattern)
       match && match.string(n)
     end
 
-    def token_match(src, pattern)
-      TokenPattern.compile(pattern).match(src)
-    end
+    def token_match(src, pattern) = TokenPattern.compile(pattern).match(src)
   end
 
   module StartLine
@@ -43,15 +39,11 @@ class Ripper
   prepend StartLine
 
   Lexer.class_eval do
-    def tokenize(**kw)
-      parse(**kw).sort_by(&:pos).map(&:tok)
-    end
+    def tokenize(**kw) = parse(**kw).sort_by(&:pos).map(&:tok)
   end
 
   Lexer::State.class_eval do
-    def ==(other)
-      super || to_int == (other.is_a?(Lexer::State) ? other.to_int : other)
-    end
+    def ==(other) = super || to_int == (other.is_a?(Lexer::State) ? other.to_int : other)
   end
 
   class TokenPattern
@@ -80,9 +72,7 @@ class Ripper
       @re = compile(pattern)
     end
 
-    def match(str)
-      match_list(::Ripper.lex(str))
-    end
+    def match(str) = match_list(::Ripper.lex(str))
 
     def match_list(tokens)
       m = @re.match(map_tokens(tokens))
@@ -113,9 +103,7 @@ class Ripper
       raise CompileError, e.message
     end
 
-    def map_tokens(tokens)
-      tokens.map { |_, type, _| map_token(type.to_s.delete_prefix("on_")) }.join
-    end
+    def map_tokens(tokens) = tokens.map { |_, type, _| map_token(type.to_s.delete_prefix("on_")) }.join
 
     def map_token(tok)
       MAP[tok] or raise CompileError, "unknown token: #{tok}"
@@ -145,7 +133,7 @@ class Ripper
     Ripper, Lexer, Lexer::State, Lexer::Elem, Filter, SexpBuilder, SexpBuilderPP,
     TokenPattern, TokenPattern::Error, TokenPattern::CompileError, TokenPattern::MatchError, TokenPattern::MatchData
   ]
-  classes.map { |klass| [klass, klass.to_s.delete_prefix("Prism::Translation::")] }.each do |klass, name|
+  classes.map { [it, it.to_s.delete_prefix("Prism::Translation::")] }.each do |klass, name|
     klass.define_singleton_method(:name) { name }
     klass.define_singleton_method(:to_s) { name }
     klass.define_singleton_method(:inspect) { name }

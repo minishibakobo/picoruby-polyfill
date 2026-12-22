@@ -7,13 +7,13 @@ PROBE = File.join(WORK, "bundler_require_probe.rb")
 COMMAND = ENV["SURVEY_COMMAND"]&.split
 TIMEOUT = (ENV["RUN_TIMEOUT"] || "600").to_i
 NOFILE = [256, Process.getrlimit(:NOFILE)[1]]
-CLEAN_ENV = ENV.keys.grep(/\A(BUNDLE_|BUNDLER_|RUBYOPT|RUBYLIB|GEM_|RBENV_VERSION|RBENV_DIR)/).to_h { |k| [k, nil] }
-  .merge("PATH" => ENV["PATH"].split(":").reject { |p| p.include?("/.rbenv/versions/") }.join(":"))
+CLEAN_ENV = ENV.keys.grep(/\A(BUNDLE_|BUNDLER_|RUBYOPT|RUBYLIB|GEM_|RBENV_VERSION|RBENV_DIR)/).to_h { [it, nil] }
+  .merge("PATH" => ENV["PATH"].split(":").reject { it.include?("/.rbenv/versions/") }.join(":"))
 
 def run(argv, chdir:, env: {})
   out = +""
   status = nil
-  Open3.popen2e(CLEAN_ENV.merge(env), *argv, chdir: chdir, pgroup: true, rlimit_nofile: NOFILE) do |stdin, stdout_err, wait|
+  Open3.popen2e(CLEAN_ENV.merge(env), *argv, chdir:, pgroup: true, rlimit_nofile: NOFILE) do |stdin, stdout_err, wait|
     stdin.close
     reader = Thread.new { stdout_err.read }
     if wait.join(TIMEOUT)
@@ -52,14 +52,12 @@ end
 def add_picoruby_lines(dir)
   gemfile = File.join(dir, "Gemfile")
   lines = File.readlines(gemfile)
-  at = lines.index { |l| l.start_with?("source ") } || -1
+  at = lines.index { it.start_with?("source ") } || -1
   lines.insert(at + 1, "plugin \"bundler-picoruby\", path: #{BUNDLER.inspect}\n", "gem \"picoruby-polyfill\", path: #{ROOT.inspect}\n")
   File.write(gemfile, lines.join)
 end
 
-def head(dir)
-  run(["git", "log", "-1", "--format=%h %cs"], chdir: dir).first.chomp
-end
+def head(dir) = run(["git", "log", "-1", "--format=%h %cs"], chdir: dir).first.chomp
 
 Dir.mkdir(WORK) unless File.directory?(WORK)
 File.write(PROBE, "require \"bundler/setup\"\nBundler.require\nputs \"Bundler.require done\"\n$stdout.flush\nexit!(0)\n")
@@ -87,7 +85,7 @@ ARGV.each do |repo|
     end
   failed_out = { "INSTALL-FAIL" => install_out, "CRUBY-FAIL" => cruby_out }.fetch(result, pico_out)
   cause = failed_out.lines.grep(/error while trying to load|Gem Load Error is/)
-  cause = failed_out.lines.reject { |l| l.strip.empty? }.last(3) if cause.empty?
+  cause = failed_out.lines.reject { it.strip.empty? }.last(3) if cause.empty?
   last = result == "PASS" ? "" : cause.join.strip
   summary << "#{result} #{name} #{head(dir)}#{last.empty? ? '' : "\n  " + last.gsub("\n", "\n  ")}"
   puts summary.last

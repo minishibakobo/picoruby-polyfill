@@ -89,33 +89,19 @@ class SQLite3
     end
     private :initialize
 
-    def null?
-      type == :null
-    end
+    def null? = type == :null
 
-    def to_blob
-      @driver.value_blob(@handle)
-    end
+    def to_blob = @driver.value_blob(@handle)
 
-    def length(utf16 = false)
-      utf16 ? @driver.value_bytes16(@handle) : @driver.value_bytes(@handle)
-    end
+    def length(utf16 = false) = utf16 ? @driver.value_bytes16(@handle) : @driver.value_bytes(@handle)
 
-    def to_f
-      @driver.value_double(@handle)
-    end
+    def to_f = @driver.value_double(@handle)
 
-    def to_i
-      @driver.value_int(@handle)
-    end
+    def to_i = @driver.value_int(@handle)
 
-    def to_int64
-      @driver.value_int64(@handle)
-    end
+    def to_int64 = @driver.value_int64(@handle)
 
-    def to_s(utf16 = false)
-      @driver.value_text(@handle, utf16)
-    end
+    def to_s(utf16 = false) = @driver.value_text(@handle, utf16)
 
     def type
       case @driver.value_type(@handle)
@@ -144,13 +130,9 @@ class SQLite3
         Process.singleton_class.prepend(CoreExt) if defined?(Process)
       end
 
-      def track(database)
-        @databases << database
-      end
+      def track(database) = @databases << database
 
-      def discard
-        @databases.clear
-      end
+      def discard = @databases.clear
     end
   end
 
@@ -197,7 +179,7 @@ class SQLite3
 
       def get_metadata
         super
-        @types = @types.map { |type| type && type.downcase }
+        @types = @types.map { it && it.downcase }
       end
     end)
 
@@ -238,9 +220,7 @@ class SQLite3
   end
 
   class HashResultSet < ResultSet
-    def next
-      next_hash
-    end
+    def next = next_hash
   end
 
   class Database
@@ -253,9 +233,7 @@ class SQLite3
       end
       private :initialize
 
-      def [](key)
-        @context[key]
-      end
+      def [](key) = @context[key]
 
       def []=(key, value)
         @context[key] = value
@@ -320,9 +298,7 @@ class SQLite3
         self
       end
 
-      def filename
-        super || ""
-      end
+      def filename = super || ""
     end)
 
     def collations
@@ -347,7 +323,7 @@ class SQLite3
         statement.bind_params(bind_vars)
         results = build_result_set(statement)
         if block
-          results.each { |row| yield row }
+          results.each { yield it }
         else
           results.to_a.freeze
         end
@@ -387,7 +363,7 @@ class SQLite3
         results = statement.execute(*bind_vars)
         if block_given?
           yield statement.columns
-          results.each { |row| yield row }
+          results.each { yield it }
         else
           return results.each_with_object([statement.columns]) { |row, rows| rows << row }
         end
@@ -435,7 +411,7 @@ class SQLite3
       return if extensions.empty?
       begin
         enable_load_extension(true)
-        extensions.each { |extension| load_extension(extension) }
+        extensions.each { load_extension(it) }
       ensure
         enable_load_extension(false)
       end
@@ -447,25 +423,17 @@ class SQLite3
   SQLITE_LOADED_VERSION = SQLITE_VERSION
   major, minor, patch = SQLITE_VERSION.split(".").map(&:to_i)
   SQLITE_VERSION_NUMBER = major * 1000000 + minor * 1000 + patch
-  threadsafe_option = library.execute("PRAGMA compile_options").flatten.find { |option| option.start_with?("THREADSAFE=") }
+  threadsafe_option = library.execute("PRAGMA compile_options").flatten.find { it.start_with?("THREADSAFE=") }
   @threadsafe = threadsafe_option ? threadsafe_option.split("=")[1].to_i : 0
   library.close
 
-  def self.libversion
-    SQLITE_VERSION_NUMBER
-  end
+  def self.libversion = SQLITE_VERSION_NUMBER
 
-  def self.threadsafe
-    @threadsafe
-  end
+  def self.threadsafe = @threadsafe
 
-  def self.threadsafe?
-    @threadsafe > 0
-  end
+  def self.threadsafe? = @threadsafe > 0
 
-  def self.sqlcipher?
-    false
-  end
+  def self.sqlcipher? = false
 
   VERSION_INFO = {
     ruby: RUBY_DESCRIPTION,
@@ -482,7 +450,5 @@ class SQLite3
 end
 
 class String
-  def to_blob
-    SQLite3::Blob.new(self)
-  end
+  def to_blob = SQLite3::Blob.new(self)
 end

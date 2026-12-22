@@ -3,23 +3,15 @@ require "io/wait"
 module OpenSSL
   module Marshal
     module ClassMethods
-      def _load(string)
-        new(string)
-      end
+      def _load(string) = new(string)
     end
 
-    def self.included(base)
-      base.extend(ClassMethods)
-    end
+    def self.included(base) = base.extend(ClassMethods)
 
-    def _dump(_level)
-      to_der
-    end
+    def _dump(_level) = to_der
   end
 
-  def self.define_errors(owner, *names)
-    names.each { |name| owner.const_set(name, Class.new(OpenSSLError)) }
-  end
+  def self.define_errors(owner, *names) = names.each { owner.const_set(it, Class.new(OpenSSLError)) }
 
   def self.define_classes(owner, *names, superclass: Object, include: [])
     names.each do |name|
@@ -89,9 +81,7 @@ module OpenSSL
   define_errors(Random, :RandomError)
 
   module Random
-    def self.random_bytes(length)
-      ::Random.urandom(length)
-    end
+    def self.random_bytes(length) = ::Random.urandom(length)
   end
 
   module SSL

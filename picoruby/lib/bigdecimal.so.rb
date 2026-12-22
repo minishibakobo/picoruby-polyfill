@@ -43,41 +43,29 @@ class BigDecimal < Numeric
     @round_mode = 3
     @limit = 0
 
-    def self.exception_mode
-      @exception_mode
-    end
+    def self.exception_mode = @exception_mode
 
     def self.exception_mode=(v)
       @exception_mode = v
     end
 
-    def self.round_mode
-      @round_mode
-    end
+    def self.round_mode = @round_mode
 
     def self.round_mode=(v)
       @round_mode = v
     end
 
-    def self.limit
-      @limit
-    end
+    def self.limit = @limit
 
     def self.limit=(v)
       @limit = v
     end
 
-    def self.space?(c)
-      c == " " || c == "\t" || c == "\n" || c == "\v" || c == "\f" || c == "\r"
-    end
+    def self.space?(c) = c == " " || c == "\t" || c == "\n" || c == "\v" || c == "\f" || c == "\r"
 
-    def self.digit?(c)
-      !c.nil? && c.size == 1 && c >= "0" && c <= "9"
-    end
+    def self.digit?(c) = !c.nil? && c.size == 1 && c >= "0" && c <= "9"
 
-    def self.sgn(x)
-      x.sign > 0 ? 1 : -1
-    end
+    def self.sgn(x) = x.sign > 0 ? 1 : -1
 
     def self.vp_exception(flag, message, always)
       raise FloatDomainError, message if always || (@exception_mode & flag) != 0
@@ -96,9 +84,7 @@ class BigDecimal < Numeric
       x
     end
 
-    def self.check_num(x)
-      check_exception(x, true)
-    end
+    def self.check_num(x) = check_exception(x, true)
 
     def self.build(sign, coef, exp, digits)
       o = BigDecimal.__allocate
@@ -106,17 +92,11 @@ class BigDecimal < Numeric
       o.freeze
     end
 
-    def self.nan
-      build(0, 0, 0, nil)
-    end
+    def self.nan = build(0, 0, 0, nil)
 
-    def self.inf(s)
-      build(s > 0 ? 3 : -3, 0, 0, nil)
-    end
+    def self.inf(s) = build(s > 0 ? 3 : -3, 0, 0, nil)
 
-    def self.zero(s)
-      build(s > 0 ? 1 : -1, 0, 0, nil)
-    end
+    def self.zero(s) = build(s > 0 ? 1 : -1, 0, 0, nil)
 
     def self.make(sg, coef, exp)
       return zero(sg) if coef == 0
@@ -141,13 +121,9 @@ class BigDecimal < Numeric
       build(sg > 0 ? 2 : -2, coef, exp, s)
     end
 
-    def self.from_integer(i)
-      make(i < 0 ? -1 : 1, i.abs, 0)
-    end
+    def self.from_integer(i) = make(i < 0 ? -1 : 1, i.abs, 0)
 
-    def self.e10(x)
-      x.__nd + x.__exp
-    end
+    def self.e10(x) = x.__nd + x.__exp
 
     def self.words(x)
       return 1 if x.sign.abs != 2
@@ -243,9 +219,7 @@ class BigDecimal < Numeric
       end
     end
 
-    def self.coercible?(r)
-      BigDecimal === r || Integer === r || Float === r || Rational === r
-    end
+    def self.coercible?(r) = BigDecimal === r || Integer === r || Float === r || Rational === r
 
     def self.operand(r, prec)
       case r
@@ -439,9 +413,7 @@ class BigDecimal < Numeric
       res
     end
 
-    def self.limit_for(prec)
-      prec != 0 ? prec : @limit
-    end
+    def self.limit_for(prec) = prec != 0 ? prec : @limit
 
     def self.addsub(a, r, prec, op)
       b = operand!(r, coerce_prec(a, prec))
@@ -806,9 +778,7 @@ class BigDecimal < Numeric
       make(f < 0 ? -1 : 1, coef, exp)
     end
 
-    def self.from_rational(r, prec)
-      divide(from_integer(r.numerator), from_integer(r.denominator), prec)
-    end
+    def self.from_rational(r, prec) = divide(from_integer(r.numerator), from_integer(r.denominator), prec)
 
     def self.parse_special(chars, j)
       [["Infinity", 3], ["+Infinity", 3], ["-Infinity", -3], ["NaN", 0]].each do |word, code|
@@ -1153,9 +1123,7 @@ class BigDecimal < Numeric
       cur
     end
 
-    def double_fig
-      16
-    end
+    def double_fig = 16
 
     def _load(str)
       str = Impl.to_str(str)
@@ -1206,29 +1174,17 @@ class BigDecimal < Numeric
   end
   private :__setup
 
-  def __coef
-    @coef
-  end
+  def __coef = @coef
 
-  def __exp
-    @exp
-  end
+  def __exp = @exp
 
-  def __digits
-    @digits
-  end
+  def __digits = @digits
 
-  def __nd
-    @nd
-  end
+  def __nd = @nd
 
-  def sign
-    @sign
-  end
+  def sign = @sign
 
-  def nan?
-    @sign == 0
-  end
+  def nan? = @sign == 0
 
   def infinite?
     return 1 if @sign == 3
@@ -1236,33 +1192,19 @@ class BigDecimal < Numeric
     nil
   end
 
-  def finite?
-    @sign != 0 && @sign.abs != 3
-  end
+  def finite? = @sign != 0 && @sign.abs != 3
 
-  def zero?
-    @sign.abs == 1
-  end
+  def zero? = @sign.abs == 1
 
-  def nonzero?
-    zero? ? nil : self
-  end
+  def nonzero? = zero? ? nil : self
 
-  def precision
-    Impl.precision_scale(self)[0]
-  end
+  def precision = Impl.precision_scale(self)[0]
 
-  def scale
-    Impl.precision_scale(self)[1]
-  end
+  def scale = Impl.precision_scale(self)[1]
 
-  def precision_scale
-    Impl.precision_scale(self)
-  end
+  def precision_scale = Impl.precision_scale(self)
 
-  def n_significant_digits
-    @nd
-  end
+  def n_significant_digits = @nd
 
   def exponent
     return 0 if @sign.abs != 2
@@ -1345,9 +1287,7 @@ class BigDecimal < Numeric
     @sign < 0 ? -v : v
   end
 
-  def to_int
-    to_i
-  end
+  def to_int = to_i
 
   def to_r
     Impl.check_num(self)
@@ -1357,17 +1297,11 @@ class BigDecimal < Numeric
     dp < 0 ? Rational(num, 10**(-dp)) : Rational(num * 10**dp, 1)
   end
 
-  def to_f
-    Impl.to_float(self)
-  end
+  def to_f = Impl.to_float(self)
 
-  def clone
-    self
-  end
+  def clone = self
 
-  def dup
-    self
-  end
+  def dup = self
 
   def _decimal_shift(n)
     shift = Impl.to_int(n)
@@ -1423,17 +1357,11 @@ class BigDecimal < Numeric
     Impl.div2(self, r, 0)
   end
 
-  def add(value, digits)
-    Impl.addsub(self, value, Impl.check_int_precision(digits), 1)
-  end
+  def add(value, digits) = Impl.addsub(self, value, Impl.check_int_precision(digits), 1)
 
-  def sub(value, digits)
-    Impl.addsub(self, value, Impl.check_int_precision(digits), -1)
-  end
+  def sub(value, digits) = Impl.addsub(self, value, Impl.check_int_precision(digits), -1)
 
-  def mult(value, digits)
-    Impl.mult(self, value, Impl.check_int_precision(digits))
-  end
+  def mult(value, digits) = Impl.mult(self, value, Impl.check_int_precision(digits))
 
   def div(value, digits = nil)
     if digits.nil?
@@ -1458,9 +1386,7 @@ class BigDecimal < Numeric
     Impl.check_exception(pair[1])
   end
 
-  def modulo(r)
-    self % r
-  end
+  def modulo(r) = self % r
 
   def remainder(r)
     pair = Impl.divmod(self, r, true)
@@ -1480,41 +1406,23 @@ class BigDecimal < Numeric
     [Impl.check_exception(b), self]
   end
 
-  def <=>(r)
-    Impl.cmp(self, r, :<=>)
-  end
+  def <=>(r) = Impl.cmp(self, r, :<=>)
 
-  def ==(r)
-    Impl.cmp(self, r, :==)
-  end
+  def ==(r) = Impl.cmp(self, r, :==)
 
-  def ===(r)
-    Impl.cmp(self, r, :==)
-  end
+  def ===(r) = Impl.cmp(self, r, :==)
 
-  def eql?(r)
-    Impl.cmp(self, r, :==)
-  end
+  def eql?(r) = Impl.cmp(self, r, :==)
 
-  def <(r)
-    Impl.cmp(self, r, :<)
-  end
+  def <(r) = Impl.cmp(self, r, :<)
 
-  def <=(r)
-    Impl.cmp(self, r, :<=)
-  end
+  def <=(r) = Impl.cmp(self, r, :<=)
 
-  def >(r)
-    Impl.cmp(self, r, :>)
-  end
+  def >(r) = Impl.cmp(self, r, :>)
 
-  def >=(r)
-    Impl.cmp(self, r, :>=)
-  end
+  def >=(r) = Impl.cmp(self, r, :>=)
 
-  def fix
-    Impl.check_exception(Impl.active_round(self, 2, 0))
-  end
+  def fix = Impl.check_exception(Impl.active_round(self, 2, 0))
 
   def frac
     return Impl.check_exception(self) if @sign.abs != 2 || @nd + @exp <= 0
@@ -1546,17 +1454,11 @@ class BigDecimal < Numeric
     to_int ? c.to_i : c
   end
 
-  def truncate(*args)
-    Impl.round_with(self, args, 2)
-  end
+  def truncate(*args) = Impl.round_with(self, args, 2)
 
-  def floor(*args)
-    Impl.round_with(self, args, 6)
-  end
+  def floor(*args) = Impl.round_with(self, args, 6)
 
-  def ceil(*args)
-    Impl.round_with(self, args, 5)
-  end
+  def ceil(*args) = Impl.round_with(self, args, 5)
 
   INFINITY = Impl.inf(1)
   NAN = Impl.nan

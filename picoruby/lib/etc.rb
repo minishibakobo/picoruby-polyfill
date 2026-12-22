@@ -23,9 +23,7 @@ module Etc
       self
     end
 
-    def inspect
-      super
-    end
+    def inspect = super
   end
 
   class << Group
@@ -37,14 +35,10 @@ module Etc
       self
     end
 
-    def inspect
-      super
-    end
+    def inspect = super
   end
 
-  def self.shell_quote(str)
-    "'" + str.gsub("'") { "'\\''" } + "'"
-  end
+  def self.shell_quote(str) = "'" + str.gsub("'") { "'\\''" } + "'"
 
   def self.integer_arg(value)
     return value if value.is_a?(Integer)
@@ -60,9 +54,7 @@ module Etc
     value
   end
 
-  def self.unsigned_id(value)
-    value & 0xFFFFFFFF
-  end
+  def self.unsigned_id(value) = value & 0xFFFFFFFF
 
   def self.signed_id(value)
     id = unsigned_id(value)
@@ -110,7 +102,7 @@ module Etc
   end
 
   def self.getpwent
-    @passwd_entries ||= records("user").map { |fields| passwd_entry(fields) }
+    @passwd_entries ||= records("user").map { passwd_entry(it) }
     entry = @passwd_entries[@passwd_index]
     @passwd_index += 1 if entry
     entry
@@ -145,7 +137,7 @@ module Etc
   end
 
   def self.getgrent
-    @group_entries ||= records("group").map { |fields| group_entry(fields) }
+    @group_entries ||= records("group").map { group_entry(it) }
     entry = @group_entries[@group_index]
     @group_index += 1 if entry
     entry
@@ -167,9 +159,7 @@ module Etc
     nil
   end
 
-  def self.getconf(name)
-    `getconf #{name} 2>/dev/null`.chomp
-  end
+  def self.getconf(name) = `getconf #{name} 2>/dev/null`.chomp
 
   def self.invalid_argument(function)
     error = Errno::EINVAL.new(function)
@@ -211,13 +201,9 @@ module Etc
     login
   end
 
-  def self.nprocessors
-    sysconf(SC_NPROCESSORS_ONLN)
-  end
+  def self.nprocessors = sysconf(SC_NPROCESSORS_ONLN)
 
-  def self.sysconfdir
-    RbConfig::CONFIG["sysconfdir"]
-  end
+  def self.sysconfdir = RbConfig::CONFIG["sysconfdir"]
 
   def self.uname
     @uname_values ||= {
@@ -235,7 +221,5 @@ module Etc
     }
   end
 
-  def self.uname_field(flag)
-    `/usr/bin/env -i /usr/bin/uname -#{flag}`.chomp
-  end
+  def self.uname_field(flag) = `/usr/bin/env -i /usr/bin/uname -#{flag}`.chomp
 end

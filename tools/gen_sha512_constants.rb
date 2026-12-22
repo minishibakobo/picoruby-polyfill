@@ -5,7 +5,7 @@ def primes(count)
   found = []
   candidate = 2
   while found.size < count
-    found << candidate if found.none? { |p| candidate % p == 0 }
+    found << candidate if found.none? { candidate % it == 0 }
     candidate += 1
   end
   found
@@ -25,19 +25,17 @@ def cube_root(n)
   low
 end
 
-def split(words)
-  [words.map { |w| w >> 32 }, words.map { |w| w & 0xffffffff }]
-end
+def split(words) = [words.map { it >> 32 }, words.map { it & 0xffffffff }]
 
 def literal(name, values)
-  rows = values.each_slice(4).map { |row| "      " + row.map { |v| format("0x%08x", v) }.join(", ") }
+  rows = values.each_slice(4).map { |row| "      " + row.map { format("0x%08x", it) }.join(", ") }
   "    #{name} = [\n#{rows.join(",\n")}\n    ].freeze\n"
 end
 
 list = primes(80)
-k = list.map { |p| cube_root(p << 192) & MASK }
-h512 = list.first(8).map { |p| Integer.sqrt(p << 128) & MASK }
-h384 = list[8, 8].map { |p| Integer.sqrt(p << 128) & MASK }
+k = list.map { cube_root(it << 192) & MASK }
+h512 = list.first(8).map { Integer.sqrt(it << 128) & MASK }
+h384 = list[8, 8].map { Integer.sqrt(it << 128) & MASK }
 
 k_hi, k_lo = split(k)
 h512_hi, h512_lo = split(h512)

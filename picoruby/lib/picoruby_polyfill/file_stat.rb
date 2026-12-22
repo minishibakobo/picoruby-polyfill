@@ -39,18 +39,14 @@ module PicorubyPolyfillStat
     PosixNative.fstat(io.fileno)
   end
 
-  def self.time(values, index)
-    Time.at(values[index], values[index + 1], :nsec)
-  end
+  def self.time(values, index) = Time.at(values[index], values[index + 1], :nsec)
 
   def self.birthtime(values)
     raise NotImplementedError, defined?(PosixNative::STATX) ? "birthtime is unimplemented on this filesystem" : "birthtime() function is unimplemented on this machine" if values[16].nil?
     time(values, 16)
   end
 
-  def self.group_member?(gid)
-    gid == Process.gid || gid == Process.egid || PosixNative.getgroups.include?(gid)
-  end
+  def self.group_member?(gid) = gid == Process.gid || gid == Process.egid || PosixNative.getgroups.include?(gid)
 
   def self.permitted?(stat, bit, real)
     uid = real ? Process.uid : Process.euid
@@ -94,49 +90,27 @@ class File
       define_method(name) { PicorubyPolyfillStat.permitted?(self, bit, real) }
     end
 
-    def world_readable?
-      mode & 0o004 != 0 ? mode & 0o777 : nil
-    end
+    def world_readable? = mode & 0o004 != 0 ? mode & 0o777 : nil
 
-    def world_writable?
-      mode & 0o002 != 0 ? mode & 0o777 : nil
-    end
+    def world_writable? = mode & 0o002 != 0 ? mode & 0o777 : nil
 
-    def owned?
-      uid == Process.euid
-    end
+    def owned? = uid == Process.euid
 
-    def grpowned?
-      PicorubyPolyfillStat.group_member?(gid)
-    end
+    def grpowned? = PicorubyPolyfillStat.group_member?(gid)
 
-    def size?
-      size == 0 ? nil : size
-    end
+    def size? = size == 0 ? nil : size
 
-    def zero?
-      size == 0
-    end
+    def zero? = size == 0
 
-    def atime
-      PicorubyPolyfillStat.time(@values, 10)
-    end
+    def atime = PicorubyPolyfillStat.time(@values, 10)
 
-    def mtime
-      PicorubyPolyfillStat.time(@values, 12)
-    end
+    def mtime = PicorubyPolyfillStat.time(@values, 12)
 
-    def ctime
-      PicorubyPolyfillStat.time(@values, 14)
-    end
+    def ctime = PicorubyPolyfillStat.time(@values, 14)
 
-    def birthtime
-      PicorubyPolyfillStat.birthtime(@values)
-    end
+    def birthtime = PicorubyPolyfillStat.birthtime(@values)
 
-    def ftype
-      PicorubyPolyfillStat::TYPES[mode & PicorubyPolyfillStat::S_IFMT] || "unknown"
-    end
+    def ftype = PicorubyPolyfillStat::TYPES[mode & PicorubyPolyfillStat::S_IFMT] || "unknown"
 
     def <=>(other)
       return nil unless File::Stat === other
@@ -181,13 +155,9 @@ class File
     end
   end
 
-  def self.birthtime(path)
-    PicorubyPolyfillStat.birthtime(PicorubyPolyfillStat.read(path, false, "rb_file_s_birthtime"))
-  end
+  def self.birthtime(path) = PicorubyPolyfillStat.birthtime(PicorubyPolyfillStat.read(path, false, "rb_file_s_birthtime"))
 
-  def birthtime
-    PicorubyPolyfillStat.birthtime(PicorubyPolyfillStat.fstat(self))
-  end
+  def birthtime = PicorubyPolyfillStat.birthtime(PicorubyPolyfillStat.fstat(self))
 
   def lstat
     raise IOError, "closed stream" if closed?
@@ -196,7 +166,5 @@ class File
 end
 
 class IO
-  def stat
-    File::Stat.allocate.send(:__values, PicorubyPolyfillStat.fstat(self))
-  end
+  def stat = File::Stat.allocate.send(:__values, PicorubyPolyfillStat.fstat(self))
 end

@@ -15,8 +15,8 @@ module Etc
     database, names = DATABASES[category]
     cmd = "getent #{database}"
     cmd += " -- #{shell_quote(query[1].to_s)}" unless query.empty?
-    found = `#{cmd} 2>/dev/null`.split("\n").map { |line| names.zip(line.split(":", -1)).to_h }
-    query.empty? ? found : found.select { |fields| fields[query[0]] == query[1].to_s }
+    found = `#{cmd} 2>/dev/null`.split("\n").map { names.zip(it.split(":", -1)).to_h }
+    query.empty? ? found : found.select { it[query[0]] == query[1].to_s }
   end
 
   def self.passwd_entry(fields)
@@ -24,15 +24,9 @@ module Etc
       fields["gecos"], fields["dir"], fields["shell"])
   end
 
-  def self.group_entry(fields)
-    Group.new(fields["name"], fields["password"], fields["gid"].to_i, (fields["users"] || "").split(","))
-  end
+  def self.group_entry(fields) = Group.new(fields["name"], fields["password"], fields["gid"].to_i, (fields["users"] || "").split(","))
 
-  def self.systmpdir
-    "/tmp"
-  end
+  def self.systmpdir = "/tmp"
 
-  def self.phys_pages
-    getconf("_PHYS_PAGES").to_i
-  end
+  def self.phys_pages = getconf("_PHYS_PAGES").to_i
 end

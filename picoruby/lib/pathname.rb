@@ -27,7 +27,7 @@ class Pathname
   end
 
   def find(ignore_error: true)
-    return to_enum(:find, ignore_error: ignore_error) unless block_given?
+    return to_enum(:find, ignore_error:) unless block_given?
     raise Errno::ENOENT, @path unless File.exist?(@path) || File.symlink?(@path)
     stack = [@path]
     until stack.empty?
@@ -40,7 +40,7 @@ class Pathname
         raise unless ignore_error
         next
       end
-      children.sort.reverse_each { |c| stack.push(File.join(file, c)) }
+      children.sort.reverse_each { stack.push(File.join(file, it)) }
     end
     nil
   end
@@ -51,7 +51,7 @@ class Pathname
     if File.symlink?(path) || !File.directory?(path)
       File.delete(path) if File.symlink?(path) || File.exist?(path)
     else
-      Dir.children(path).each { |c| remove_tree(File.join(path, c)) }
+      Dir.children(path).each { remove_tree(File.join(path, it)) }
       Dir.rmdir(path)
     end
   end

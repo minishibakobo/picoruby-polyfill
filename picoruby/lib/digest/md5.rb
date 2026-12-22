@@ -4,15 +4,11 @@ module Digest
   class MD5 < Base
     MASK = 0xffffffff
     SHIFTS = ([7, 12, 17, 22] * 4 + [5, 9, 14, 20] * 4 + [4, 11, 16, 23] * 4 + [6, 10, 15, 21] * 4).freeze
-    K = (0...64).map { |i| (Math.sin(i + 1).abs * 4294967296).floor }.freeze
+    K = (0...64).map { (Math.sin(it + 1).abs * 4294967296).floor }.freeze
 
-    def digest_length
-      16
-    end
+    def digest_length = 16
 
-    def block_length
-      64
-    end
+    def block_length = 64
 
     private
 
@@ -34,7 +30,7 @@ module Digest
       end
       out = []
       state.each do |word|
-        4.times { |i| out << ((word >> (8 * i)) & 0xff) }
+        4.times { out << ((word >> (8 * it)) & 0xff) }
       end
       out.pack("C*").force_encoding(Encoding::BINARY)
     end

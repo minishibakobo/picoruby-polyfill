@@ -15,9 +15,7 @@ class StringIO
     end
   end
 
-  def initialize(*args, **opts)
-    __setup(args, opts)
-  end
+  def initialize(*args, **opts) = __setup(args, opts)
 
   def reopen(*args, **opts)
     if args.size == 1 && opts.empty? && StringIO === args[0]
@@ -28,9 +26,7 @@ class StringIO
     self
   end
 
-  def __state
-    @st
-  end
+  def __state = @st
 
   def __finalize
     @st.string = nil
@@ -39,9 +35,7 @@ class StringIO
     nil
   end
 
-  def string
-    @st.string
-  end
+  def string = @st.string
 
   def string=(str)
     str = __to_string(str)
@@ -74,21 +68,13 @@ class StringIO
     nil
   end
 
-  def closed?
-    !(@st.readable || @st.writable)
-  end
+  def closed? = !(@st.readable || @st.writable)
 
-  def closed_read?
-    !@st.readable
-  end
+  def closed_read? = !@st.readable
 
-  def closed_write?
-    !@st.writable
-  end
+  def closed_write? = !@st.writable
 
-  def pos
-    @st.pos
-  end
+  def pos = @st.pos
   alias tell pos
 
   def pos=(n)
@@ -121,17 +107,13 @@ class StringIO
     0
   end
 
-  def lineno
-    @st.lineno
-  end
+  def lineno = @st.lineno
 
   def lineno=(n)
     @st.lineno = n
   end
 
-  def size
-    @st.string.bytesize
-  end
+  def size = @st.string.bytesize
   alias length size
 
   def eof?
@@ -140,34 +122,22 @@ class StringIO
   end
   alias eof eof?
 
-  def sync
-    true
-  end
+  def sync = true
 
   def sync=(value)
     value
   end
 
-  def fsync
-    0
-  end
+  def fsync = 0
 
-  def flush
-    self
-  end
+  def flush = self
 
-  def fileno
-    nil
-  end
+  def fileno = nil
 
-  def isatty
-    false
-  end
+  def isatty = false
   alias tty? isatty
 
-  def pid
-    nil
-  end
+  def pid = nil
 
   def fcntl(*)
     raise NotImplementedError, "fcntl() function is unimplemented on this machine"
@@ -180,13 +150,9 @@ class StringIO
     self
   end
 
-  def external_encoding
-    @st.enc || @st.string.encoding
-  end
+  def external_encoding = @st.enc || @st.string.encoding
 
-  def internal_encoding
-    nil
-  end
+  def internal_encoding = nil
 
   def set_encoding(ext, _int = nil, **_opts)
     st = @st
@@ -289,13 +255,9 @@ class StringIO
     b
   end
 
-  def readchar
-    getc || raise(EOFError, "end of file reached")
-  end
+  def readchar = getc || raise(EOFError, "end of file reached")
 
-  def readbyte
-    getbyte || raise(EOFError, "end of file reached")
-  end
+  def readbyte = getbyte || raise(EOFError, "end of file reached")
 
   def ungetc(c)
     __readable!
@@ -325,9 +287,7 @@ class StringIO
     __getline(sep, limit, chomp)
   end
 
-  def readline(*args, chomp: false)
-    gets(*args, chomp: chomp) || raise(EOFError, "end of file reached")
-  end
+  def readline(*args, chomp: false) = gets(*args, chomp:) || raise(EOFError, "end of file reached")
 
   def readlines(*args, chomp: false)
     __readable!
@@ -341,7 +301,7 @@ class StringIO
   end
 
   def each_line(*args, chomp: false)
-    return to_enum(:each_line, *args, chomp: chomp) unless block_given?
+    return to_enum(:each_line, *args, chomp:) unless block_given?
     __readable!
     sep, limit = __line_args(args)
     raise ArgumentError, "invalid limit: 0 for each_line" if limit == 0
@@ -351,9 +311,7 @@ class StringIO
     self
   end
 
-  def each(*args, **opts, &block)
-    each_line(*args, **opts, &block)
-  end
+  def each(*args, **opts, &block) = each_line(*args, **opts, &block)
 
   def each_byte
     return to_enum(:each_byte) unless block_given?
@@ -385,14 +343,12 @@ class StringIO
 
   def write(*objs)
     total = 0
-    objs.each { |obj| total += __write_one(obj) }
+    objs.each { total += __write_one(it) }
     total
   end
   alias syswrite write
 
-  def write_nonblock(obj, _opts = nil, exception: true)
-    __write_one(obj)
-  end
+  def write_nonblock(obj, _opts = nil, exception: true) = __write_one(obj)
 
   def <<(obj)
     write(obj)
@@ -401,7 +357,7 @@ class StringIO
 
   def print(*args)
     args = [$_] if args.empty?
-    args.each { |a| write(a.to_s) }
+    args.each { write(it.to_s) }
     nil
   end
 
@@ -409,7 +365,7 @@ class StringIO
     if args.empty?
       write("\n")
     else
-      args.each { |a| __puts_one(a) }
+      args.each { __puts_one(it) }
     end
     nil
   end
@@ -517,9 +473,7 @@ class StringIO
     raise IOError, "not opened for writing" unless @st.writable
   end
 
-  def __utf8?(st)
-    (st.enc || st.string.encoding).to_s == "UTF-8"
-  end
+  def __utf8?(st) = (st.enc || st.string.encoding).to_s == "UTF-8"
 
   def __enc_string(st, str)
     str = str.dup
@@ -694,7 +648,7 @@ class StringIO
 
   def __puts_one(obj)
     if Array === obj
-      obj.each { |o| __puts_one(o) }
+      obj.each { __puts_one(it) }
       return
     end
     s = obj.nil? ? "" : obj.to_s

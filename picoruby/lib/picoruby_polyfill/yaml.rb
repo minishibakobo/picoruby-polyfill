@@ -27,29 +27,21 @@ module YAML
 
   @config = singleton_class::Config.new
 
-  def self.config
-    @config
-  end
+  def self.config = @config
 
-  def self.load_tags
-    config.load_tags
-  end
+  def self.load_tags = config.load_tags
 
   def self.load_tags=(value)
     config.load_tags = value
   end
 
-  def self.dump_tags
-    config.dump_tags
-  end
+  def self.dump_tags = config.dump_tags
 
   def self.dump_tags=(value)
     config.dump_tags = value
   end
 
-  def self.domain_types
-    config.domain_types
-  end
+  def self.domain_types = config.domain_types
 
   def self.domain_types=(value)
     config.domain_types = value
@@ -71,9 +63,7 @@ module YAML
     dump_tags[klass] = tag
   end
 
-  def self.remove_type(type_tag)
-    domain_types.delete(type_tag)
-  end
+  def self.remove_type(type_tag) = domain_types.delete(type_tag)
 
   def self.load(yaml, permitted_classes: [Symbol], permitted_symbols: [], aliases: false, filename: nil, fallback: nil, symbolize_names: false, freeze: false, strict_integer: false, parse_symbols: true)
     with_scanner(permitted_classes, permitted_symbols, strict_integer, parse_symbols) do
@@ -82,9 +72,9 @@ module YAML
   end
 
   def self.load_stream(yaml, filename: nil, fallback: [], **kwargs)
-    documents = stream(yaml).map { |text| document(text, nil, kwargs[:symbolize_names], kwargs[:freeze]) }
+    documents = stream(yaml).map { document(it, nil, kwargs[:symbolize_names], kwargs[:freeze]) }
     if block_given?
-      documents.each { |doc| yield doc }
+      documents.each { yield it }
       nil
     else
       documents.empty? ? fallback : documents
@@ -93,16 +83,14 @@ module YAML
 
   def self.safe_load_stream(yaml, filename: nil, permitted_classes: [], aliases: false)
     documents = with_scanner(permitted_classes, [], false, true) do
-      stream(yaml).map { |text| document(text, nil, false, false) }
+      stream(yaml).map { document(it, nil, false, false) }
     end
     return documents unless block_given?
-    documents.each { |doc| yield doc }
+    documents.each { yield it }
     nil
   end
 
-  def self.to_json(object)
-    json(object) + "\n"
-  end
+  def self.to_json(object) = json(object) + "\n"
 
   def self.safe_load(yaml, permitted_classes: [], permitted_symbols: [], aliases: false, filename: nil, fallback: nil, symbolize_names: false, freeze: false, strict_integer: false)
     with_scanner(permitted_classes, permitted_symbols, strict_integer, true) do
@@ -114,21 +102,13 @@ module YAML
     document(yaml, fallback, symbolize_names, freeze)
   end
 
-  def self.load_file(path, **options)
-    load(File.read(path), **options)
-  end
+  def self.load_file(path, **options) = load(File.read(path), **options)
 
-  def self.safe_load_file(path, **options)
-    safe_load(File.read(path), **options)
-  end
+  def self.safe_load_file(path, **options) = safe_load(File.read(path), **options)
 
-  def self.unsafe_load_file(path, **options)
-    unsafe_load(File.read(path), **options)
-  end
+  def self.unsafe_load_file(path, **options) = unsafe_load(File.read(path), **options)
 
-  def self.safe_dump(object, io = nil, options = {})
-    dump(object)
-  end
+  def self.safe_dump(object, io = nil, options = {}) = dump(object)
 
   def self.document(yaml, fallback, symbolize_names, freeze)
     text = stream(yaml).first
@@ -204,7 +184,7 @@ module YAML
   end
 
   def self.top_value(text)
-    lines = text.lines.reject { |line| line.strip.empty? || line.strip.start_with?("#") }
+    lines = text.lines.reject { it.strip.empty? || it.strip.start_with?("#") }
     return parse(text) unless lines.size == 1
     line = lines[0].strip
     return parse(text) if line == "-" || line.start_with?("- ") || block_scalar_header(line)
@@ -235,9 +215,7 @@ module YAML
     lines
   end
 
-  def self.dash?(text)
-    text == "-" || text.start_with?("- ")
-  end
+  def self.dash?(text) = text == "-" || text.start_with?("- ")
 
   def self.block_key?(text)
     first = text.getbyte(0)
@@ -396,18 +374,16 @@ module YAML
     hash
   end
 
-  def self.marker?(line, marker)
-    line.start_with?(marker) && (line.size == 3 || line[3] == " " || line[3] == "\n")
-  end
+  def self.marker?(line, marker) = line.start_with?(marker) && (line.size == 3 || line[3] == " " || line[3] == "\n")
 
   def self.json(value)
     if value.is_a?(Hash)
-      "{" + value.keys.map { |key| "#{json(key)}: #{json(value[key])}" }.join(", ") + "}"
+      "{" + value.keys.map { "#{json(it)}: #{json(value[it])}" }.join(", ") + "}"
     elsif value.is_a?(Array)
-      "[" + value.map { |item| json(item) }.join(", ") + "]"
+      "[" + value.map { json(it) }.join(", ") + "]"
     elsif value.is_a?(String)
       escapes = { "\\" => "\\\\", "\"" => "\\\"", "\n" => "\\n", "\t" => "\\t", "\r" => "\\r" }
-      "\"" + value.gsub(/[\\"\n\t\r]/) { |char| escapes[char] } + "\""
+      "\"" + value.gsub(/[\\"\n\t\r]/) { escapes[it] } + "\""
     elsif value.nil?
       "null"
     else
@@ -427,15 +403,13 @@ module YAML
 
   def self.with_scanner(classes, symbols, strict_integer, parse_symbols)
     saved = @scanner
-    @scanner = { classes: classes && classes.map(&:to_s), symbols: symbols.map(&:to_s), strict_integer: strict_integer, parse_symbols: parse_symbols }
+    @scanner = { classes: classes && classes.map(&:to_s), symbols: symbols.map(&:to_s), strict_integer:, parse_symbols: parse_symbols }
     yield
   ensure
     @scanner = saved
   end
 
-  def self.scanner_option(name, default)
-    @scanner ? @scanner[name] : default
-  end
+  def self.scanner_option(name, default) = @scanner ? @scanner[name] : default
 
   def self.scalar_class(name)
     classes = scanner_option(:classes, nil)
@@ -539,7 +513,7 @@ module YAML
     time = klass.utc(yy, m, dd, hh, mm, ss, us)
     return time if md[3] == "Z"
     return klass.at(time.to_i, us) unless md[3]
-    tz = md[3].match(/^([+\-]?\d{1,2})\:?(\d{1,2})?$/)[1..-1].compact.map { |digit| Integer(digit, 10) }
+    tz = md[3].match(/^([+\-]?\d{1,2})\:?(\d{1,2})?$/)[1..-1].compact.map { Integer(it, 10) }
     offset = tz.first * 3600
     if offset < 0
       offset -= (tz[1] || 0) * 60

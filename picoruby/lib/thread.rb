@@ -19,9 +19,7 @@ class Thread
       @registry[task.object_id] || __adopt(task)
     end
 
-    def main
-      @main
-    end
+    def main = @main
 
     def each_caller_location
       frames = caller_locations(2)
@@ -52,9 +50,7 @@ class Thread
       new(*args, &blk)
     end
 
-    def fork(*args, &blk)
-      start(*args, &blk)
-    end
+    def fork(*args, &blk) = start(*args, &blk)
 
     def pass
       Task.pass
@@ -69,42 +65,30 @@ class Thread
       nil
     end
 
-    def exit
-      current.kill
-    end
+    def exit = current.kill
 
-    def kill(thread)
-      thread.kill
-    end
+    def kill(thread) = thread.kill
 
     def handle_interrupt(hash)
       ::Kernel.raise ArgumentError, "block is needed." unless block_given?
       yield
     end
 
-    def pending_interrupt?(error = nil)
-      false
-    end
+    def pending_interrupt?(error = nil) = false
 
-    def ignore_deadlock
-      @ignore_deadlock
-    end
+    def ignore_deadlock = @ignore_deadlock
 
     def ignore_deadlock=(value)
       @ignore_deadlock = value
     end
 
-    def report_on_exception
-      @report_on_exception
-    end
+    def report_on_exception = @report_on_exception
 
     def report_on_exception=(value)
       @report_on_exception = value
     end
 
-    def abort_on_exception
-      @abort_on_exception
-    end
+    def abort_on_exception = @abort_on_exception
 
     def abort_on_exception=(value)
       @abort_on_exception = value
@@ -120,17 +104,13 @@ class Thread
       @registry[task.object_id] = thread
     end
 
-    def __unregister(task)
-      @registry.delete(task.object_id)
-    end
+    def __unregister(task) = @registry.delete(task.object_id)
 
-    def __multi?
-      @registry.size > 1
-    end
+    def __multi? = @registry.size > 1
 
     def __root?
       current = Task.current
-      !Task.list.any? { |task| task.equal?(current) }
+      !Task.list.any? { it.equal?(current) }
     end
 
     def __idle
@@ -148,7 +128,7 @@ class Thread
     end
 
     def __take(queue, timeout_ms = nil)
-      timeout_ms.nil? ? queue.pop : queue.pop(timeout_ms: timeout_ms)
+      timeout_ms.nil? ? queue.pop : queue.pop(timeout_ms:)
     rescue RuntimeError => e
       ::Kernel.raise unless e.message == "blocking pop can only be called from within a task"
       return nil unless __root_wait(timeout_ms) { !queue.empty? || queue.closed? }
@@ -290,9 +270,7 @@ class Thread
     ::Kernel.raise KeyError, "key not found: #{sym.inspect}"
   end
 
-  def thread_variable_get(key)
-    @tvars[__key(key)]
-  end
+  def thread_variable_get(key) = @tvars[__key(key)]
 
   def thread_variable_set(key, value)
     key = __key(key)
@@ -304,17 +282,11 @@ class Thread
     value
   end
 
-  def thread_variable?(key)
-    @tvars.key?(__key(key))
-  end
+  def thread_variable?(key) = @tvars.key?(__key(key))
 
-  def thread_variables
-    @tvars.keys
-  end
+  def thread_variables = @tvars.keys
 
-  def name
-    @name
-  end
+  def name = @name
 
   def name=(value)
     unless value.nil? || value.is_a?(String)
@@ -323,45 +295,33 @@ class Thread
     @name = value
   end
 
-  def report_on_exception
-    @report_on_exception
-  end
+  def report_on_exception = @report_on_exception
 
   def report_on_exception=(value)
     @report_on_exception = value
   end
 
-  def abort_on_exception
-    @abort_on_exception
-  end
+  def abort_on_exception = @abort_on_exception
 
   def abort_on_exception=(value)
     @abort_on_exception = value
   end
 
-  def alive?
-    @task.status != :DORMANT
-  end
+  def alive? = @task.status != :DORMANT
 
-  def priority
-    @priority
-  end
+  def priority = @priority
 
   def priority=(value)
     @priority = value < -3 ? -3 : (value > 3 ? 3 : value)
   end
 
-  def group
-    @group || ThreadGroup::Default
-  end
+  def group = @group || ThreadGroup::Default
 
   def __group=(group)
     @group = group
   end
 
-  def pending_interrupt?(error = nil)
-    false
-  end
+  def pending_interrupt?(error = nil) = false
 
   def status
     case @task.status
@@ -374,9 +334,7 @@ class Thread
     end
   end
 
-  def stop?
-    !alive? || status == "sleep"
-  end
+  def stop? = !alive? || status == "sleep"
 
   def join(limit = nil)
     ::Kernel.raise ThreadError, "Target thread must not be current thread" if equal?(Thread.current)
@@ -415,13 +373,9 @@ class Thread
     self
   end
 
-  def exit
-    kill
-  end
+  def exit = kill
 
-  def terminate
-    kill
-  end
+  def terminate = kill
 
   def raise(*args)
     if equal?(Thread.current)
@@ -455,9 +409,7 @@ class Thread
     "#<Thread:0x#{object_id.to_s(16)}#{label} #{status || (alive? ? 'run' : 'dead')}>"
   end
 
-  def to_s
-    inspect
-  end
+  def to_s = inspect
 
   class Mutex
     def initialize
@@ -492,13 +444,9 @@ class Thread
       self
     end
 
-    def locked?
-      @token.empty?
-    end
+    def locked? = @token.empty?
 
-    def owned?
-      locked? && @owner.equal?(Task.current)
-    end
+    def owned? = locked? && @owner.equal?(Task.current)
 
     def synchronize
       raise ThreadError, "must be called with a block" unless block_given?
@@ -579,7 +527,7 @@ class Thread
       @items = Task::Queue.new
       unless items.nil?
         raise TypeError, "can't convert #{items.class} into Array" unless items.respond_to?(:to_a)
-        items.to_a.each { |item| @items.push([item]) }
+        items.to_a.each { @items.push([it]) }
       end
     end
 
@@ -597,14 +545,10 @@ class Thread
     alias shift pop
     alias deq pop
 
-    def size
-      @items.size
-    end
+    def size = @items.size
     alias length size
 
-    def empty?
-      @items.empty?
-    end
+    def empty? = @items.empty?
 
     def clear
       @items.clear
@@ -616,13 +560,9 @@ class Thread
       self
     end
 
-    def closed?
-      @items.closed?
-    end
+    def closed? = @items.closed?
 
-    def num_waiting
-      @items.num_waiting
-    end
+    def num_waiting = @items.num_waiting
 
     def freeze
       raise TypeError, "cannot freeze #{inspect}"
@@ -736,9 +676,7 @@ class Thread
       self
     end
 
-    def num_waiting
-      @items.num_waiting + @slots.num_waiting
-    end
+    def num_waiting = @items.num_waiting + @slots.num_waiting
 
     def __release
       if @debt > 0
@@ -757,9 +695,7 @@ class ThreadGroup
     @enclosed = false
   end
 
-  def list
-    Thread.list.select { |thread| thread.group.equal?(self) }
-  end
+  def list = Thread.list.select { it.group.equal?(self) }
 
   def add(thread)
     raise ThreadError, "can't move from the enclosed thread group" if thread.group.enclosed?
@@ -773,16 +709,14 @@ class ThreadGroup
     self
   end
 
-  def enclosed?
-    @enclosed
-  end
+  def enclosed? = @enclosed
 
   Default = new
 end
 
 Task.new do
   Task.get("main").join
-  Thread.list.each { |thread| thread.kill }
+  Thread.list.each { it.kill }
 end
 
 Mutex = Thread::Mutex

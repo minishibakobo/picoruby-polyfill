@@ -189,58 +189,36 @@ class DateTime < Date
     end
 
     def parse(str = "-4712-01-01T00:00:00+00:00", comp = true, sg = ITALY, limit: 128)
-      hash = _parse(str, comp, limit: limit)
+      hash = _parse(str, comp, limit:)
       Calc.dt_new_by_frags(self, hash, sg)
     end
 
-    def iso8601(str = "-4712-01-01T00:00:00+00:00", sg = ITALY, limit: 128)
-      Calc.dt_new_by_frags(self, _iso8601(str, limit: limit), sg)
-    end
+    def iso8601(str = "-4712-01-01T00:00:00+00:00", sg = ITALY, limit: 128) = Calc.dt_new_by_frags(self, _iso8601(str, limit:), sg)
 
-    def rfc3339(str = "-4712-01-01T00:00:00+00:00", sg = ITALY, limit: 128)
-      Calc.dt_new_by_frags(self, _rfc3339(str, limit: limit), sg)
-    end
+    def rfc3339(str = "-4712-01-01T00:00:00+00:00", sg = ITALY, limit: 128) = Calc.dt_new_by_frags(self, _rfc3339(str, limit:), sg)
 
-    def xmlschema(str = "-4712-01-01T00:00:00+00:00", sg = ITALY, limit: 128)
-      Calc.dt_new_by_frags(self, _xmlschema(str, limit: limit), sg)
-    end
+    def xmlschema(str = "-4712-01-01T00:00:00+00:00", sg = ITALY, limit: 128) = Calc.dt_new_by_frags(self, _xmlschema(str, limit:), sg)
 
-    def rfc2822(str = "Mon, 1 Jan -4712 00:00:00 +0000", sg = ITALY, limit: 128)
-      Calc.dt_new_by_frags(self, _rfc2822(str, limit: limit), sg)
-    end
+    def rfc2822(str = "Mon, 1 Jan -4712 00:00:00 +0000", sg = ITALY, limit: 128) = Calc.dt_new_by_frags(self, _rfc2822(str, limit:), sg)
     alias rfc822 rfc2822
 
-    def httpdate(str = "Mon, 01 Jan -4712 00:00:00 GMT", sg = ITALY, limit: 128)
-      Calc.dt_new_by_frags(self, _httpdate(str, limit: limit), sg)
-    end
+    def httpdate(str = "Mon, 01 Jan -4712 00:00:00 GMT", sg = ITALY, limit: 128) = Calc.dt_new_by_frags(self, _httpdate(str, limit:), sg)
 
-    def jisx0301(str = "-4712-01-01T00:00:00+00:00", sg = ITALY, limit: 128)
-      Calc.dt_new_by_frags(self, _jisx0301(str, limit: limit), sg)
-    end
+    def jisx0301(str = "-4712-01-01T00:00:00+00:00", sg = ITALY, limit: 128) = Calc.dt_new_by_frags(self, _jisx0301(str, limit:), sg)
   end
 
   public :hour, :min, :minute, :sec, :second
 
-  def sec_fraction
-    sec_fraction_r
-  end
+  def sec_fraction = sec_fraction_r
   alias second_fraction sec_fraction
 
-  def offset
-    Rational(@of, 86400)
-  end
+  def offset = Rational(@of, 86400)
 
-  def zone
-    zone_string
-  end
+  def zone = zone_string
 
-  def new_offset(of = 0)
-    Calc.build(self.class, @jd, @df, @sf, Calc.val2off(of), @sg, true)
-  end
+  def new_offset(of = 0) = Calc.build(self.class, @jd, @df, @sf, Calc.val2off(of), @sg, true)
 
-  def to_s
-    Calc.strftime(self, "%Y-%m-%dT%H:%M:%S%:z")
-  end
+  def to_s = Calc.strftime(self, "%Y-%m-%dT%H:%M:%S%:z")
 
   def strftime(fmt = "%FT%T%:z")
     fmt = Calc.string_value(fmt)
@@ -255,15 +233,11 @@ class DateTime < Date
   end
   private :timediv_format
 
-  def iso8601(n = 0)
-    Calc.strftime(self, "%Y-%m-%d") + Calc.strftime(self, timediv_format(Calc.num2int(n)))
-  end
+  def iso8601(n = 0) = Calc.strftime(self, "%Y-%m-%d") + Calc.strftime(self, timediv_format(Calc.num2int(n)))
   alias xmlschema iso8601
   alias rfc3339 iso8601
 
-  def jisx0301(n = 0)
-    Calc.strftime(self, jisx0301_date_format) + Calc.strftime(self, timediv_format(Calc.num2int(n)))
-  end
+  def jisx0301(n = 0) = Calc.strftime(self, jisx0301_date_format) + Calc.strftime(self, timediv_format(Calc.num2int(n)))
 
   def deconstruct_keys(keys)
     h = {}
@@ -301,23 +275,15 @@ class DateTime < Date
     Time.new(d.year, d.mon, d.mday, d.hour, d.min, d.sec + d.sec_fraction, d.__send__(:offset_seconds))
   end
 
-  def to_date
-    Calc.build(Date, local_jd, 0, 0, 0, @sg, false)
-  end
+  def to_date = Calc.build(Date, local_jd, 0, 0, 0, @sg, false)
 
-  def to_datetime
-    self
-  end
+  def to_datetime = self
 end
 
 class Time
-  def to_time
-    self
-  end
+  def to_time = self
 
-  def to_date
-    Date::Calc.build(Date, Date::Calc.gjd(year, mon, day), 0, 0, 0, 2299161.0, false)
-  end
+  def to_date = Date::Calc.build(Date, Date::Calc.gjd(year, mon, day), 0, 0, 0, 2299161.0, false)
 
   def to_datetime
     s = sec

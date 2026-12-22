@@ -106,9 +106,7 @@ class IO
     end
   end
 
-  def __sparse_whence?(whence)
-    [:SEEK_DATA, :SEEK_HOLE].any? { |name| IO.const_defined?(name) && IO.const_get(name) == whence }
-  end
+  def __sparse_whence?(whence) = [:SEEK_DATA, :SEEK_HOLE].any? { IO.const_defined?(it) && IO.const_get(it) == whence }
 
   def __sparse_offset(offset, whence, function)
     raise IOError, "closed stream" if closed?

@@ -54,23 +54,19 @@ module PicorubyPolyfillEnv
     value
   end
 
-  HASH.each_value { |value| value.freeze }
+  HASH.each_value { it.freeze }
 end
 
 env = Object.new
 
 class << env
-  def [](name)
-    PicorubyPolyfillEnv::HASH[PicorubyPolyfillEnv.name(name)]
-  end
+  def [](name) = PicorubyPolyfillEnv::HASH[PicorubyPolyfillEnv.name(name)]
 
   def []=(name, value)
     PicorubyPolyfillEnv.set(name, value)
   end
 
-  def store(name, value)
-    PicorubyPolyfillEnv.set(name, value)
-  end
+  def store(name, value) = PicorubyPolyfillEnv.set(name, value)
 
   def fetch(*args)
     raise ArgumentError, "wrong number of arguments (given #{args.size}, expected 1..2)" unless args.size == 1 || args.size == 2
@@ -88,9 +84,7 @@ class << env
     block_given? ? yield(key) : nil
   end
 
-  def key?(name)
-    PicorubyPolyfillEnv::HASH.key?(PicorubyPolyfillEnv.name(name))
-  end
+  def key?(name) = PicorubyPolyfillEnv::HASH.key?(PicorubyPolyfillEnv.name(name))
 
   alias has_key? key?
   alias include? key?
@@ -103,21 +97,13 @@ class << env
 
   alias has_value? value?
 
-  def key(value)
-    PicorubyPolyfillEnv::HASH.key(PicorubyPolyfillEnv.to_string(value))
-  end
+  def key(value) = PicorubyPolyfillEnv::HASH.key(PicorubyPolyfillEnv.to_string(value))
 
-  def keys
-    PicorubyPolyfillEnv::HASH.keys
-  end
+  def keys = PicorubyPolyfillEnv::HASH.keys
 
-  def values
-    PicorubyPolyfillEnv::HASH.values
-  end
+  def values = PicorubyPolyfillEnv::HASH.values
 
-  def values_at(*names)
-    names.map { |name| PicorubyPolyfillEnv::HASH[PicorubyPolyfillEnv.name(name)] }
-  end
+  def values_at(*names) = names.map { PicorubyPolyfillEnv::HASH[PicorubyPolyfillEnv.name(it)] }
 
   def slice(*names)
     hash = PicorubyPolyfillEnv::HASH
@@ -131,7 +117,7 @@ class << env
 
   def except(*names)
     result = PicorubyPolyfillEnv::HASH.dup
-    names.each { |name| result.delete(name) }
+    names.each { result.delete(it) }
     result
   end
 
@@ -148,19 +134,15 @@ class << env
     nil
   end
 
-  def size
-    PicorubyPolyfillEnv::HASH.size
-  end
+  def size = PicorubyPolyfillEnv::HASH.size
 
   alias length size
 
-  def empty?
-    PicorubyPolyfillEnv::HASH.empty?
-  end
+  def empty? = PicorubyPolyfillEnv::HASH.empty?
 
   def each
     return enum_for(:each) { size } unless block_given?
-    PicorubyPolyfillEnv::HASH.to_a.each { |pair| yield pair }
+    PicorubyPolyfillEnv::HASH.to_a.each { yield it }
     self
   end
 
@@ -168,13 +150,13 @@ class << env
 
   def each_key
     return enum_for(:each_key) { size } unless block_given?
-    PicorubyPolyfillEnv::HASH.keys.each { |key| yield key }
+    PicorubyPolyfillEnv::HASH.keys.each { yield it }
     self
   end
 
   def each_value
     return enum_for(:each_value) { size } unless block_given?
-    PicorubyPolyfillEnv::HASH.values.each { |value| yield value }
+    PicorubyPolyfillEnv::HASH.values.each { yield it }
     self
   end
 
@@ -242,9 +224,7 @@ class << env
     result
   end
 
-  def to_hash
-    PicorubyPolyfillEnv::HASH.dup
-  end
+  def to_hash = PicorubyPolyfillEnv::HASH.dup
 
   def invert
     result = {}
@@ -273,12 +253,12 @@ class << env
       PicorubyPolyfillEnv.set(key, value)
       stale.delete(key)
     end
-    stale.each { |key| PicorubyPolyfillEnv::SOURCE.delete(key) }
+    stale.each { PicorubyPolyfillEnv::SOURCE.delete(it) }
     self
   end
 
   def clear
-    PicorubyPolyfillEnv::HASH.keys.each { |key| PicorubyPolyfillEnv::SOURCE.delete(key) }
+    PicorubyPolyfillEnv::HASH.keys.each { PicorubyPolyfillEnv::SOURCE.delete(it) }
     self
   end
 
@@ -289,17 +269,11 @@ class << env
     pair
   end
 
-  def rehash
-    nil
-  end
+  def rehash = nil
 
-  def inspect
-    PicorubyPolyfillEnv::HASH.inspect
-  end
+  def inspect = PicorubyPolyfillEnv::HASH.inspect
 
-  def to_s
-    "ENV"
-  end
+  def to_s = "ENV"
 
   def freeze
     raise TypeError, "cannot freeze ENV"

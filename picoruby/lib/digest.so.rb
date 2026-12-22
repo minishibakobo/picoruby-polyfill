@@ -18,9 +18,7 @@ module Digest
       raise RuntimeError, "#{self.class} does not implement reset()"
     end
 
-    def new
-      clone.reset
-    end
+    def new = clone.reset
 
     def digest(str = nil)
       if str
@@ -40,21 +38,13 @@ module Digest
       value
     end
 
-    def hexdigest(str = nil)
-      Digest.hexencode(digest(str))
-    end
+    def hexdigest(str = nil) = Digest.hexencode(digest(str))
 
-    def hexdigest!
-      Digest.hexencode(digest!)
-    end
+    def hexdigest! = Digest.hexencode(digest!)
 
-    def to_s
-      hexdigest
-    end
+    def to_s = hexdigest
 
-    def inspect
-      "#<#{self.class}: #{hexdigest}>"
-    end
+    def inspect = "#<#{self.class}: #{hexdigest}>"
 
     def ==(other)
       if other.is_a?(Digest::Instance)
@@ -65,17 +55,11 @@ module Digest
       end
     end
 
-    def digest_length
-      digest.bytesize
-    end
+    def digest_length = digest.bytesize
 
-    def length
-      digest_length
-    end
+    def length = digest_length
 
-    def size
-      digest_length
-    end
+    def size = digest_length
 
     def block_length
       raise RuntimeError, "#{self.class} does not implement block_length()"
@@ -91,13 +75,9 @@ module Digest
   class Class
     include Instance
 
-    def self.digest(str, *args)
-      new(*args).digest(str)
-    end
+    def self.digest(str, *args) = new(*args).digest(str)
 
-    def self.hexdigest(str, *args)
-      Digest.hexencode(digest(str, *args))
-    end
+    def self.hexdigest(str, *args) = Digest.hexencode(digest(str, *args))
 
     private
 
@@ -117,9 +97,7 @@ module Digest
       self
     end
 
-    def <<(str)
-      update(str)
-    end
+    def <<(str) = update(str)
 
     def reset
       @buffer = +""

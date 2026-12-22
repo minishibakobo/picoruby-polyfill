@@ -12,7 +12,7 @@ class Enumerator
       unless block
         return args.empty? ? enum_for(:each) { size } : enum_for(:each, *args)
       end
-      @__enums.each { |enum| enum.each(*args, &block) }
+      @__enums.each { it.each(*args, &block) }
       self
     end
 
@@ -28,26 +28,20 @@ class Enumerator
     end
 
     def rewind
-      @__enums.reverse_each { |enum| enum.rewind if enum.respond_to?(:rewind) }
+      @__enums.reverse_each { it.rewind if it.respond_to?(:rewind) }
       self
     end
 
-    def inspect
-      "#<Enumerator::Chain: #{@__enums.inspect}>"
-    end
+    def inspect = "#<Enumerator::Chain: #{@__enums.inspect}>"
 
     undef_method :feed, :next, :next_values, :peek, :peek_values
   end
 
-  def +(other)
-    Chain.new(self, other)
-  end
+  def +(other) = Chain.new(self, other)
 end
 
 module Enumerable
-  def chain(*others)
-    Enumerator::Chain.new(self, *others)
-  end
+  def chain(*others) = Enumerator::Chain.new(self, *others)
 
   def compact
     result = []

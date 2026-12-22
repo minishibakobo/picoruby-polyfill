@@ -25,13 +25,9 @@ class Collector < Prism::Visitor
     end
   end
 
-  def visit_class_node(node)
-    within(node.constant_path.slice) { super }
-  end
+  def visit_class_node(node) = within(node.constant_path.slice) { super }
 
-  def visit_module_node(node)
-    within(node.constant_path.slice) { super }
-  end
+  def visit_module_node(node) = within(node.constant_path.slice) { super }
 
   def visit_singleton_class_node(node)
     was = @singleton
@@ -73,9 +69,7 @@ class Collector < Prism::Visitor
 
   private
 
-  def owner
-    @scope.empty? ? "Object" : @scope.join("::")
-  end
+  def owner = @scope.empty? ? "Object" : @scope.join("::")
 
   def within(name)
     @scope.push(name)
@@ -91,7 +85,7 @@ if (i = rest.index("--"))
   rest = rest[0...i]
 end
 
-rest = rest.flat_map { |path| File.directory?(path) ? Dir.glob(File.join(path, "**", "*.rb")).sort : [path] }
+rest = rest.flat_map { File.directory?(it) ? Dir.glob(File.join(it, "**", "*.rb")).sort : [it] }
 rest.each do |path|
   collector = Collector.new(path)
   Prism.parse_file(path).value.accept(collector)
@@ -112,7 +106,7 @@ rest.each do |path|
     end
   when "consts"
     collector.consts.each do |name, line|
-      next unless names.empty? || names.any? { |prefix| name.start_with?(prefix) }
+      next unless names.empty? || names.any? { name.start_with?(it) }
       puts "#{name}\t#{path}:#{line}"
     end
   end

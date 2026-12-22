@@ -9,14 +9,12 @@ parser.language = TreeSitter::Language.load("c", LIB)
 src = File.binread(path)
 root = parser.parse_string(nil, src).root_node
 
-def text(src, node)
-  src.byteslice(node.start_byte, node.end_byte - node.start_byte)
-end
+def text(src, node) = src.byteslice(node.start_byte, node.end_byte - node.start_byte)
 
 def walk(node, chain, &block)
   yield node, chain
   next_chain = PREPROC.include?(node.type.to_s) ? chain + [node] : chain
-  node.child_count.times { |i| walk(node.child(i), next_chain, &block) }
+  node.child_count.times { walk(node.child(it), next_chain, &block) }
 end
 
 def condition(src, node)
@@ -37,9 +35,7 @@ def declarator_name(src, node)
   d ? text(src, d) : nil
 end
 
-def where(src, chain)
-  chain.map { |c| "L#{c.start_point.row + 1} #{condition(src, c)}" }.join(" > ")
-end
+def where(src, chain) = chain.map { "L#{it.start_point.row + 1} #{condition(src, it)}" }.join(" > ")
 
 case mode
 when "list"
@@ -75,7 +71,7 @@ when "decls"
         puts "#{node.start_point.row + 1} #{text(src, n.child_by_field_name('declarator'))}"
         break
       end
-      n.child_count.times { |i| stack.push(n.child(i)) }
+      n.child_count.times { stack.push(n.child(it)) }
     end
   end
 when "calls"
@@ -107,7 +103,7 @@ when "macro"
     next unless body.start_with?(prefix)
     parent = node.parent
     next if parent && text(src, parent).start_with?(prefix)
-    next unless needles.empty? || needles.any? { |n| body.include?(n) }
+    next unless needles.empty? || needles.any? { body.include?(it) }
     puts "#{node.start_point.row + 1} #{node.type} #{body.gsub(/\s+/, ' ')}  [#{where(src, chain)}]"
   end
 when "preproc"
@@ -115,11 +111,11 @@ when "preproc"
     t = node.type.to_s
     if %w[preproc_include preproc_def preproc_function_def].include?(t)
       line = text(src, node).lines.first.chomp
-      next unless names.empty? || names.any? { |n| line.include?(n) }
+      next unless names.empty? || names.any? { line.include?(it) }
       puts "#{node.start_point.row + 1} #{line}  [#{where(src, chain)}]"
     elsif PREPROC.include?(t)
       cond = condition(src, node)
-      next unless names.empty? || names.any? { |n| cond.include?(n) }
+      next unless names.empty? || names.any? { cond.include?(it) }
       puts "#{node.start_point.row + 1} #{cond}"
     end
   end

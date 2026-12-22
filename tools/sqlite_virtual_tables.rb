@@ -14,6 +14,6 @@ databases.each do |name, entry|
     puts "#{name}\terror\t#{out.lines.first&.strip}"
     next
   end
-  modules = out.lines.map { |line| line[/USING\s+(\w+)/i, 1]&.downcase }.compact.tally
+  modules = out.lines.map { it[/USING\s+(\w+)/i, 1]&.downcase }.compact.tally
   puts "#{name}\t#{modules.empty? ? 'none' : modules.map { |mod, count| "#{mod}:#{count}" }.join(' ')}"
 end

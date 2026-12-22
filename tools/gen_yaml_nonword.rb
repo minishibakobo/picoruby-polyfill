@@ -15,7 +15,7 @@ end
 ranges << [start, 0xFFFF] if start
 
 words = ranges.map { |lo, hi| format("%04x-%04x", lo, hi) }
-lines = words.each_slice(8).map { |row| "    \"#{row.join(" ")}\"" }
+lines = words.each_slice(8).map { "    \"#{it.join(" ")}\"" }
 
 File.write(OUT, <<~RUBY)
   module PicorubyPolyfillYamlDump

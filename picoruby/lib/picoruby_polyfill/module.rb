@@ -31,7 +31,7 @@ class Module
       mod = Object
       path = path[2..]
     end
-    if path.empty? || path.split("::", -1).any? { |part| part.empty? || part.include?(":") }
+    if path.empty? || path.split("::", -1).any? { it.empty? || it.include?(":") }
       raise NameError.new("wrong constant name #{name}", name)
     end
     [mod, path]

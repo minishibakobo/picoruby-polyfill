@@ -19,9 +19,7 @@ module PicorubyPolyfillGlobalAlias
     result.force_encoding(source.encoding)
   end
 
-  def compile(source, **)
-    super(PicorubyPolyfillGlobalAlias.rewrite(source), **)
-  end
+  def compile(source, **) = super(PicorubyPolyfillGlobalAlias.rewrite(source), **)
 end
 
 Sandbox.prepend(PicorubyPolyfillGlobalAlias)

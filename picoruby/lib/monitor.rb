@@ -55,13 +55,9 @@ class Monitor
   end
   alias mon_synchronize synchronize
 
-  def mon_locked?
-    @mutex.locked?
-  end
+  def mon_locked? = @mutex.locked?
 
-  def mon_owned?
-    @mutex.locked? && @owner.equal?(Thread.current)
-  end
+  def mon_owned? = @mutex.locked? && @owner.equal?(Thread.current)
 
   def mon_check_owner
     raise ThreadError, "current fiber not owner" unless mon_owned?
@@ -82,9 +78,7 @@ class Monitor
     !woken.nil?
   end
 
-  def new_cond
-    ::MonitorMixin::ConditionVariable.new(self)
-  end
+  def new_cond = ::MonitorMixin::ConditionVariable.new(self)
 end
 
 module MonitorMixin
@@ -129,31 +123,21 @@ module MonitorMixin
     obj.__send__(:mon_initialize)
   end
 
-  def mon_try_enter
-    @mon_data.try_enter
-  end
+  def mon_try_enter = @mon_data.try_enter
   alias try_mon_enter mon_try_enter
 
-  def mon_enter
-    @mon_data.enter
-  end
+  def mon_enter = @mon_data.enter
 
   def mon_exit
     mon_check_owner
     @mon_data.exit
   end
 
-  def mon_locked?
-    @mon_data.mon_locked?
-  end
+  def mon_locked? = @mon_data.mon_locked?
 
-  def mon_owned?
-    @mon_data.mon_owned?
-  end
+  def mon_owned? = @mon_data.mon_owned?
 
-  def mon_synchronize(&b)
-    @mon_data.synchronize(&b)
-  end
+  def mon_synchronize(&b) = @mon_data.synchronize(&b)
   alias synchronize mon_synchronize
 
   def new_cond
@@ -183,7 +167,5 @@ module MonitorMixin
     @mon_data_owner_object_id = object_id
   end
 
-  def mon_check_owner
-    @mon_data.mon_check_owner
-  end
+  def mon_check_owner = @mon_data.mon_check_owner
 end

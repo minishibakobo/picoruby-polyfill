@@ -5,13 +5,11 @@ module PicorubyPolyfillRaise
     attr_accessor :on_raise
   end
 
-  def self.locations?(trace)
-    Array === trace && !trace.empty? && trace.all? { |line| Thread::Backtrace::Location === line }
-  end
+  def self.locations?(trace) = Array === trace && !trace.empty? && trace.all? { Thread::Backtrace::Location === it }
 
   def self.backtrace_error(trace)
     return nil if String === trace
-    return nil if Array === trace && (trace.all? { |line| String === line } || locations?(trace))
+    return nil if Array === trace && (trace.all? { String === it } || locations?(trace))
     TypeError.new(BACKTRACE_MESSAGE)
   end
 
@@ -43,9 +41,7 @@ class Exception
     @__backtrace = __set_backtrace_of_array(locations ? trace.map(&:to_s) : Array(trace))
   end
 
-  def instance_variables
-    super - %i[@__backtrace @__backtrace_locations @__bindings]
-  end
+  def instance_variables = super - %i[@__backtrace @__backtrace_locations @__bindings]
 end
 
 module Kernel

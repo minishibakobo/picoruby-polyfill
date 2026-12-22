@@ -15,12 +15,12 @@ class LL::DriverConfig
   end
 
   def rules_native=(array)
-    @__ll_rules = array.map { |row| row.map { |entry| __ll_int(entry) } }
+    @__ll_rules = array.map { |row| row.map { __ll_int(it) } }
     nil
   end
 
   def table_native=(array)
-    @__ll_table = array.map { |row| row.map { |entry| __ll_int(entry) } }
+    @__ll_table = array.map { |row| row.map { __ll_int(it) } }
     nil
   end
 
@@ -95,7 +95,7 @@ class LL::Driver
 
     stack.push(t_eof)
     stack.push(t_eof)
-    rules[0].each { |entry| stack.push(entry) }
+    rules[0].each { stack.push(it) }
 
     each_token do |token|
       type = token[0]
@@ -123,7 +123,7 @@ class LL::Driver
               stack.push(t_append_value_stack)
               stack.push(0)
             end
-            rules[production].each { |entry| stack.push(entry) }
+            rules[production].each { stack.push(it) }
           end
         elsif stack_type == t_star
           production = table[stack_value][token_id]
@@ -132,14 +132,14 @@ class LL::Driver
             stack.push(stack_value)
             stack.push(t_append_value_stack)
             stack.push(0)
-            rules[production].each { |entry| stack.push(entry) }
+            rules[production].each { stack.push(it) }
           end
         elsif stack_type == t_question
           production = table[stack_value][token_id]
           if production == t_eof
             value_stack.push(nil)
           else
-            rules[production].each { |entry| stack.push(entry) }
+            rules[production].each { stack.push(it) }
           end
         elsif stack_type == t_add_value_stack
           value_stack.push([])

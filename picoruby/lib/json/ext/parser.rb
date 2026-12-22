@@ -101,9 +101,7 @@ module JSON
           push_value(value)
         end
 
-        def push_value(value)
-          @on_load ? @on_load.call(value) : value
-        end
+        def push_value(value) = @on_load ? @on_load.call(value) : value
 
         def skip_whitespace
           json = @json
@@ -191,9 +189,7 @@ module JSON
           end
         end
 
-        def finish_array(array)
-          @freeze ? array.freeze : array
-        end
+        def finish_array(array) = @freeze ? array.freeze : array
 
         def parse_object
           start = @pos

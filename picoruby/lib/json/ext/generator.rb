@@ -27,7 +27,7 @@ module JSON
               byte < 32 ? "\\u00#{HEX[byte >> 4]}#{HEX[byte & 15]}" : nil
             end
           end.freeze
-          SCRIPT_SAFE_ESCAPES = ESCAPES.dup.tap { |table| table[47] = "\\/" }.freeze
+          SCRIPT_SAFE_ESCAPES = ESCAPES.dup.tap { it[47] = "\\/" }.freeze
 
           def initialize(state)
             @state = state
@@ -155,9 +155,7 @@ module JSON
             end
           end
 
-          def call_as_json(object, is_key)
-            @as_json.call(object, is_key)
-          end
+          def call_as_json(object, is_key) = @as_json.call(object, is_key)
 
           def raise_generator_error(object, message)
             raise JSON::GeneratorError.new(message, object)
@@ -342,7 +340,7 @@ module JSON
                 warn "JSON.generate: UTF-8 string passed as BINARY, this will raise an encoding error in json 3.0"
                 return utf8
               end
-              byte = string.bytes.find { |b| b >= 128 }
+              byte = string.bytes.find { it >= 128 }
               raise_generator_error(string, "\"\\x#{byte.to_s(16).upcase}\" from ASCII-8BIT to UTF-8")
             end
             string
@@ -400,7 +398,7 @@ module JSON
           def unsafe_html_tag?(string, index)
             return false if string.bytesize - index < 4
             return true if string.byteslice(index, 4) == "<!--"
-            lowered = string.byteslice(index, 8).bytes.map { |byte| byte | 0x20 }
+            lowered = string.byteslice(index, 8).bytes.map { it | 0x20 }
             lowered[0, 7] == SCRIPT || lowered == CLOSING_SCRIPT
           end
 
@@ -484,7 +482,7 @@ module JSON
 
         module Digits
           POWERS = {}
-          TENS = Array.new(10) { |i| 10**(9 - i) }
+          TENS = Array.new(10) { 10**(9 - it) }
           HIDDEN = 0x10000000000000
           ROUND = 0x8000000000000000
 
@@ -624,73 +622,53 @@ module JSON
           end
         end
 
-        def instance_variables
-          super - CONFIG_IVARS
-        end
+        def instance_variables = super - CONFIG_IVARS
 
-        def indent
-          @indent || EMPTY
-        end
+        def indent = @indent || EMPTY
 
         def indent=(value)
           @indent = string_config(value)
         end
 
-        def space
-          @space || EMPTY
-        end
+        def space = @space || EMPTY
 
         def space=(value)
           @space = string_config(value)
         end
 
-        def space_before
-          @space_before || EMPTY
-        end
+        def space_before = @space_before || EMPTY
 
         def space_before=(value)
           @space_before = string_config(value)
         end
 
-        def object_nl
-          @object_nl || EMPTY
-        end
+        def object_nl = @object_nl || EMPTY
 
         def object_nl=(value)
           @object_nl = string_config(value)
         end
 
-        def array_nl
-          @array_nl || EMPTY
-        end
+        def array_nl = @array_nl || EMPTY
 
         def array_nl=(value)
           @array_nl = string_config(value)
         end
 
-        def as_json
-          @as_json || false
-        end
+        def as_json = @as_json || false
 
         def as_json=(value)
           @as_json = proc_config(value)
         end
 
-        def max_nesting
-          @max_nesting.nil? ? 100 : @max_nesting
-        end
+        def max_nesting = @max_nesting.nil? ? 100 : @max_nesting
 
         def max_nesting=(value)
           @max_nesting = value ? value : 0
         end
 
-        def check_circular?
-          max_nesting != 0
-        end
+        def check_circular? = max_nesting != 0
 
-        def script_safe
-          @script_safe ? true : false
-        end
+        def script_safe = @script_safe ? true : false
 
         alias_method :script_safe?, :script_safe
 
@@ -704,9 +682,7 @@ module JSON
           alias_method :escape_slash=, :script_safe=
         end
 
-        def strict
-          @strict ? true : false
-        end
+        def strict = @strict ? true : false
 
         alias_method :strict?, :strict
 
@@ -714,34 +690,26 @@ module JSON
           @strict = value ? true : false
         end
 
-        def allow_nan?
-          @allow_nan ? true : false
-        end
+        def allow_nan? = @allow_nan ? true : false
 
         def allow_nan=(value)
           @allow_nan = value ? true : false
         end
 
-        def ascii_only?
-          @ascii_only ? true : false
-        end
+        def ascii_only? = @ascii_only ? true : false
 
         def ascii_only=(value)
           @ascii_only = value ? true : false
         end
 
-        def depth
-          @depth || 0
-        end
+        def depth = @depth || 0
 
         def depth=(value)
           @depth = depth_config(value)
         end
 
         if V3
-          def sort_keys
-            @sort_keys || false
-          end
+          def sort_keys = @sort_keys || false
 
           def sort_keys=(value)
             @sort_keys = sort_keys_config(value)
@@ -756,16 +724,12 @@ module JSON
 
             private
 
-            def default_sort_keys
-              @default_sort_keys_proc
-            end
+            def default_sort_keys = @default_sort_keys_proc
           end
         end
 
         if V31
-          def rfc8785?
-            @rfc8785 ? true : false
-          end
+          def rfc8785? = @rfc8785 ? true : false
 
           def rfc8785=(value)
             @rfc8785 = value ? true : false
@@ -786,19 +750,13 @@ module JSON
 
             private
 
-            def rfc8785_number_formatter
-              @rfc8785_number_formatter
-            end
+            def rfc8785_number_formatter = @rfc8785_number_formatter
 
-            def rfc8785_sort_keys
-              @rfc8785_sort_keys
-            end
+            def rfc8785_sort_keys = @rfc8785_sort_keys
           end
         end
 
-        def buffer_initial_length
-          @buffer_initial_length || 1024
-        end
+        def buffer_initial_length = @buffer_initial_length || 1024
 
         def buffer_initial_length=(value)
           set_buffer_initial_length(value)
@@ -818,9 +776,7 @@ module JSON
 
         private
 
-        def allow_duplicate_key?
-          V3 ? (@on_duplicate_key ? true : false) : @on_duplicate_key
-        end
+        def allow_duplicate_key? = V3 ? (@on_duplicate_key ? true : false) : @on_duplicate_key
 
         def validate_rfc8785
           return unless @rfc8785
@@ -839,9 +795,7 @@ module JSON
           end
         end
 
-        def partial_generate(obj, kind)
-          Writer.new(self).generate(obj, depth, kind)
-        end
+        def partial_generate(obj, kind) = Writer.new(self).generate(obj, depth, kind)
 
         def _configure(opts)
           if opts
@@ -946,51 +900,35 @@ module JSON
           end
 
           module Hash
-            def to_json(*args)
-              Generator.__send__(:partial, self, :object, args)
-            end
+            def to_json(*args) = Generator.__send__(:partial, self, :object, args)
           end
 
           module Array
-            def to_json(*args)
-              Generator.__send__(:partial, self, :array, args)
-            end
+            def to_json(*args) = Generator.__send__(:partial, self, :array, args)
           end
 
           module Integer
-            def to_json(*args)
-              Generator.__send__(:partial, self, :value, args)
-            end
+            def to_json(*args) = Generator.__send__(:partial, self, :value, args)
           end
 
           module Float
-            def to_json(*args)
-              Generator.__send__(:partial, self, :float, args)
-            end
+            def to_json(*args) = Generator.__send__(:partial, self, :float, args)
           end
 
           module String
-            def to_json(*args)
-              Generator.__send__(:partial, self, :string, args)
-            end
+            def to_json(*args) = Generator.__send__(:partial, self, :string, args)
           end
 
           module TrueClass
-            def to_json(*args)
-              Generator.__send__(:partial, self, :value, args)
-            end
+            def to_json(*args) = Generator.__send__(:partial, self, :value, args)
           end
 
           module FalseClass
-            def to_json(*args)
-              Generator.__send__(:partial, self, :value, args)
-            end
+            def to_json(*args) = Generator.__send__(:partial, self, :value, args)
           end
 
           module NilClass
-            def to_json(*args)
-              Generator.__send__(:partial, self, :value, args)
-            end
+            def to_json(*args) = Generator.__send__(:partial, self, :value, args)
           end
         end
       end

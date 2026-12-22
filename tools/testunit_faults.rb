@@ -1,7 +1,7 @@
 path, marker = ARGV
 text = File.read(path)
 text = text.split(marker, 2).last.split(/^-- /, 2).first if marker
-blocks = text.split(/^=+\n/).select { |block| block.start_with?("Error: ", "Failure: ", "Omission: ", "Pending: ") }
+blocks = text.split(/^=+\n/).select { it.start_with?("Error: ", "Failure: ", "Omission: ", "Pending: ") }
 
 groups = Hash.new { |hash, key| hash[key] = [] }
 blocks.each do |block|
@@ -13,9 +13,9 @@ blocks.each do |block|
     if kind == "Error"
       head.split("): ", 2).last
     else
-      lines[1..].find { |line| !line.match?(%r{\A/\S+:\d+}) } || ""
+      lines[1..].find { !it.match?(%r{\A/\S+:\d+}) } || ""
     end
-  location = lines[1..].find { |line| line.match?(%r{\A/\S+:\d+}) }
+  location = lines[1..].find { it.match?(%r{\A/\S+:\d+}) }
   groups[[kind, cause[0, 160]]] << [test, location]
 end
 

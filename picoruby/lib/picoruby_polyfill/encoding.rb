@@ -1,25 +1,15 @@
 module Encoding
   GB18030 = "GB18030".freeze
 
-  def self.list
-    @list.dup
-  end
+  def self.list = @list.dup
 
-  def self.aliases
-    @aliases.dup
-  end
+  def self.aliases = @aliases.dup
 
-  def self.name_list
-    @name_list.dup
-  end
+  def self.name_list = @name_list.dup
 
-  def self.default_external
-    @default_external || UTF_8
-  end
+  def self.default_external = @default_external || UTF_8
 
-  def self.default_internal
-    @default_internal
-  end
+  def self.default_internal = @default_internal
 
   def self.default_external=(encoding)
     raise ArgumentError, "default external can not be nil" if encoding.nil?
@@ -53,9 +43,7 @@ module Encoding
 
   private_class_method :__encoding_from
 
-  def self.locale_charmap
-    UTF_8
-  end
+  def self.locale_charmap = UTF_8
 
   def self.find(name)
     key = name.to_s
@@ -89,9 +77,7 @@ module Encoding
 end
 
 class String
-  def name
-    self
-  end
+  def name = self
 
   def names
     aliases = Encoding.aliases
@@ -105,11 +91,7 @@ class String
     names
   end
 
-  def dummy?
-    Encoding.instance_variable_get(:@dummies).include?(self)
-  end
+  def dummy? = Encoding.instance_variable_get(:@dummies).include?(self)
 
-  def ascii_compatible?
-    !Encoding.instance_variable_get(:@ascii_incompatibles).include?(self)
-  end
+  def ascii_compatible? = !Encoding.instance_variable_get(:@ascii_incompatibles).include?(self)
 end

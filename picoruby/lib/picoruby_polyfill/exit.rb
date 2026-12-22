@@ -110,15 +110,9 @@ module Kernel
 end
 
 module Process
-  def self.exit(*args)
-    Kernel.exit(*args)
-  end
+  def self.exit(*args) = Kernel.exit(*args)
 
-  def self.exit!(*args)
-    Kernel.exit!(*args)
-  end
+  def self.exit!(*args) = Kernel.exit!(*args)
 
-  def self.abort(*args)
-    Kernel.abort(*args)
-  end
+  def self.abort(*args) = Kernel.abort(*args)
 end

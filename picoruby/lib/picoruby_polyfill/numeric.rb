@@ -135,9 +135,7 @@ class Numeric
     rest != 0 && ((self < 0 && other > 0) || (self > 0 && other < 0)) ? rest - other : rest
   end
 
-  def coerce(other)
-    other.instance_of?(self.class) ? [other, self] : [Float(other), Float(self)]
-  end
+  def coerce(other) = other.instance_of?(self.class) ? [other, self] : [Float(other), Float(self)]
 
   alias imag imaginary
   alias angle arg

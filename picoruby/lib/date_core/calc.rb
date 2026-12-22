@@ -30,7 +30,6 @@ class Date
     LOCALE_E = 32
     COLONS = 64
     DAYS_RE = "sunday|monday|tuesday|wednesday|thursday|friday|saturday"
-    MONTHS_RE = "january|february|march|april|may|june|july|august|september|october|november|december"
     ABBR_DAYS_RE = "sun|mon|tue|wed|thu|fri|sat"
     ABBR_MONTHS_RE = "jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec"
     ABBR_DAYS = %w[sun mon tue wed thu fri sat].freeze
@@ -190,9 +189,7 @@ class Date
       valid_start?(sg) ? sg : 0.0
     end
 
-    def self.canon(x)
-      x.is_a?(Rational) && x.denominator == 1 ? x.numerator : x
-    end
+    def self.canon(x) = x.is_a?(Rational) && x.denominator == 1 ? x.numerator : x
 
     def self.wholenum?(x)
       if x.is_a?(Integer)
@@ -244,17 +241,9 @@ class Date
       [r, fr2]
     end
 
-    def self.year_int(y)
-      y.is_a?(Integer) ? y : (y.is_a?(Float) ? (float_domain(y); y.to_i) : y.to_i)
-    end
+    def self.year_int(y) = y.is_a?(Integer) ? y : (y.is_a?(Float) ? (float_domain(y); y.to_i) : y.to_i)
 
-    def self.ns_to_day(n)
-      n.is_a?(Integer) ? Rational(n, DAY_NS) : n / DAY_NS
-    end
-
-    def self.ns_to_sec(n)
-      n.is_a?(Integer) ? Rational(n, NS) : n / NS
-    end
+    def self.ns_to_sec(n) = n.is_a?(Integer) ? Rational(n, NS) : n / NS
 
     def self.day_ratio(days, df, sf)
       return Rational(days * 86400 + df, 86400) if sf == 0
@@ -263,35 +252,23 @@ class Date
       Rational(base, DAY_NS) + sf / DAY_NS
     end
 
-    def self.ratio(num, den)
-      num % den == 0 ? num / den : Rational(num, den)
-    end
+    def self.ratio(num, den) = num % den == 0 ? num / den : Rational(num, den)
 
     def self.sec_to_ns(s)
       return s * NS if s.is_a?(Integer)
       ratio(s.numerator * NS, s.denominator)
     end
 
-    def self.julian_leap?(y)
-      y % 4 == 0
-    end
+    def self.julian_leap?(y) = y % 4 == 0
 
-    def self.gregorian_leap?(y)
-      (y % 4 == 0 && y % 100 != 0) || y % 400 == 0
-    end
+    def self.gregorian_leap?(y) = (y % 4 == 0 && y % 100 != 0) || y % 400 == 0
 
     MONTHTAB = [
       [0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31],
       [0, 31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
     ].freeze
 
-    def self.julian_last_day(y, m)
-      MONTHTAB[julian_leap?(y) ? 1 : 0][m]
-    end
-
-    def self.gregorian_last_day(y, m)
-      MONTHTAB[gregorian_leap?(y) ? 1 : 0][m]
-    end
+    def self.gregorian_last_day(y, m) = MONTHTAB[gregorian_leap?(y) ? 1 : 0][m]
 
     def self.gjd(y, m, d)
       j = m < 3 ? 1 : 0
@@ -346,9 +323,7 @@ class Date
       g < sg ? jjd(y, m, d) : g
     end
 
-    def self.jd_to_civil(jd, sg)
-      jd < sg ? jjd_to_civil(jd) : gjd_to_civil(jd)
-    end
+    def self.jd_to_civil(jd, sg) = jd < sg ? jjd_to_civil(jd) : gjd_to_civil(jd)
 
     def self.valid_civil(y, m, d, sg)
       m += 13 if m < 0
@@ -399,9 +374,7 @@ class Date
       nil
     end
 
-    def self.ordinal_to_jd(y, d, sg)
-      find_fdoy(y, sg) + d - 1
-    end
+    def self.ordinal_to_jd(y, d, sg) = find_fdoy(y, sg) + d - 1
 
     def self.jd_to_ordinal(jd, sg)
       ry, = jd_to_civil(jd, sg)
@@ -515,9 +488,7 @@ class Date
       end
     end
 
-    def self.val2off(vof)
-      offset_to_sec(vof) || 0
-    end
+    def self.val2off(vof) = offset_to_sec(vof) || 0
 
     def self.build(klass, jd, df, sf, of, sg, cx)
       o = klass.allocate
@@ -538,30 +509,18 @@ class Date
       build(klass, jd, df, sf, of, sg, cx)
     end
 
-    def self.digit?(c)
-      !c.nil? && c >= "0" && c <= "9"
-    end
+    def self.digit?(c) = !c.nil? && c >= "0" && c <= "9"
 
-    def self.space?(c)
-      c == " " || c == "\t" || c == "\n" || c == "\v" || c == "\f" || c == "\r"
-    end
+    def self.space?(c) = c == " " || c == "\t" || c == "\n" || c == "\v" || c == "\f" || c == "\r"
 
-    def self.alpha?(c)
-      !c.nil? && ((c >= "a" && c <= "z") || (c >= "A" && c <= "Z"))
-    end
+    def self.alpha?(c) = !c.nil? && ((c >= "a" && c <= "z") || (c >= "A" && c <= "Z"))
 
-    def self.sign?(c)
-      c == "-" || c == "+"
-    end
+    def self.sign?(c) = c == "-" || c == "+"
 
     def self.digit_span(s, i)
       n = 0
       n += 1 while digit?(s[i + n])
       n
-    end
-
-    def self.str2num(s)
-      s.to_i
     end
 
     def self.day_num(s)
@@ -735,9 +694,7 @@ class Date
       out
     end
 
-    def self.unknown_directive(fmt, sp, p)
-      [fmt[sp, p - sp + 1], p + 1]
-    end
+    def self.unknown_directive(fmt, sp, p) = [fmt[sp, p - sp + 1], p + 1]
 
     def self.pad_string(s, precision, flags, padding)
       if flags & LEFT == 0 && precision > s.size
@@ -1012,13 +969,9 @@ class Date
       false
     end
 
-    def self.valid_range?(v, a, b)
-      v >= a && v <= b
-    end
+    def self.valid_range?(v, a, b) = v >= a && v <= b
 
-    def self.head_match?(str, si, name, len)
-      str.size - si >= len && str[si, len].downcase == name[0, len].downcase
-    end
+    def self.head_match?(str, si, name, len) = str.size - si >= len && str[si, len].downcase == name[0, len].downcase
 
     def self.zone_pattern
       re(:strptime_zone, "\\A(" \
@@ -1364,13 +1317,6 @@ class Date
       true
     end
 
-    def self.match_cb(str, pat)
-      m = pat.match(str)
-      return false unless m
-      yield m
-      true
-    end
-
     def self.s3e(hash, y, m, d, bc)
       c = nil
       m = m.to_s unless m.is_a?(String)
@@ -1456,7 +1402,7 @@ class Date
 
     def self.parse_day(str, hash)
       pat = re(:day, "\\b(" + ABBR_DAYS_RE + ")[^-/\\d\\s]*", true)
-      subx(str, pat) { |m| hash[:wday] = day_num(m[1]) }
+      subx(str, pat) { hash[:wday] = day_num(it[1]) }
     end
 
     def self.parse_time2(m, hash)
@@ -1572,7 +1518,7 @@ class Date
 
     def self.parse_iso(str, hash)
       pat = re(:iso, "('?[-+]?(?<!\\d)\\d+)-(\\d+)-('?-?\\d+)", false)
-      subx(str, pat) { |m| s3e(hash, m[1], m[2], m[3], false) }
+      subx(str, pat) { s3e(hash, it[1], it[2], it[3], false) }
     end
 
     def self.parse_iso21(str, hash)
@@ -1586,7 +1532,7 @@ class Date
 
     def self.parse_iso22(str, hash)
       pat = re(:iso22, "-w-(\\d)\\b", true)
-      subx(str, pat) { |m| hash[:cwday] = m[1].to_i }
+      subx(str, pat) { hash[:cwday] = it[1].to_i }
     end
 
     def self.parse_iso23(str, hash)
@@ -1619,7 +1565,7 @@ class Date
       pat0 = re(:iso26a, "\\d-\\d{3}\\b", false)
       pat = re(:iso26b, "\\b-(\\d{3})\\b", false)
       return false if pat0.match(str)
-      subx(str, pat) { |m| hash[:yday] = m[1].to_i }
+      subx(str, pat) { hash[:yday] = it[1].to_i }
     end
 
     def self.parse_iso2(str, hash)
@@ -1664,38 +1610,34 @@ class Date
       end
     end
 
-    def self.parse_vms(str, hash)
-      parse_vms11(str, hash) || parse_vms12(str, hash)
-    end
+    def self.parse_vms(str, hash) = parse_vms11(str, hash) || parse_vms12(str, hash)
 
     def self.parse_sla(str, hash)
       pat = re(:sla, "('?-?(?<!\\d)\\d+)/\\s*('?\\d+)(?:\\D\\s*('?-?\\d+))?", true)
-      subx(str, pat) { |m| s3e(hash, m[1], m[2], m[3], false) }
+      subx(str, pat) { s3e(hash, it[1], it[2], it[3], false) }
     end
 
     def self.parse_dot(str, hash)
       pat = re(:dot, "('?-?(?<!\\d)\\d+)\\.\\s*('?\\d+)\\.\\s*('?-?\\d+)", true)
-      subx(str, pat) { |m| s3e(hash, m[1], m[2], m[3], false) }
+      subx(str, pat) { s3e(hash, it[1], it[2], it[3], false) }
     end
 
     def self.parse_year(str, hash)
       pat = re(:year, "'(\\d+)\\b", false)
-      subx(str, pat) { |m| hash[:year] = m[1].to_i }
+      subx(str, pat) { hash[:year] = it[1].to_i }
     end
 
     def self.parse_mon(str, hash)
       pat = re(:mon, "\\b(" + ABBR_MONTHS_RE + ")\\S*", true)
-      subx(str, pat) { |m| hash[:mon] = mon_num(m[1]) }
+      subx(str, pat) { hash[:mon] = mon_num(it[1]) }
     end
 
     def self.parse_mday(str, hash)
       pat = re(:mday, "((?<!\\d)\\d+)(st|nd|rd|th)\\b", true)
-      subx(str, pat) { |m| hash[:mday] = m[1].to_i }
+      subx(str, pat) { hash[:mday] = it[1].to_i }
     end
 
-    def self.n2i(s, f, w)
-      s[f, w].to_i
-    end
+    def self.n2i(s, f, w) = s[f, w].to_i
 
     def self.parse_ddd(str, hash)
       pat = re(:ddd, "([-+]?)((?<!\\d)\\d{2,14})" \
@@ -1891,9 +1833,7 @@ class Date
       flags
     end
 
-    def self.have?(str, bits)
-      (check_class(str) & bits) == bits
-    end
+    def self.have?(str, bits) = (check_class(str) & bits) == bits
 
     def self.parse(str, comp)
       pat = re(:ws, "[^-+',./:@[:alnum:]\\[\\]]+", false)
@@ -1939,17 +1879,11 @@ class Date
       hash
     end
 
-    def self.comp_year69(y)
-      y >= 69 ? y + 1900 : y + 2000
-    end
+    def self.comp_year69(y) = y >= 69 ? y + 1900 : y + 2000
 
-    def self.comp_year50(y)
-      y >= 50 ? y + 1900 : y + 2000
-    end
+    def self.comp_year50(y) = y >= 50 ? y + 1900 : y + 2000
 
-    def self.sec_fraction(f)
-      Rational(f.to_i, 10**f.size)
-    end
+    def self.sec_fraction(f) = Rational(f.to_i, 10**f.size)
 
     def self.iso8601_ext_datetime(str, hash)
       pat = re(:iso_ext_dt, "\\A\\s*(?:([-+]?\\d{2,}|-)-(\\d{2})?(?:-(\\d{2}))?|" \
@@ -2334,7 +2268,7 @@ class Date
       t = nil
       FRAG_TAB.each do |x|
         n = 0
-        x[1].each { |key| n += 1 unless hash[key].nil? }
+        x[1].each { n += 1 unless hash[it].nil? }
         if n > eno
           eno = n
           t = x

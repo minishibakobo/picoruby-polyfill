@@ -1,13 +1,9 @@
 class Array
-  def to_ary
-    self
-  end
+  def to_ary = self
 end
 
 class Float
-  def to_int
-    to_i
-  end
+  def to_int = to_i
 end
 
 class Hash
@@ -27,9 +23,7 @@ class Hash
     __merge_without_to_hash(*__implicit_hashes(others), &block)
   end
 
-  def replace(other)
-    __replace_without_to_hash(__implicit_hash(other))
-  end
+  def replace(other) = __replace_without_to_hash(__implicit_hash(other))
 
   private
 
@@ -70,9 +64,7 @@ class File
   class << self
     alias __fnmatch_without_to_str fnmatch
 
-    def fnmatch(pattern, path, *flags)
-      __fnmatch_without_to_str(__implicit_string(pattern), __implicit_string(path), *flags)
-    end
+    def fnmatch(pattern, path, *flags) = __fnmatch_without_to_str(__implicit_string(pattern), __implicit_string(path), *flags)
 
     alias fnmatch? fnmatch
 

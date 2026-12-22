@@ -56,7 +56,7 @@ module PicorubyPolyfillYamlDump
 
   module Scalars
     def self.nonword_ranges
-      @nonword_ranges ||= NONWORD_BMP.split(" ").map { |range| [range[0, 4].to_i(16), range[5, 4].to_i(16)] }
+      @nonword_ranges ||= NONWORD_BMP.split(" ").map { [it[0, 4].to_i(16), it[5, 4].to_i(16)] }
     end
 
     def self.word?(char)
@@ -85,7 +85,7 @@ module PicorubyPolyfillYamlDump
     end
 
     def self.ascii?(string)
-      string.each_char { |char| return false if char.ord > 127 }
+      string.each_char { return false if it.ord > 127 }
       true
     end
 
@@ -219,9 +219,7 @@ module PicorubyPolyfillYamlDump
       @root = nil
     end
 
-    def end_document
-      @documents << @root
-    end
+    def end_document = @documents << @root
 
     def attach(node)
       if @stack.empty?
@@ -232,13 +230,9 @@ module PicorubyPolyfillYamlDump
       node
     end
 
-    def scalar(value, anchor, tag, plain, quoted, style)
-      attach(ScalarNode.new(value, anchor, tag, plain, quoted, style))
-    end
+    def scalar(value, anchor, tag, plain, quoted, style) = attach(ScalarNode.new(value, anchor, tag, plain, quoted, style))
 
-    def alias(anchor)
-      attach(AliasNode.new(anchor))
-    end
+    def alias(anchor) = attach(AliasNode.new(anchor))
 
     def start_sequence(anchor, tag, implicit, style)
       node = attach(SequenceNode.new(anchor, tag, implicit, style))
@@ -252,13 +246,9 @@ module PicorubyPolyfillYamlDump
       node
     end
 
-    def end_sequence
-      @stack.pop
-    end
+    def end_sequence = @stack.pop
 
-    def end_mapping
-      @stack.pop
-    end
+    def end_mapping = @stack.pop
   end
 
   class Registrar
@@ -272,17 +262,13 @@ module PicorubyPolyfillYamlDump
       @nodes[target] = node
     end
 
-    def key?(target)
-      @nodes.key?(target)
-    end
+    def key?(target) = @nodes.key?(target)
 
     def id_for(target)
       @ids[target] ||= (@counter += 1)
     end
 
-    def node_for(target)
-      @nodes[target]
-    end
+    def node_for(target) = @nodes[target]
   end
 
   class Builder
@@ -334,10 +320,10 @@ module PicorubyPolyfillYamlDump
       @restricted = restricted
       if restricted
         @permitted_classes = {}.compare_by_identity
-        DEFAULT_PERMITTED.each { |klass| @permitted_classes[klass] = true }
-        Array(options[:permitted_classes]).each { |klass| @permitted_classes[klass] = true }
+        DEFAULT_PERMITTED.each { @permitted_classes[it] = true }
+        Array(options[:permitted_classes]).each { @permitted_classes[it] = true }
         @permitted_symbols = {}.compare_by_identity
-        Array(options[:permitted_symbols]).each { |symbol| @permitted_symbols[symbol] = true }
+        Array(options[:permitted_symbols]).each { @permitted_symbols[it] = true }
         @aliases = options.fetch(:aliases, false)
       end
     end
@@ -350,7 +336,7 @@ module PicorubyPolyfillYamlDump
         when Array
           version = @options[:version]
         when String
-          version = @options[:version].split(".").map { |part| part.to_i }
+          version = @options[:version].split(".").map { it.to_i }
         else
           version = [1, 1]
         end
@@ -397,13 +383,9 @@ module PicorubyPolyfillYamlDump
       node
     end
 
-    def scalar(value, tag = nil, plain = true, quoted = false, style = ANY)
-      @tree.scalar(value, nil, tag, plain, quoted, style)
-    end
+    def scalar(value, tag = nil, plain = true, quoted = false, style = ANY) = @tree.scalar(value, nil, tag, plain, quoted, style)
 
-    def visit_Encoding(object)
-      @tree.scalar(object.name, nil, "!ruby/encoding", false, false, ANY)
-    end
+    def visit_Encoding(object) = @tree.scalar(object.name, nil, "!ruby/encoding", false, false, ANY)
 
     def visit_Object(object)
       tag = Psych.dump_tags[object.class]
@@ -460,21 +442,13 @@ module PicorubyPolyfillYamlDump
       @tree.end_mapping
     end
 
-    def visit_Exception(object)
-      dump_exception(object, object.message.to_s)
-    end
+    def visit_Exception(object) = dump_exception(object, object.message.to_s)
 
-    def visit_NameError(object)
-      dump_exception(object, object.message.to_s)
-    end
+    def visit_NameError(object) = dump_exception(object, object.message.to_s)
 
-    def visit_Regexp(object)
-      register(object, @tree.scalar(object.inspect, nil, "!ruby/regexp", false, false, ANY))
-    end
+    def visit_Regexp(object) = register(object, @tree.scalar(object.inspect, nil, "!ruby/regexp", false, false, ANY))
 
-    def visit_Date(object)
-      register(object, @tree.scalar(object.strftime("%Y-%m-%d"), nil, nil, true, false, ANY))
-    end
+    def visit_Date(object) = register(object, @tree.scalar(object.strftime("%Y-%m-%d"), nil, nil, true, false, ANY))
 
     def visit_DateTime(object)
       time = object.italy
@@ -482,9 +456,7 @@ module PicorubyPolyfillYamlDump
       register(object, @tree.scalar(formatted, nil, "!ruby/object:DateTime", false, false, ANY))
     end
 
-    def visit_Time(object)
-      register(object, @tree.scalar(format_time(object), nil, nil, true, false, ANY))
-    end
+    def visit_Time(object) = register(object, @tree.scalar(format_time(object), nil, nil, true, false, ANY))
 
     def visit_Rational(object)
       register(object, @tree.start_mapping(nil, "!ruby/object:Rational", false, BLOCK))
@@ -502,9 +474,7 @@ module PicorubyPolyfillYamlDump
       @tree.end_mapping
     end
 
-    def visit_Integer(object)
-      @tree.scalar(object.to_s, nil, nil, true, false, ANY)
-    end
+    def visit_Integer(object) = @tree.scalar(object.to_s, nil, nil, true, false, ANY)
 
     def visit_Float(object)
       if object.nan?
@@ -516,13 +486,9 @@ module PicorubyPolyfillYamlDump
       end
     end
 
-    def visit_BigDecimal(object)
-      @tree.scalar(object._dump, nil, "!ruby/object:BigDecimal", false, false, ANY)
-    end
+    def visit_BigDecimal(object) = @tree.scalar(object._dump, nil, "!ruby/object:BigDecimal", false, false, ANY)
 
-    def binary?(string)
-      string.respond_to?(:ascii_only?) && string.encoding == Encoding::ASCII_8BIT && !string.ascii_only?
-    end
+    def binary?(string) = string.respond_to?(:ascii_only?) && string.encoding == Encoding::ASCII_8BIT && !string.ascii_only?
 
     def visit_String(object)
       plain = true
@@ -583,7 +549,7 @@ module PicorubyPolyfillYamlDump
 
     def visit_Range(object)
       register(object, @tree.start_mapping(nil, "!ruby/range", false, BLOCK))
-      ["begin", object.begin, "end", object.end, "excl", object.exclude_end?].each { |item| accept(item) }
+      ["begin", object.begin, "end", object.end, "excl", object.exclude_end?].each { accept(it) }
       @tree.end_mapping
     end
 
@@ -610,13 +576,11 @@ module PicorubyPolyfillYamlDump
 
     def visit_Enumerator(object)
       register(object, @tree.start_sequence(nil, nil, true, BLOCK))
-      object.each { |item| accept(item) }
+      object.each { accept(it) }
       @tree.end_sequence
     end
 
-    def visit_NilClass(object)
-      @tree.scalar("", nil, "tag:yaml.org,2002:null", true, false, ANY)
-    end
+    def visit_NilClass(object) = @tree.scalar("", nil, "tag:yaml.org,2002:null", true, false, ANY)
 
     def visit_Symbol(object)
       if @restricted && !(@permitted_classes[Symbol] || @permitted_symbols[object])
@@ -634,7 +598,7 @@ module PicorubyPolyfillYamlDump
       tag ||= "!ruby/marshalable:#{object.class.name}"
       map = @tree.start_mapping(nil, tag, false, BLOCK)
       register(object, map)
-      object.marshal_dump.each { |item| accept(item) }
+      object.marshal_dump.each { accept(it) }
       @tree.end_mapping
     end
 
@@ -644,14 +608,14 @@ module PicorubyPolyfillYamlDump
       if ivars.empty?
         node = @tree.start_sequence(nil, tag, false, BLOCK)
         register(object, node)
-        object.each { |item| accept(item) }
+        object.each { accept(it) }
         @tree.end_sequence
       else
         node = @tree.start_mapping(nil, tag, false, BLOCK)
         register(object, node)
         accept("internal")
         @tree.start_sequence(nil, nil, true, BLOCK)
-        object.each { |item| accept(item) }
+        object.each { accept(it) }
         @tree.end_sequence
         accept("ivars")
         @tree.start_mapping(nil, nil, true, BLOCK)
@@ -735,7 +699,7 @@ module PicorubyPolyfillYamlDump
         @tree.scalar(coder.scalar, nil, coder.tag, coder.tag.nil?, false, coder.style)
       when :seq
         @tree.start_sequence(nil, coder.tag, coder.tag.nil?, coder.style)
-        coder.seq.each { |item| accept(item) }
+        coder.seq.each { accept(it) }
         @tree.end_sequence
       when :map
         register(object, @tree.start_mapping(nil, coder.tag, coder.implicit, coder.style))
@@ -854,13 +818,9 @@ module PicorubyPolyfillYamlDump
       @indent = @indents.pop
     end
 
-    def break_char?(char)
-      char == "\n" || char == "\r" || char == "\u0085" || char == "\u2028" || char == "\u2029"
-    end
+    def break_char?(char) = char == "\n" || char == "\r" || char == "\u0085" || char == "\u2028" || char == "\u2029"
 
-    def blank_or_break?(char)
-      char.nil? || char == " " || char == "\t" || break_char?(char)
-    end
+    def blank_or_break?(char) = char.nil? || char == " " || char == "\t" || break_char?(char)
 
     def printable?(char)
       code = char.ord
@@ -973,7 +933,7 @@ module PicorubyPolyfillYamlDump
       end
       flow_plain = false if flow_indicators
       block_plain = false if block_indicators
-      { multiline: line_breaks, flow_plain: flow_plain, block_plain: block_plain, single: single, block: block }
+      { multiline: line_breaks, flow_plain:, block_plain:, single:, block: block }
     end
 
     def tag_parts(tag)
@@ -983,17 +943,11 @@ module PicorubyPolyfillYamlDump
       [nil, tag]
     end
 
-    def scalar_tag_used?(node)
-      node.tag && (@canonical || (!node.plain && !node.quoted))
-    end
+    def scalar_tag_used?(node) = node.tag && (@canonical || (!node.plain && !node.quoted))
 
-    def collection_tag_used?(node)
-      node.tag && (@canonical || !node.implicit)
-    end
+    def collection_tag_used?(node) = node.tag && (@canonical || !node.implicit)
 
-    def empty?(node)
-      (SequenceNode === node) && node.children.empty?
-    end
+    def empty?(node) = (SequenceNode === node) && node.children.empty?
 
     def simple_key?(node)
       length = 0
@@ -1053,7 +1007,7 @@ module PicorubyPolyfillYamlDump
         if (code >= 48 && code <= 57) || (code >= 65 && code <= 90) || (code >= 97 && code <= 122) || ";/?:@&=+$,_.~*'()[]-".include?(char)
           out << char
         else
-          char.bytes.each { |byte| out << "%" << byte.to_s(16).upcase.rjust(2, "0") }
+          char.bytes.each { out << "%" << it.to_s(16).upcase.rjust(2, "0") }
         end
       end
       out
@@ -1345,9 +1299,7 @@ module PicorubyPolyfillYamlDump
       end
     end
 
-    def flow?(node)
-      @flow_level > 0 || @canonical || node.style == FLOW || node.children.empty?
-    end
+    def flow?(node) = @flow_level > 0 || @canonical || node.style == FLOW || node.children.empty?
 
     def flow_break
       write_indent if @canonical || @column > @best_width
@@ -1433,7 +1385,7 @@ module PicorubyPolyfillYamlDump
 
   def self.dump(objects, options, restricted)
     builder = Builder.new(options, restricted)
-    objects.each { |object| builder.push(object) }
+    objects.each { builder.push(it) }
     Emitter.new(options).emit(builder.tree)
   end
 end

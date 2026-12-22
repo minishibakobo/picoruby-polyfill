@@ -13,18 +13,14 @@ module Kernel
       raise ArgumentError, "unexpected value for freeze: #{freeze.class}"
     end
     copy = frozen? && (false == freeze || Kernel.instance_method(:method).bind_call(self, :initialize_clone).owner != Kernel) ? __dup_engine : __clone_engine
-    nil == freeze ? copy.__send__(:initialize_clone, self) : copy.__send__(:initialize_clone, self, freeze: freeze)
+    nil == freeze ? copy.__send__(:initialize_clone, self) : copy.__send__(:initialize_clone, self, freeze:)
     copy.freeze if !copy.frozen? && (true == freeze || (nil == freeze && frozen?))
     copy
   end
 
   private
 
-  def initialize_dup(orig)
-    self
-  end
+  def initialize_dup(orig) = self
 
-  def initialize_clone(orig, freeze: nil)
-    self
-  end
+  def initialize_clone(orig, freeze: nil) = self
 end

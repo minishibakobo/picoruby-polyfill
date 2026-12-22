@@ -61,13 +61,9 @@ class IO
     raise IOError, "closed stream" if closed?
   end
 
-  def __wait_readable
-    ungetbyte(nil)
-  end
+  def __wait_readable = ungetbyte(nil)
 
-  def __wait_writable
-    write
-  end
+  def __wait_writable = write
 
   def __wait_arity(args)
     return if args.size <= 1

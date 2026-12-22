@@ -36,27 +36,19 @@ module PicorubyPolyfillFileOps
     number < 0 ? nil : number
   end
 
-  def self.path(value)
-    PicorubyPolyfillStat.path(value)
-  end
+  def self.path(value) = PicorubyPolyfillStat.path(value)
 
   def self.at_least_two(args)
     return if args.size >= 2
     raise ArgumentError, "wrong number of arguments (given #{args.size}, expected 2+)"
   end
 
-  def self.exists?(path, follow)
-    follow ? File.exist?(path) : (File.exist?(path) || File.symlink?(path))
-  end
+  def self.exists?(path, follow) = follow ? File.exist?(path) : (File.exist?(path) || File.symlink?(path))
 
   def self.run(*words)
-    command = words.map { |word| Kernel.send(:__system_quote, word) }.join(" ")
+    command = words.map { Kernel.send(:__system_quote, it) }.join(" ")
     output = `#{command} 2>&1`
     [$?.exitstatus == 0, output]
-  end
-
-  def self.owner_group(owner, group)
-    "#{owner}:#{group}"
   end
 
   def self.change_owner(owner, group, paths, follow, function)
@@ -181,7 +173,7 @@ class File
     path = PicorubyPolyfillFileOps.path(path)
     length = PicorubyPolyfillFileOps.truncate_length(length)
     begin
-      File.open(path, File::WRONLY) { |file| file.truncate(length) }
+      File.open(path, File::WRONLY) { it.truncate(length) }
     rescue SystemCallError => error
       raise error.class.new(path, "rb_file_s_truncate")
     end

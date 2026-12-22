@@ -60,10 +60,8 @@ class Hash
       return yield(key)
     end
     return args[1] if args.size == 2
-    raise KeyError.new("key not found: #{key.inspect}", receiver: self, key: key)
+    raise KeyError.new("key not found: #{key.inspect}", receiver: self, key:)
   end
 
-  def fetch_values(*keys, &block)
-    keys.map { |key| fetch(key, &block) }
-  end
+  def fetch_values(*keys, &block) = keys.map { fetch(it, &block) }
 end

@@ -34,7 +34,7 @@ cases = {}
 heads.each_with_index do |(id, _start, body_start), i|
   body_end = i + 1 < heads.size ? heads[i + 1][1] : tail
   body = region[body_start...body_end].sub(/\tbreak;\n\z/, "")
-  cases[id] = body.lines.reject { |l| l.start_with?("//") }.join
+  cases[id] = body.lines.reject { it.start_with?("//") }.join
 end
 
 def method_slice(name, from, to)
@@ -75,7 +75,7 @@ def render(code)
     case tok
     when "{" then next
     when "}"
-      nxt = tokens[(i + 1)..].find { |x| x != "{" }
+      nxt = tokens[(i + 1)..].find { it != "{" }
       next if nxt && nxt.start_with?("else")
       depth -= 1
       out << "#{"  " * depth}end"
@@ -116,7 +116,7 @@ def action_body(id, text)
     branches.each do |n, body|
       lines << "when #{n}"
       lines << "  p = te - 1"
-      render(translate_statements(body)).each { |l| lines << "  #{l}" }
+      render(translate_statements(body)).each { lines << "  #{it}" }
     end
     lines << "end"
     lines
@@ -126,12 +126,12 @@ def action_body(id, text)
 end
 
 def array_literal(name, values)
-  rows = values.each_slice(PER_LINE).map { |row| "    #{row.join(', ')}" }
+  rows = values.each_slice(PER_LINE).map { "    #{it.join(', ')}" }
   "  LIBOGA_#{name.upcase} = [\n#{rows.join(",\n")}\n  ]\n"
 end
 
 out = +"class Oga::XML::Lexer\n"
-TABLES.each { |name| out << array_literal(name, tables[name]) << "\n" }
+TABLES.each { out << array_literal(it, tables[it]) << "\n" }
 out << "  LIBOGA_START = #{start}\n  LIBOGA_ERROR = #{error}\n\n"
 
 out << <<~RUBY.gsub(/^(?=.)/, "  ")
@@ -266,7 +266,7 @@ out << <<~RUBY.gsub(/^(?=.)/, "  ")
 
 cases.each do |id, text|
   out << "              when #{id}\n"
-  action_body(id, text).each { |l| out << "                #{l}\n" }
+  action_body(id, text).each { out << "                #{it}\n" }
 end
 
 out << <<~RUBY.gsub(/^(?=.)/, "  ")

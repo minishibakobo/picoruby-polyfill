@@ -2,9 +2,7 @@ require "prism"
 
 cruby_file, picoruby_file, *sources = ARGV
 
-def api(path)
-  File.readlines(path, chomp: true).reject(&:empty?).group_by { |line| line[/[#.]([^#.]+)\z/, 1] }
-end
+def api(path) = File.readlines(path, chomp: true).reject(&:empty?).group_by { it[/[#.]([^#.]+)\z/, 1] }
 
 cruby = api(cruby_file)
 picoruby = api(picoruby_file)

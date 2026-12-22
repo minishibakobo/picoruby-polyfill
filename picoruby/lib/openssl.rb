@@ -12,27 +12,19 @@ module OpenSSL
   class HMACError < OpenSSLError
   end
 
-  def self.Digest(name)
-    OpenSSL::Digest.const_get(name)
-  end
+  def self.Digest(name) = OpenSSL::Digest.const_get(name)
 
   @debug = false
 
-  def self.debug
-    @debug
-  end
+  def self.debug = @debug
 
   def self.debug=(value)
     @debug = value
   end
 
-  def self.errors
-    []
-  end
+  def self.errors = []
 
-  def self.fips_mode
-    false
-  end
+  def self.fips_mode = false
 
   def self.fixed_length_secure_compare(a, b)
     raise ArgumentError, "inputs must be of equal length" unless a.bytesize == b.bytesize
@@ -63,13 +55,9 @@ module OpenSSL
       "SHA512" => ::Digest::SHA512
     }.freeze
 
-    def self.digest(name, data)
-      new(name).digest(data)
-    end
+    def self.digest(name, data) = new(name).digest(data)
 
-    def self.digests
-      IMPLEMENTATIONS.keys
-    end
+    def self.digests = IMPLEMENTATIONS.keys
 
     def initialize(name, data = nil)
       name = name.name if name.is_a?(OpenSSL::Digest)
@@ -80,37 +68,27 @@ module OpenSSL
       update(data) if data
     end
 
-    def name
-      @name
-    end
+    def name = @name
 
     def update(data)
       @impl.update(data)
       self
     end
 
-    def <<(data)
-      update(data)
-    end
+    def <<(data) = update(data)
 
     def reset
       @impl.reset
       self
     end
 
-    def digest_length
-      @impl.digest_length
-    end
+    def digest_length = @impl.digest_length
 
-    def block_length
-      @impl.block_length
-    end
+    def block_length = @impl.block_length
 
     private
 
-    def finish
-      @impl.__send__(:finish)
-    end
+    def finish = @impl.__send__(:finish)
 
     def initialize_copy(other)
       @name = other.name
@@ -130,17 +108,11 @@ module OpenSSL
   end
 
   class HMAC
-    def self.digest(digest, key, data)
-      new(key, digest).update(data).digest
-    end
+    def self.digest(digest, key, data) = new(key, digest).update(data).digest
 
-    def self.hexdigest(digest, key, data)
-      new(key, digest).update(data).hexdigest
-    end
+    def self.hexdigest(digest, key, data) = new(key, digest).update(data).hexdigest
 
-    def self.base64digest(digest, key, data)
-      new(key, digest).update(data).base64digest
-    end
+    def self.base64digest(digest, key, data) = new(key, digest).update(data).base64digest
 
     def initialize(key, digest)
       @name = digest.is_a?(OpenSSL::Digest) ? digest.name : digest.to_s
@@ -158,9 +130,7 @@ module OpenSSL
       self
     end
 
-    def <<(data)
-      update(data)
-    end
+    def <<(data) = update(data)
 
     def reset
       @inner = OpenSSL::Digest.new(@name)
@@ -175,21 +145,13 @@ module OpenSSL
       outer.digest
     end
 
-    def hexdigest
-      ::Digest.hexencode(digest)
-    end
+    def hexdigest = ::Digest.hexencode(digest)
 
-    def base64digest
-      [digest].pack("m0")
-    end
+    def base64digest = [digest].pack("m0")
 
-    def to_s
-      hexdigest
-    end
+    def to_s = hexdigest
 
-    def inspect
-      hexdigest
-    end
+    def inspect = hexdigest
 
     def ==(other)
       return false unless other.is_a?(OpenSSL::HMAC)
@@ -245,9 +207,7 @@ module OpenSSL
       out.byteslice(0, keylen)
     end
 
-    def self.pbkdf2_hmac_sha1(pass, salt, iter, keylen)
-      pbkdf2_hmac(pass, salt, iter, keylen, "sha1")
-    end
+    def self.pbkdf2_hmac_sha1(pass, salt, iter, keylen) = pbkdf2_hmac(pass, salt, iter, keylen, "sha1")
 
     def self.xor_bytes(a, b)
       out = +""
@@ -268,9 +228,7 @@ module OpenSSL
     class AuthTagError < CipherError
     end
 
-    def self.ciphers
-      MbedTLS::Cipher.ciphers.map { |name| name.downcase }
-    end
+    def self.ciphers = MbedTLS::Cipher.ciphers.map { it.downcase }
 
     def initialize(name)
       @name = name.to_s.downcase
@@ -285,17 +243,11 @@ module OpenSSL
       @ready = false
     end
 
-    def name
-      @suite
-    end
+    def name = @suite
 
-    def encrypt
-      start(:encrypt)
-    end
+    def encrypt = start(:encrypt)
 
-    def decrypt
-      start(:decrypt)
-    end
+    def decrypt = start(:decrypt)
 
     def reset
       raise CipherError, "cipher not initialized" unless @operation
@@ -310,13 +262,9 @@ module OpenSSL
       @iv = iv
     end
 
-    def key_len
-      @impl.key_len
-    end
+    def key_len = @impl.key_len
 
-    def iv_len
-      @impl.iv_len
-    end
+    def iv_len = @impl.iv_len
 
     def iv_len=(length)
       raise CipherError, "cipher does not support AEAD" unless @gcm
@@ -324,13 +272,9 @@ module OpenSSL
       length
     end
 
-    def block_size
-      @gcm ? 1 : 16
-    end
+    def block_size = @gcm ? 1 : 16
 
-    def authenticated?
-      @gcm
-    end
+    def authenticated? = @gcm
 
     def random_key
       key = ::Random.urandom(key_len)
@@ -427,4 +371,4 @@ end
 
 require "picoruby_polyfill/openssl_classes"
 
-%w[bn buffering cipher digest hmac marshal pkcs5 pkey ssl version x509].each { |name| require "openssl/#{name}" }
+%w[bn buffering cipher digest hmac marshal pkcs5 pkey ssl version x509].each { require "openssl/#{it}" }

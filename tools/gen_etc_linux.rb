@@ -1,6 +1,6 @@
 require "etc"
 
-PTHREAD = %w[DESTRUCTOR_ITERATIONS KEYS_MAX STACK_MIN THREADS_MAX].to_h { |name| ["THREAD_#{name}", "PTHREAD_#{name}"] }
+PTHREAD = %w[DESTRUCTOR_ITERATIONS KEYS_MAX STACK_MIN THREADS_MAX].to_h { ["THREAD_#{it}", "PTHREAD_#{it}"] }
 SPECIAL = PTHREAD.merge(
   "GETGR_R_SIZE_MAX" => "NSS_BUFLEN_GROUP",
   "GETPW_R_SIZE_MAX" => "NSS_BUFLEN_PASSWD"
@@ -31,7 +31,7 @@ def getconf_name(name, value)
   end
 end
 
-constants = Etc.constants.map(&:to_s).grep(/\A(?:SC|PC|CS)_/).sort_by { |name| [%w[SC PC CS].index(name[0, 2]), name] }
+constants = Etc.constants.map(&:to_s).grep(/\A(?:SC|PC|CS)_/).sort_by { [%w[SC PC CS].index(it[0, 2]), it] }
 tables = {"SC" => {}, "CS" => {}}
 fixed = {"SC" => {}, "CS" => {}}
 constants.each do |constant|
@@ -50,12 +50,10 @@ constants.each do |constant|
   end
 end
 
-def table(name, pairs)
-  "  #{name} = {\n#{pairs.sort.map { |number, text| "    #{number} => #{text.inspect}" }.join(",\n")}\n  }\n"
-end
+def table(name, pairs) = "  #{name} = {\n#{pairs.sort.map { |number, text| "    #{number} => #{text.inspect}" }.join(",\n")}\n  }\n"
 
 puts "module Etc"
-constants.each { |constant| puts "  #{constant} = #{Etc.const_get(constant)}" }
+constants.each { puts "  #{it} = #{Etc.const_get(it)}" }
 puts
 puts table("SYSCONF_NAMES", tables["SC"])
 puts

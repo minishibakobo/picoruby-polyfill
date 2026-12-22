@@ -112,9 +112,7 @@ module YAML
   end
 
   class DisallowedClass
-    def initialize(action, klass_name)
-      super("Tried to #{action} unspecified class: #{klass_name}")
-    end
+    def initialize(action, klass_name) = super("Tried to #{action} unspecified class: #{klass_name}")
   end
 
   def self.finish_dump(text, io)
@@ -139,19 +137,13 @@ module YAML
     finish_dump(PicorubyPolyfillYamlDump.dump([object], options, true), io)
   end
 
-  def self.dump_stream(*objects)
-    PicorubyPolyfillYamlDump.dump(objects, {}, false)
-  end
+  def self.dump_stream(*objects) = PicorubyPolyfillYamlDump.dump(objects, {}, false)
 end
 
 class Object
-  def self.yaml_tag(url)
-    Psych.add_tag(url, self)
-  end
+  def self.yaml_tag(url) = Psych.add_tag(url, self)
 
-  def to_yaml(options = {})
-    Psych.dump(self, options)
-  end
+  def to_yaml(options = {}) = Psych.dump(self, options)
 end
 
 class Set
@@ -164,7 +156,5 @@ class Set
     coder
   end
 
-  def init_with(coder)
-    replace(coder["hash"].keys)
-  end
+  def init_with(coder) = replace(coder["hash"].keys)
 end

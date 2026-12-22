@@ -2,18 +2,14 @@ class Pathname
   SEPARATOR_PAT = /#{Regexp.quote(File::SEPARATOR)}/
   VERSION = "0.4.0"
 
-  def self.getwd
-    new(Dir.getwd)
-  end
+  def self.getwd = new(Dir.getwd)
 
-  def self.pwd
-    new(Dir.getwd)
-  end
+  def self.pwd = new(Dir.getwd)
 
   def self.glob(*args, **kwargs)
-    paths = Dir.glob(*args, **kwargs).map { |f| new(f) }
+    paths = Dir.glob(*args, **kwargs).map { new(it) }
     return paths unless block_given?
-    paths.each { |f| yield f }
+    paths.each { yield it }
     nil
   end
 
@@ -25,15 +21,11 @@ class Pathname
     @path = path.dup
   end
 
-  def to_s
-    @path.dup
-  end
+  def to_s = @path.dup
 
   alias to_path to_s
 
-  def path
-    @path
-  end
+  def path = @path
 
   protected :path
 
@@ -56,26 +48,18 @@ class Pathname
     @path.tr("/", "\0") <=> other.to_s.tr("/", "\0")
   end
 
-  def hash
-    @path.hash
-  end
+  def hash = @path.hash
 
-  def inspect
-    "#<Pathname:#{@path}>"
-  end
+  def inspect = "#<Pathname:#{@path}>"
 
-  def sub(*args, &block)
-    self.class.new(@path.sub(*args, &block))
-  end
+  def sub(*args, &block) = self.class.new(@path.sub(*args, &block))
 
   def sub_ext(repl)
     ext = extname_of(@path)
     self.class.new(@path[0, @path.length - ext.length] + repl)
   end
 
-  def realpath(basedir = nil)
-    self.class.new(basedir ? File.realpath(@path, basedir) : File.realpath(@path))
-  end
+  def realpath(basedir = nil) = self.class.new(basedir ? File.realpath(@path, basedir) : File.realpath(@path))
 
   def realdirpath(basedir = nil)
     full = basedir ? File.expand_path(@path, basedir) : File.expand_path(@path)
@@ -89,196 +73,104 @@ class Pathname
     nil
   end
 
-  def read(*args)
-    File.read(@path, *args)
-  end
+  def read(*args) = File.read(@path, *args)
 
-  def binread(*args)
-    File.binread(@path, *args)
-  end
+  def binread(*args) = File.binread(@path, *args)
 
-  def readlines(*args)
-    File.readlines(@path, *args)
-  end
+  def readlines(*args) = File.readlines(@path, *args)
 
-  def write(*args, **kwargs)
-    File.write(@path, *args, **kwargs)
-  end
+  def write(*args, **kwargs) = File.write(@path, *args, **kwargs)
 
-  def binwrite(*args, **kwargs)
-    File.binwrite(@path, *args, **kwargs)
-  end
+  def binwrite(*args, **kwargs) = File.binwrite(@path, *args, **kwargs)
 
-  def sysopen(*args)
-    IO.sysopen(@path, *args)
-  end
+  def sysopen(*args) = IO.sysopen(@path, *args)
 
-  def atime
-    File.atime(@path)
-  end
+  def atime = File.atime(@path)
 
-  def birthtime
-    File.birthtime(@path)
-  end
+  def birthtime = File.birthtime(@path)
 
-  def ctime
-    File.ctime(@path)
-  end
+  def ctime = File.ctime(@path)
 
-  def mtime
-    File.mtime(@path)
-  end
+  def mtime = File.mtime(@path)
 
-  def chmod(mode)
-    File.chmod(mode, @path)
-  end
+  def chmod(mode) = File.chmod(mode, @path)
 
-  def truncate(length)
-    File.open(@path, "r+") { |f| f.truncate(length) }
-  end
+  def truncate(length) = File.open(@path, "r+") { it.truncate(length) }
 
-  def utime(atime, mtime)
-    File.utime(atime, mtime, @path)
-  end
+  def utime(atime, mtime) = File.utime(atime, mtime, @path)
 
-  def basename(*args)
-    self.class.new(File.basename(@path, *args))
-  end
+  def basename(*args) = self.class.new(File.basename(@path, *args))
 
-  def dirname
-    self.class.new(File.dirname(@path))
-  end
+  def dirname = self.class.new(File.dirname(@path))
 
-  def extname
-    extname_of(@path)
-  end
+  def extname = extname_of(@path)
 
-  def expand_path(*args)
-    self.class.new(File.expand_path(@path, *args))
-  end
+  def expand_path(*args) = self.class.new(File.expand_path(@path, *args))
 
-  def split
-    File.split(@path).map { |f| self.class.new(f) }
-  end
+  def split = File.split(@path).map { self.class.new(it) }
 
-  def blockdev?
-    File.blockdev?(@path)
-  end
+  def blockdev? = File.blockdev?(@path)
 
-  def chardev?
-    File.chardev?(@path)
-  end
+  def chardev? = File.chardev?(@path)
 
-  def executable?
-    File.executable?(@path)
-  end
+  def executable? = File.executable?(@path)
 
-  def executable_real?
-    File.executable_real?(@path)
-  end
+  def executable_real? = File.executable_real?(@path)
 
-  def exist?
-    File.exist?(@path)
-  end
+  def exist? = File.exist?(@path)
 
-  def grpowned?
-    File.grpowned?(@path)
-  end
+  def grpowned? = File.grpowned?(@path)
 
-  def directory?
-    File.directory?(@path)
-  end
+  def directory? = File.directory?(@path)
 
-  def file?
-    File.file?(@path)
-  end
+  def file? = File.file?(@path)
 
-  def pipe?
-    File.pipe?(@path)
-  end
+  def pipe? = File.pipe?(@path)
 
-  def socket?
-    File.socket?(@path)
-  end
+  def socket? = File.socket?(@path)
 
-  def owned?
-    File.owned?(@path)
-  end
+  def owned? = File.owned?(@path)
 
-  def readable?
-    File.readable?(@path)
-  end
+  def readable? = File.readable?(@path)
 
-  def world_readable?
-    File.world_readable?(@path)
-  end
+  def world_readable? = File.world_readable?(@path)
 
-  def readable_real?
-    File.readable_real?(@path)
-  end
+  def readable_real? = File.readable_real?(@path)
 
-  def setuid?
-    File.setuid?(@path)
-  end
+  def setuid? = File.setuid?(@path)
 
-  def setgid?
-    File.setgid?(@path)
-  end
+  def setgid? = File.setgid?(@path)
 
-  def size
-    File.size(@path)
-  end
+  def size = File.size(@path)
 
-  def size?
-    File.size?(@path)
-  end
+  def size? = File.size?(@path)
 
-  def sticky?
-    File.sticky?(@path)
-  end
+  def sticky? = File.sticky?(@path)
 
-  def symlink?
-    File.symlink?(@path)
-  end
+  def symlink? = File.symlink?(@path)
 
-  def writable?
-    File.writable?(@path)
-  end
+  def writable? = File.writable?(@path)
 
-  def world_writable?
-    File.world_writable?(@path)
-  end
+  def world_writable? = File.world_writable?(@path)
 
-  def writable_real?
-    File.writable_real?(@path)
-  end
+  def writable_real? = File.writable_real?(@path)
 
-  def zero?
-    File.zero?(@path)
-  end
+  def zero? = File.zero?(@path)
 
   def empty?
     return Dir.empty?(@path) if File.directory?(@path)
     File.empty?(@path)
   end
 
-  def fnmatch(pattern, *args)
-    File.fnmatch(pattern, @path, *args)
-  end
+  def fnmatch(pattern, *args) = File.fnmatch(pattern, @path, *args)
 
   alias fnmatch? fnmatch
 
-  def ftype
-    File.ftype(@path)
-  end
+  def ftype = File.ftype(@path)
 
-  def stat
-    File.stat(@path)
-  end
+  def stat = File.stat(@path)
 
-  def lstat
-    File.lstat(@path)
-  end
+  def lstat = File.lstat(@path)
 
   def mountpoint?
     stat1 = lstat
@@ -288,48 +180,32 @@ class Pathname
     false
   end
 
-  def make_symlink(old)
-    File.symlink(old, @path)
-  end
+  def make_symlink(old) = File.symlink(old, @path)
 
-  def open(*args, &block)
-    File.open(@path, *args, &block)
-  end
+  def open(*args, &block) = File.open(@path, *args, &block)
 
-  def readlink
-    self.class.new(File.readlink(@path))
-  end
+  def readlink = self.class.new(File.readlink(@path))
 
-  def rename(to)
-    File.rename(@path, to.to_s)
-  end
+  def rename(to) = File.rename(@path, to.to_s)
 
   def glob(pattern, flags = 0)
-    paths = Dir.glob(pattern, flags, base: @path).map { |f| self + f }
+    paths = Dir.glob(pattern, flags, base: @path).map { self + it }
     return paths unless block_given?
-    paths.each { |f| yield f }
+    paths.each { yield it }
     nil
   end
 
-  def entries
-    Dir.entries(@path).map { |f| self.class.new(f) }
-  end
+  def entries = Dir.entries(@path).map { self.class.new(it) }
 
-  def mkdir(*args)
-    Dir.mkdir(@path, *args)
-  end
+  def mkdir(*args) = Dir.mkdir(@path, *args)
 
-  def rmdir
-    Dir.rmdir(@path)
-  end
+  def rmdir = Dir.rmdir(@path)
 
-  def opendir(&block)
-    Dir.open(@path, &block)
-  end
+  def opendir(&block) = Dir.open(@path, &block)
 
   def each_entry
     return to_enum(:each_entry) unless block_given?
-    Dir.foreach(@path) { |f| yield self.class.new(f) }
+    Dir.foreach(@path) { yield self.class.new(it) }
     nil
   end
 
@@ -352,7 +228,7 @@ class Pathname
       break if parent == path
       path = parent
     end
-    missing.each { |dir| mode ? Dir.mkdir(dir, mode) : Dir.mkdir(dir) }
+    missing.each { mode ? Dir.mkdir(it, mode) : Dir.mkdir(it) }
     self
   end
 
@@ -376,17 +252,11 @@ class Pathname
     self + result
   end
 
-  def parent
-    self + ".."
-  end
+  def parent = self + ".."
 
-  def root?
-    chop_basename(@path).nil? && @path.include?("/")
-  end
+  def root? = chop_basename(@path).nil? && @path.include?("/")
 
-  def absolute?
-    !relative?
-  end
+  def absolute? = !relative?
 
   def relative?
     path = @path
@@ -399,15 +269,15 @@ class Pathname
   def each_filename
     return to_enum(:each_filename) unless block_given?
     _, names = split_names(@path)
-    names.each { |filename| yield filename }
+    names.each { yield it }
     nil
   end
 
   def descend
     return to_enum(:descend) unless block_given?
     vs = []
-    ascend { |v| vs << v }
-    vs.reverse_each { |v| yield v }
+    ascend { vs << it }
+    vs.reverse_each { yield it }
     nil
   end
 
@@ -432,13 +302,9 @@ class Pathname
     result
   end
 
-  def each_child(with_directory = true, &block)
-    children(with_directory).each(&block)
-  end
+  def each_child(with_directory = true, &block) = children(with_directory).each(&block)
 
-  def cleanpath(consider_symlink = false)
-    consider_symlink ? cleanpath_conservative : cleanpath_aggressive
-  end
+  def cleanpath(consider_symlink = false) = consider_symlink ? cleanpath_conservative : cleanpath_aggressive
 
   def relative_path_from(base_directory)
     base_directory = Pathname.new(base_directory) unless base_directory.is_a?(Pathname)
@@ -474,9 +340,7 @@ class Pathname
 
   private
 
-  def extname_of(path)
-    File.extname(File.basename(path).sub(/\A\.+/, ""))
-  end
+  def extname_of(path) = File.extname(File.basename(path).sub(/\A\.+/, ""))
 
   def chop_basename(path)
     base = File.basename(path)

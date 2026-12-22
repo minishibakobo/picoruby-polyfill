@@ -1,7 +1,5 @@
 class IO
-  def nonblock?
-    PosixNative.fcntl(fileno, PosixNative::F_GETFL, 0) & PosixNative::OPEN_FLAGS[:NONBLOCK][0] != 0
-  end
+  def nonblock? = PosixNative.fcntl(fileno, PosixNative::F_GETFL, 0) & PosixNative::OPEN_FLAGS[:NONBLOCK][0] != 0
 
   def nonblock=(value)
     __set_nonblock(value)
@@ -23,7 +21,5 @@ class IO
 
   private
 
-  def __set_nonblock(value)
-    PicorubyPolyfillCoio.set_nonblock(self, value)
-  end
+  def __set_nonblock(value) = PicorubyPolyfillCoio.set_nonblock(self, value)
 end

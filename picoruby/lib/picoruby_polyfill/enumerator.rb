@@ -102,7 +102,7 @@ combinations = lambda do |total, count|
   else
     count = total - count if count > total - count
     result = 1
-    1.upto(count) { |index| result = result * (total - count + index) / index }
+    1.upto(count) { result = result * (total - count + it) / it }
     result
   end
 end
@@ -147,7 +147,7 @@ permutation_size = lambda do |receiver, args|
     0
   else
     result = 1
-    count.times { |index| result *= total - index }
+    count.times { result *= total - it }
     result
   end
 end
@@ -190,9 +190,7 @@ Enumerator.instance_variable_set(:@__sizers, {
 })
 
 class Enumerator
-  def self.__size(kind, receiver, *args)
-    @__sizers[kind].call(receiver, args)
-  end
+  def self.__size(kind, receiver, *args) = @__sizers[kind].call(receiver, args)
 end
 
 module Kernel
@@ -361,7 +359,7 @@ class Array
 
   def sort_by!
     return to_enum(:sort_by!) { Enumerator.__size(:receiver, self) } unless block_given?
-    self.replace(self.sort_by { |e| yield(e) })
+    self.replace(self.sort_by { yield(it) })
   end
 
 end
@@ -471,7 +469,7 @@ module Enumerable
 
   def sort_by
     return to_enum(:sort_by) { Enumerator.__size(:receiver, self) } unless block_given?
-    self.to_a.sort_by { |e| yield(e) }
+    self.to_a.sort_by { yield(it) }
   end
 
   def flat_map
@@ -689,14 +687,14 @@ class Hash
   def each_key
     return to_enum(:each_key) { Enumerator.__size(:receiver, self) } unless block_given?
 
-    self.keys.each {|k| yield(k)}
+    self.keys.each { yield(it)}
     self
   end
 
   def each_value
     return to_enum(:each_value) { Enumerator.__size(:receiver, self) } unless block_given?
 
-    self.values.each {|v| yield(v)}
+    self.values.each { yield(it)}
     self
   end
 
@@ -948,9 +946,9 @@ class Range
     if Symbol === val && (last.nil? || Symbol === last) && val.respond_to?(:succ)
       name = val.to_s
       if last.nil?
-        return name.__upto_endless { |s| yield s.to_sym } if name.respond_to? :__upto_endless
+        return name.__upto_endless { yield it.to_sym } if name.respond_to? :__upto_endless
       elsif name.respond_to? :upto
-        name.upto(last.to_s, exclude_end?) { |s| yield s.to_sym }
+        name.upto(last.to_s, exclude_end?) { yield it.to_sym }
         return self
       end
     end
@@ -968,7 +966,7 @@ class Range
 
     if String === val && String === last
       if val.respond_to? :upto
-        return val.upto(last, exclude_end?) { |s| yield(s) }
+        return val.upto(last, exclude_end?) { yield(it) }
       else
         str_each = true
       end
@@ -1019,22 +1017,22 @@ class Array
   def permutation(*args)
     n = args.empty? ? self.size : args[0]
     return __combination(:permutation, n) unless block_given?
-    __combination(:permutation, n) { |value| yield(value) }
+    __combination(:permutation, n) { yield(it) }
   end
 
   def combination(n)
     return __combination(:combination, n) unless block_given?
-    __combination(:combination, n) { |value| yield(value) }
+    __combination(:combination, n) { yield(it) }
   end
 
   def repeated_combination(n)
     return __combination(:repeated_combination, n) unless block_given?
-    __combination(:repeated_combination, n) { |value| yield(value) }
+    __combination(:repeated_combination, n) { yield(it) }
   end
 
   def repeated_permutation(n)
     return __combination(:repeated_permutation, n) unless block_given?
-    __combination(:repeated_permutation, n) { |value| yield(value) }
+    __combination(:repeated_permutation, n) { yield(it) }
   end
 end
 
@@ -1135,9 +1133,7 @@ class Struct
 end
 
 module Enumerable
-  def lazy
-    Enumerator::Lazy.new(self, -> { size if respond_to?(:size) })
-  end
+  def lazy = Enumerator::Lazy.new(self, -> { size if respond_to?(:size) })
 end
 
 if Enumerator.const_defined?(:Lazy)
@@ -1161,9 +1157,7 @@ if Enumerator.const_defined?(:Lazy)
         @__size_value = args[1]
       end
 
-      def lazy
-        self
-      end
+      def lazy = self
 
       def to_enum(*args)
         meth = args.empty? ? :each : args.shift
@@ -1207,7 +1201,7 @@ if Enumerator.const_defined?(:Lazy)
         enums = [self] + args
         source = self
         Lazy.new(self, -> { source.size }) { |yielder, val|
-          ary = enums.map { |e| e.next }
+          ary = enums.map { it.next }
           if has_block
             yielder << yield(ary)
           else

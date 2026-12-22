@@ -18,6 +18,6 @@ ARGV.each do |dir|
       native << spec.name
     end
   end
-  path_gems = parser.sources.grep(Bundler::Source::Path).map { |s| File.basename(s.path.to_s) } - ["."]
+  path_gems = parser.sources.grep(Bundler::Source::Path).map { File.basename(it.path.to_s) } - ["."]
   puts [File.basename(dir), "gems=#{parser.specs.size}", "native=#{native.uniq.join(',')}", "not_installed=#{unknown.uniq.join(',')}", "path=#{path_gems.join(',')}"].join("\t")
 end

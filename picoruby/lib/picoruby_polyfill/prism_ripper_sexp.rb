@@ -35,7 +35,7 @@ module Prism
           val
         end
 
-        events = private_instance_methods(false).map(&:to_s).select { |name| name.start_with?("on_") }.map { |name| name[3..].to_sym }
+        events = private_instance_methods(false).map(&:to_s).select { it.start_with?("on_") }.map { it[3..].to_sym }
         (PARSER_EVENTS - events).each do |event|
           module_eval(<<-End, __FILE__, __LINE__ + 1)
             def on_#{event}(*args)
@@ -76,26 +76,18 @@ module Prism
           val
         end
 
-        def _dispatch_event_new
-          []
-        end
+        def _dispatch_event_new = []
 
         def _dispatch_event_push(list, item)
           list.push item
           list
         end
 
-        def on_mlhs_paren(list)
-          [:mlhs, *list]
-        end
+        def on_mlhs_paren(list) = [:mlhs, *list]
 
-        def on_mlhs_add_star(list, star)
-          list.push([:rest_param, star])
-        end
+        def on_mlhs_add_star(list, star) = list.push([:rest_param, star])
 
-        def on_mlhs_add_post(list, post)
-          list.concat(post)
-        end
+        def on_mlhs_add_post(list, post) = list.concat(post)
 
         PARSER_EVENT_TABLE.each do |event, arity|
           if /_new\z/ =~ event and arity == 0

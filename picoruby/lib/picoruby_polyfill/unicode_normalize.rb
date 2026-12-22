@@ -10,9 +10,7 @@ end
 module PicorubyPolyfillUnicodeNormalize
   FORMS = [:nfc, :nfd, :nfkc, :nfkd].freeze
 
-  def self.tables_path
-    $LOAD_PATH.map { |dir| File.join(dir, "unicode_normalize/tables.rb") }.find { |file| File.file?(file) }
-  end
+  def self.tables_path = $LOAD_PATH.map { File.join(it, "unicode_normalize/tables.rb") }.find { File.file?(it) }
 
   def self.load_tables(path)
     source = File.read(path)
@@ -58,9 +56,7 @@ module PicorubyPolyfillUnicodeNormalize
 end
 
 class String
-  def unicode_normalize(*args)
-    PicorubyPolyfillUnicodeNormalize.call(self, :normalize, args)
-  end
+  def unicode_normalize(*args) = PicorubyPolyfillUnicodeNormalize.call(self, :normalize, args)
 
   def unicode_normalize!(*args)
     normalized = PicorubyPolyfillUnicodeNormalize.call(self, :normalize, args)
@@ -68,7 +64,5 @@ class String
     replace(normalized)
   end
 
-  def unicode_normalized?(*args)
-    PicorubyPolyfillUnicodeNormalize.call(self, :normalized?, args)
-  end
+  def unicode_normalized?(*args) = PicorubyPolyfillUnicodeNormalize.call(self, :normalized?, args)
 end

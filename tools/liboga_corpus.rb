@@ -2,7 +2,7 @@ if ENV["PICO_SETUP"]
   load ENV["PICO_SETUP"]
 end
 if ENV["PICO_LOAD_PATH"]
-  ENV["PICO_LOAD_PATH"].split(":").each { |dir| $LOAD_PATH << dir }
+  ENV["PICO_LOAD_PATH"].split(":").each { $LOAD_PATH << it }
 end
 
 mode = ARGV.fetch(0)
@@ -51,7 +51,7 @@ rescue Exception => e
 end
 
 cases = []
-FRAGMENTS.each { |f| cases << f }
+FRAGMENTS.each { cases << it }
 count.times do
   n = rng.rand(1..14)
   cases << Array.new(n) { FRAGMENTS[rng.rand(FRAGMENTS.size)] }.join

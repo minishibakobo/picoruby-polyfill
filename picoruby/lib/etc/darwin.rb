@@ -324,11 +324,7 @@ module Etc
       (fields["users"] || "").split(" "))
   end
 
-  def self.systmpdir
-    getconf("DARWIN_USER_TEMP_DIR")
-  end
+  def self.systmpdir = getconf("DARWIN_USER_TEMP_DIR")
 
-  def self.phys_pages
-    `sysctl -n hw.memsize`.to_i / sysconf(SC_PAGESIZE)
-  end
+  def self.phys_pages = `sysctl -n hw.memsize`.to_i / sysconf(SC_PAGESIZE)
 end

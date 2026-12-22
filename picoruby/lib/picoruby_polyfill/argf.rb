@@ -16,13 +16,9 @@ module PicorubyPolyfillArgf
     end
   end
 
-  def self.integer(value)
-    PicorubyPolyfillLines.integer(value)
-  end
+  def self.integer(value) = PicorubyPolyfillLines.integer(value)
 
-  def self.getline(io, args, chomp)
-    PicorubyPolyfillLines.getline(io, args, chomp)
-  end
+  def self.getline(io, args, chomp) = PicorubyPolyfillLines.getline(io, args, chomp)
 
   def self.close(state)
     file = state.file
@@ -204,9 +200,7 @@ argf_class = Class.new do
     @state = PicorubyPolyfillArgf::State.new
   end
 
-  def argv
-    ARGV
-  end
+  def argv = ARGV
 
   def filename
     PicorubyPolyfillArgf.next_argv(@state)
@@ -220,9 +214,7 @@ argf_class = Class.new do
     @state.file
   end
 
-  def lineno
-    @state.lineno
-  end
+  def lineno = @state.lineno
 
   def lineno=(value)
     @state.lineno = PicorubyPolyfillArgf.integer(value)
@@ -237,7 +229,7 @@ argf_class = Class.new do
 
   def readline(*args, chomp: false)
     raise EOFError, "end of file reached" unless PicorubyPolyfillArgf.next_argv(@state)
-    line = gets(*args, chomp: chomp)
+    line = gets(*args, chomp:)
     raise EOFError, "end of file reached" if line.nil?
     line
   end
@@ -266,9 +258,9 @@ argf_class = Class.new do
   alias to_a readlines
 
   def each_line(*args, chomp: false)
-    return enum_for(:each_line, *args, chomp: chomp) unless block_given?
+    return enum_for(:each_line, *args, chomp:) unless block_given?
     reader = proc { |file| PicorubyPolyfillArgf.getline(file, args, chomp) }
-    PicorubyPolyfillArgf.each_unit(@state, true, reader) { |line| yield line }
+    PicorubyPolyfillArgf.each_unit(@state, true, reader) { yield it }
     self
   end
 
@@ -276,29 +268,25 @@ argf_class = Class.new do
 
   def each_byte
     return enum_for(:each_byte) unless block_given?
-    PicorubyPolyfillArgf.each_unit(@state, false, proc { |file| file.getbyte }) { |byte| yield byte }
+    PicorubyPolyfillArgf.each_unit(@state, false, proc { |file| file.getbyte }) { yield it }
     self
   end
 
   def each_char
     return enum_for(:each_char) unless block_given?
-    PicorubyPolyfillArgf.each_unit(@state, false, proc { |file| file.getc }) { |char| yield char }
+    PicorubyPolyfillArgf.each_unit(@state, false, proc { |file| file.getc }) { yield it }
     self
   end
 
   def each_codepoint
     return enum_for(:each_codepoint) unless block_given?
-    PicorubyPolyfillArgf.each_unit(@state, false, proc { |file| file.getc }) { |char| yield char.ord }
+    PicorubyPolyfillArgf.each_unit(@state, false, proc { |file| file.getc }) { yield it.ord }
     self
   end
 
-  def getc
-    PicorubyPolyfillArgf.character(@state, :getc)
-  end
+  def getc = PicorubyPolyfillArgf.character(@state, :getc)
 
-  def getbyte
-    PicorubyPolyfillArgf.character(@state, :getbyte)
-  end
+  def getbyte = PicorubyPolyfillArgf.character(@state, :getbyte)
 
   def readchar
     loop do
@@ -320,17 +308,11 @@ argf_class = Class.new do
     byte
   end
 
-  def read(length = nil, buffer = nil)
-    PicorubyPolyfillArgf.read(@state, length, buffer)
-  end
+  def read(length = nil, buffer = nil) = PicorubyPolyfillArgf.read(@state, length, buffer)
 
-  def readpartial(length, buffer = nil)
-    PicorubyPolyfillArgf.partial(@state, length, buffer, true)
-  end
+  def readpartial(length, buffer = nil) = PicorubyPolyfillArgf.partial(@state, length, buffer, true)
 
-  def read_nonblock(length, buffer = nil, exception: true)
-    PicorubyPolyfillArgf.partial(@state, length, buffer, exception)
-  end
+  def read_nonblock(length, buffer = nil, exception: true) = PicorubyPolyfillArgf.partial(@state, length, buffer, exception)
 
   def eof?
     PicorubyPolyfillArgf.next_argv(@state)
@@ -371,9 +353,7 @@ argf_class = Class.new do
     result
   end
 
-  def pos
-    PicorubyPolyfillArgf.stream(@state, "no stream to tell").pos
-  end
+  def pos = PicorubyPolyfillArgf.stream(@state, "no stream to tell").pos
 
   alias tell pos
 
@@ -381,9 +361,7 @@ argf_class = Class.new do
     PicorubyPolyfillArgf.stream(@state, "no stream to set position").pos = position
   end
 
-  def seek(*args)
-    PicorubyPolyfillArgf.stream(@state, "no stream to seek").seek(*args)
-  end
+  def seek(*args) = PicorubyPolyfillArgf.stream(@state, "no stream to seek").seek(*args)
 
   def to_io
     PicorubyPolyfillArgf.next_argv(@state)
@@ -397,29 +375,17 @@ argf_class = Class.new do
 
   alias fileno to_i
 
-  def to_write_io
-    PicorubyPolyfillArgf.write_io(@state)
-  end
+  def to_write_io = PicorubyPolyfillArgf.write_io(@state)
 
-  def write(*args)
-    PicorubyPolyfillArgf.write_io(@state).write(*args)
-  end
+  def write(*args) = PicorubyPolyfillArgf.write_io(@state).write(*args)
 
-  def print(*args)
-    PicorubyPolyfillArgf.write_io(@state).print(*args)
-  end
+  def print(*args) = PicorubyPolyfillArgf.write_io(@state).print(*args)
 
-  def printf(*args)
-    PicorubyPolyfillArgf.write_io(@state).printf(*args)
-  end
+  def printf(*args) = PicorubyPolyfillArgf.write_io(@state).printf(*args)
 
-  def putc(character)
-    PicorubyPolyfillArgf.write_io(@state).putc(character)
-  end
+  def putc(character) = PicorubyPolyfillArgf.write_io(@state).putc(character)
 
-  def puts(*args)
-    PicorubyPolyfillArgf.write_io(@state).puts(*args)
-  end
+  def puts(*args) = PicorubyPolyfillArgf.write_io(@state).puts(*args)
 
   def binmode
     @state.binmode = true
@@ -428,9 +394,7 @@ argf_class = Class.new do
     self
   end
 
-  def binmode?
-    @state.binmode
-  end
+  def binmode? = @state.binmode
 
   def external_encoding
     return Encoding.default_external unless PicorubyPolyfillArgf.next_argv(@state)
@@ -453,45 +417,31 @@ argf_class = Class.new do
     self
   end
 
-  def inplace_mode
-    nil
-  end
+  def inplace_mode = nil
 
-  def to_s
-    "ARGF"
-  end
+  def to_s = "ARGF"
 
   alias inspect to_s
 end
 
-def argf_class.name
-  "ARGF.class"
-end
+def argf_class.name = "ARGF.class"
 
-def argf_class.to_s
-  "ARGF.class"
-end
+def argf_class.to_s = "ARGF.class"
 
-def argf_class.inspect
-  "ARGF.class"
-end
+def argf_class.inspect = "ARGF.class"
 
 ARGF = argf_class.new
 $< = ARGF
 $FILENAME = "-"
 
 module Kernel
-  def gets(*args, chomp: false)
-    ARGF.gets(*args, chomp: chomp)
-  end
+  def gets(*args, chomp: false) = ARGF.gets(*args, chomp:)
 
   def readline(*args, chomp: false)
-    $_ = ARGF.readline(*args, chomp: chomp)
+    $_ = ARGF.readline(*args, chomp:)
   end
 
-  def readlines(*args, chomp: false)
-    ARGF.readlines(*args, chomp: chomp)
-  end
+  def readlines(*args, chomp: false) = ARGF.readlines(*args, chomp:)
 
   module_function :gets, :readline, :readlines
 end

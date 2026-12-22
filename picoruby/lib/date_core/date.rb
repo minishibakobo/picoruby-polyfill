@@ -136,7 +136,7 @@ class Date
     end
 
     def parse(str = "-4712-01-01", comp = true, sg = ITALY, limit: 128)
-      hash = _parse(str, comp, limit: limit)
+      hash = _parse(str, comp, limit:)
       Calc.new_by_frags(self, hash, sg)
     end
 
@@ -145,27 +145,21 @@ class Date
       Calc.iso8601(str)
     end
 
-    def iso8601(str = "-4712-01-01", sg = ITALY, limit: 128)
-      Calc.new_by_frags(self, _iso8601(str, limit: limit), sg)
-    end
+    def iso8601(str = "-4712-01-01", sg = ITALY, limit: 128) = Calc.new_by_frags(self, _iso8601(str, limit:), sg)
 
     def _rfc3339(str, limit: 128)
       str = Calc.check_limit(str, limit) unless str.nil?
       Calc.rfc3339(str)
     end
 
-    def rfc3339(str = "-4712-01-01T00:00:00+00:00", sg = ITALY, limit: 128)
-      Calc.new_by_frags(self, _rfc3339(str, limit: limit), sg)
-    end
+    def rfc3339(str = "-4712-01-01T00:00:00+00:00", sg = ITALY, limit: 128) = Calc.new_by_frags(self, _rfc3339(str, limit:), sg)
 
     def _xmlschema(str, limit: 128)
       str = Calc.check_limit(str, limit) unless str.nil?
       Calc.xmlschema(str)
     end
 
-    def xmlschema(str = "-4712-01-01", sg = ITALY, limit: 128)
-      Calc.new_by_frags(self, _xmlschema(str, limit: limit), sg)
-    end
+    def xmlschema(str = "-4712-01-01", sg = ITALY, limit: 128) = Calc.new_by_frags(self, _xmlschema(str, limit:), sg)
 
     def _rfc2822(str, limit: 128)
       str = Calc.check_limit(str, limit) unless str.nil?
@@ -173,9 +167,7 @@ class Date
     end
     alias _rfc822 _rfc2822
 
-    def rfc2822(str = "Mon, 1 Jan -4712 00:00:00 +0000", sg = ITALY, limit: 128)
-      Calc.new_by_frags(self, _rfc2822(str, limit: limit), sg)
-    end
+    def rfc2822(str = "Mon, 1 Jan -4712 00:00:00 +0000", sg = ITALY, limit: 128) = Calc.new_by_frags(self, _rfc2822(str, limit:), sg)
     alias rfc822 rfc2822
 
     def _httpdate(str, limit: 128)
@@ -183,18 +175,14 @@ class Date
       Calc.httpdate(str)
     end
 
-    def httpdate(str = "Mon, 01 Jan -4712 00:00:00 GMT", sg = ITALY, limit: 128)
-      Calc.new_by_frags(self, _httpdate(str, limit: limit), sg)
-    end
+    def httpdate(str = "Mon, 01 Jan -4712 00:00:00 GMT", sg = ITALY, limit: 128) = Calc.new_by_frags(self, _httpdate(str, limit:), sg)
 
     def _jisx0301(str, limit: 128)
       str = Calc.check_limit(str, limit) unless str.nil?
       Calc.jisx0301(str)
     end
 
-    def jisx0301(str = "-4712-01-01", sg = ITALY, limit: 128)
-      Calc.new_by_frags(self, _jisx0301(str, limit: limit), sg)
-    end
+    def jisx0301(str = "-4712-01-01", sg = ITALY, limit: 128) = Calc.new_by_frags(self, _jisx0301(str, limit:), sg)
 
     def _load(s)
       a = Marshal.load(s)
@@ -278,24 +266,16 @@ class Date
   end
   private :civil_ymd
 
-  def sec_fraction_r
-    Calc.ns_to_sec(@sf)
-  end
+  def sec_fraction_r = Calc.ns_to_sec(@sf)
   private :sec_fraction_r
 
-  def sf_ns
-    @sf
-  end
+  def sf_ns = @sf
   private :sf_ns
 
-  def offset_seconds
-    @of
-  end
+  def offset_seconds = @of
   private :offset_seconds
 
-  def wnum(f)
-    Calc.jd_to_weeknum(local_jd, f, @sg)[1]
-  end
+  def wnum(f) = Calc.jd_to_weeknum(local_jd, f, @sg)[1]
   private :wnum
 
   def tmx_secs
@@ -319,17 +299,11 @@ class Date
   end
   private :zone_string
 
-  def hour
-    @cx ? local_df / 3600 : 0
-  end
+  def hour = @cx ? local_df / 3600 : 0
 
-  def minute
-    @cx ? local_df % 3600 / 60 : 0
-  end
+  def minute = @cx ? local_df % 3600 / 60 : 0
 
-  def second
-    @cx ? local_df % 60 : 0
-  end
+  def second = @cx ? local_df % 60 : 0
   alias min minute
   alias sec second
   private :hour, :min, :minute, :sec, :second
@@ -346,34 +320,20 @@ class Date
     Calc.day_ratio(@jd - 2400001, @df, @sf)
   end
 
-  def jd
-    local_jd
-  end
+  def jd = local_jd
 
-  def mjd
-    local_jd - 2400001
-  end
+  def mjd = local_jd - 2400001
 
-  def ld
-    local_jd - 2299160
-  end
+  def ld = local_jd - 2299160
 
-  def year
-    civil_ymd[0]
-  end
+  def year = civil_ymd[0]
 
-  def yday
-    Calc.jd_to_ordinal(local_jd, @sg)[1]
-  end
+  def yday = Calc.jd_to_ordinal(local_jd, @sg)[1]
 
-  def mon
-    civil_ymd[1]
-  end
+  def mon = civil_ymd[1]
   alias month mon
 
-  def mday
-    civil_ymd[2]
-  end
+  def mday = civil_ymd[2]
   alias day mday
 
   def day_fraction
@@ -381,58 +341,34 @@ class Date
     Calc.day_ratio(0, local_df, @sf)
   end
 
-  def cwyear
-    Calc.jd_to_commercial(local_jd, @sg)[0]
-  end
+  def cwyear = Calc.jd_to_commercial(local_jd, @sg)[0]
 
-  def cweek
-    Calc.jd_to_commercial(local_jd, @sg)[1]
-  end
+  def cweek = Calc.jd_to_commercial(local_jd, @sg)[1]
 
   def cwday
     w = wday
     w == 0 ? 7 : w
   end
 
-  def wday
-    (local_jd + 1) % 7
-  end
+  def wday = (local_jd + 1) % 7
 
-  def sunday?
-    wday == 0
-  end
+  def sunday? = wday == 0
 
-  def monday?
-    wday == 1
-  end
+  def monday? = wday == 1
 
-  def tuesday?
-    wday == 2
-  end
+  def tuesday? = wday == 2
 
-  def wednesday?
-    wday == 3
-  end
+  def wednesday? = wday == 3
 
-  def thursday?
-    wday == 4
-  end
+  def thursday? = wday == 4
 
-  def friday?
-    wday == 5
-  end
+  def friday? = wday == 5
 
-  def saturday?
-    wday == 6
-  end
+  def saturday? = wday == 6
 
-  def julian?
-    @jd < @sg
-  end
+  def julian? = @jd < @sg
 
-  def gregorian?
-    !julian?
-  end
+  def gregorian? = !julian?
 
   def leap?
     return Calc.gregorian_leap?(year) if gregorian?
@@ -441,29 +377,17 @@ class Date
     rd == 29
   end
 
-  def start
-    @sg
-  end
+  def start = @sg
 
-  def new_start(sg = ITALY)
-    Calc.build(self.class, @jd, @df, @sf, @of, Calc.val2sg(sg), @cx)
-  end
+  def new_start(sg = ITALY) = Calc.build(self.class, @jd, @df, @sf, @of, Calc.val2sg(sg), @cx)
 
-  def italy
-    Calc.build(self.class, @jd, @df, @sf, @of, 2299161.0, @cx)
-  end
+  def italy = Calc.build(self.class, @jd, @df, @sf, @of, 2299161.0, @cx)
 
-  def england
-    Calc.build(self.class, @jd, @df, @sf, @of, 2361222.0, @cx)
-  end
+  def england = Calc.build(self.class, @jd, @df, @sf, @of, 2361222.0, @cx)
 
-  def julian
-    Calc.build(self.class, @jd, @df, @sf, @of, Float::INFINITY, @cx)
-  end
+  def julian = Calc.build(self.class, @jd, @df, @sf, @of, Float::INFINITY, @cx)
 
-  def gregorian
-    Calc.build(self.class, @jd, @df, @sf, @of, -Float::INFINITY, @cx)
-  end
+  def gregorian = Calc.build(self.class, @jd, @df, @sf, @of, -Float::INFINITY, @cx)
 
   def +(other)
     case other
@@ -569,32 +493,20 @@ class Date
     end
   end
 
-  def ajd_jd
-    @jd
-  end
+  def ajd_jd = @jd
   private :ajd_jd
 
-  def ajd_df
-    @cx ? @df : 0
-  end
+  def ajd_df = @cx ? @df : 0
   private :ajd_df
 
-  def ajd_sf
-    @cx ? @sf : 0
-  end
+  def ajd_sf = @cx ? @sf : 0
   private :ajd_sf
 
-  def next_day(n = 1)
-    self + n
-  end
+  def next_day(n = 1) = self + n
 
-  def prev_day(n = 1)
-    self - n
-  end
+  def prev_day(n = 1) = self - n
 
-  def next
-    next_day
-  end
+  def next = next_day
   alias succ next
 
   def >>(other)
@@ -624,21 +536,13 @@ class Date
     self >> -other
   end
 
-  def next_month(n = 1)
-    self >> n
-  end
+  def next_month(n = 1) = self >> n
 
-  def prev_month(n = 1)
-    self << n
-  end
+  def prev_month(n = 1) = self << n
 
-  def next_year(n = 1)
-    self >> n * 12
-  end
+  def next_year(n = 1) = self >> n * 12
 
-  def prev_year(n = 1)
-    self << n * 12
-  end
+  def prev_year(n = 1) = self << n * 12
 
   def step(limit, by = 1)
     return to_enum(:step, limit, by) unless block_given?
@@ -748,9 +652,7 @@ class Date
     (self <=> other) == 0
   end
 
-  def hash
-    [@jd, ajd_df, ajd_sf].hash
-  end
+  def hash = [@jd, ajd_df, ajd_sf].hash
 
   def to_s
     y, m, d = civil_ymd
@@ -767,28 +669,18 @@ class Date
     Calc.strftime_top(self, fmt)
   end
 
-  def asctime
-    Calc.strftime(self, "%a %b %e %H:%M:%S %Y")
-  end
+  def asctime = Calc.strftime(self, "%a %b %e %H:%M:%S %Y")
   alias ctime asctime
 
-  def iso8601
-    Calc.strftime(self, "%Y-%m-%d")
-  end
+  def iso8601 = Calc.strftime(self, "%Y-%m-%d")
   alias xmlschema iso8601
 
-  def rfc3339
-    Calc.strftime(self, "%Y-%m-%dT%H:%M:%S%:z")
-  end
+  def rfc3339 = Calc.strftime(self, "%Y-%m-%dT%H:%M:%S%:z")
 
-  def rfc2822
-    Calc.strftime(self, "%a, %-d %b %Y %T %z")
-  end
+  def rfc2822 = Calc.strftime(self, "%a, %-d %b %Y %T %z")
   alias rfc822 rfc2822
 
-  def httpdate
-    Calc.strftime(Calc.build(self.class, @jd, @df, @sf, 0, @sg, true), "%a, %d %b %Y %T GMT")
-  end
+  def httpdate = Calc.strftime(Calc.build(self.class, @jd, @df, @sf, 0, @sg, true), "%a, %d %b %Y %T GMT")
 
   def jisx0301_date_format
     jd = local_jd
@@ -814,9 +706,7 @@ class Date
   end
   private :jisx0301_date_format
 
-  def jisx0301
-    Calc.strftime(self, jisx0301_date_format)
-  end
+  def jisx0301 = Calc.strftime(self, jisx0301_date_format)
 
   def deconstruct_keys(keys)
     h = {}
@@ -839,9 +729,7 @@ class Date
     h
   end
 
-  def marshal_dump
-    [@jd / 213_447_717, @jd % 213_447_717, @df, @sf, @of, @sg]
-  end
+  def marshal_dump = [@jd / 213_447_717, @jd % 213_447_717, @df, @sf, @of, @sg]
 
   def marshal_load(a)
     raise TypeError, "expected an array" unless a.is_a?(Array)
@@ -888,9 +776,7 @@ class Date
     Time.local(d.year, d.mon, d.mday)
   end
 
-  def to_date
-    self
-  end
+  def to_date = self
 
   def to_datetime
     if @cx

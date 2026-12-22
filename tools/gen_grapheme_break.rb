@@ -17,30 +17,20 @@ PROPERTIES = {
   consonant: "InCB=Consonant"
 }.freeze
 
-def code_points
-  (0..0x10FFFF).reject { |code| (0xD800..0xDFFF).cover?(code) }
-end
+def code_points = (0..0x10FFFF).reject { (0xD800..0xDFFF).cover?(it) }
 
 def members(property)
   pattern = Regexp.new("\\A\\p{#{property}}\\z")
-  code_points.select { |code| pattern.match?([code].pack("U")) }
+  code_points.select { pattern.match?([it].pack("U")) }
 end
 
-def ranges(codes)
-  codes.chunk_while { |a, b| b == a + 1 }.map { |run| [run.first, run.last] }
-end
+def ranges(codes) = codes.chunk_while { |a, b| b == a + 1 }.map { [it.first, it.last] }
 
-def escape(code)
-  code <= 0xFFFF ? format("\\u%04X", code) : format("\\u{%X}", code)
-end
+def escape(code) = code <= 0xFFFF ? format("\\u%04X", code) : format("\\u{%X}", code)
 
-def body(codes)
-  ranges(codes).map { |first, last| first == last ? escape(first) : "#{escape(first)}-#{escape(last)}" }.join
-end
+def body(codes) = ranges(codes).map { |first, last| first == last ? escape(first) : "#{escape(first)}-#{escape(last)}" }.join
 
-def klass(codes)
-  "[#{body(codes)}]"
-end
+def klass(codes) = "[#{body(codes)}]"
 
 sets = PROPERTIES.to_h { |name, property| [name, members(property)] }
 joiner = klass(sets[:conjunct_extend] | sets[:linker])

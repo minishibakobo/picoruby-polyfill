@@ -14,9 +14,7 @@ module Digest
       [((hi >> n) | (lo << (32 - n))) & MASK, ((lo >> n) | (hi << (32 - n))) & MASK]
     end
 
-    def self.shr(hi, lo, n)
-      [hi >> n, ((lo >> n) | (hi << (32 - n))) & MASK]
-    end
+    def self.shr(hi, lo, n) = [hi >> n, ((lo >> n) | (hi << (32 - n))) & MASK]
 
     def self.add(*words)
       hi = 0
@@ -30,9 +28,7 @@ module Digest
       [(hi + (lo >> 32)) & MASK, lo & MASK]
     end
 
-    def self.xor3(a, b, c)
-      [a[0] ^ b[0] ^ c[0], a[1] ^ b[1] ^ c[1]]
-    end
+    def self.xor3(a, b, c) = [a[0] ^ b[0] ^ c[0], a[1] ^ b[1] ^ c[1]]
 
     def self.digest(message, init_hi, init_lo, size)
       bytes = message.bytes
@@ -40,7 +36,7 @@ module Digest
       bytes << 0x80
       bytes << 0 while bytes.size % 128 != 112
       8.times { bytes << 0 }
-      7.downto(0) { |i| bytes << ((bits >> (8 * i)) & 0xff) }
+      7.downto(0) { bytes << ((bits >> (8 * it)) & 0xff) }
       hi = init_hi.dup
       lo = init_lo.dup
       offset = 0
@@ -50,8 +46,8 @@ module Digest
       end
       out = []
       8.times do |i|
-        3.downto(0) { |j| out << ((hi[i] >> (8 * j)) & 0xff) }
-        3.downto(0) { |j| out << ((lo[i] >> (8 * j)) & 0xff) }
+        3.downto(0) { out << ((hi[i] >> (8 * it)) & 0xff) }
+        3.downto(0) { out << ((lo[i] >> (8 * it)) & 0xff) }
       end
       out.first(size).pack("C*").force_encoding(Encoding::BINARY)
     end
@@ -104,50 +100,32 @@ module Digest
   end
 
   class SHA256 < Base
-    def digest_length
-      32
-    end
+    def digest_length = 32
 
-    def block_length
-      64
-    end
+    def block_length = 64
 
     private
 
-    def algorithm
-      :sha256
-    end
+    def algorithm = :sha256
   end
 
   class SHA384 < Base
-    def digest_length
-      48
-    end
+    def digest_length = 48
 
-    def block_length
-      128
-    end
+    def block_length = 128
 
     private
 
-    def finish
-      SHA512Pure.digest(@buffer, SHA512Constants::SHA384_HI, SHA512Constants::SHA384_LO, 48)
-    end
+    def finish = SHA512Pure.digest(@buffer, SHA512Constants::SHA384_HI, SHA512Constants::SHA384_LO, 48)
   end
 
   class SHA512 < Base
-    def digest_length
-      64
-    end
+    def digest_length = 64
 
-    def block_length
-      128
-    end
+    def block_length = 128
 
     private
 
-    def finish
-      SHA512Pure.digest(@buffer, SHA512Constants::SHA512_HI, SHA512Constants::SHA512_LO, 64)
-    end
+    def finish = SHA512Pure.digest(@buffer, SHA512Constants::SHA512_HI, SHA512Constants::SHA512_LO, 64)
   end
 end

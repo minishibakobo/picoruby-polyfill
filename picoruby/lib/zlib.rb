@@ -245,13 +245,9 @@ module Zlib
       (b << 16) | a
     end
 
-    def self.crc32_update(crc, bytes)
-      crc32_range(crc, bytes, 0, bytes.size)
-    end
+    def self.crc32_update(crc, bytes) = crc32_range(crc, bytes, 0, bytes.size)
 
-    def self.adler32_update(adler, bytes)
-      adler32_range(adler, bytes, 0, bytes.size)
-    end
+    def self.adler32_update(adler, bytes) = adler32_range(adler, bytes, 0, bytes.size)
 
     def self.crc32_str(crc, str, from = 0, to = str.bytesize)
       i = from
@@ -382,9 +378,7 @@ module Zlib
       end
     end
 
-    def self.le32(n)
-      [n & 255, (n >> 8) & 255, (n >> 16) & 255, (n >> 24) & 255]
-    end
+    def self.le32(n) = [n & 255, (n >> 8) & 255, (n >> 16) & 255, (n >> 24) & 255]
 
     def self.gzip_header(level, mtime, os_code, orig_name, comment)
       flags = 0
@@ -453,9 +447,7 @@ module Zlib
     end
   end
 
-  def self.zlib_version
-    ZLIB_VERSION
-  end
+  def self.zlib_version = ZLIB_VERSION
 
   def self.crc32(str = nil, crc = 0)
     return 0 if str.nil?
@@ -467,9 +459,7 @@ module Zlib
     Impl.adler32_str(adler & 0xffffffff, Impl.str(str))
   end
 
-  def self.crc_table
-    Impl::CRC_TABLE.dup
-  end
+  def self.crc_table = Impl::CRC_TABLE.dup
 
   def self.crc32_combine(crc1, crc2, len2)
     return crc1 ^ crc2 if len2 <= 0
@@ -512,13 +502,9 @@ module Zlib
     sum1 | (sum2 << 16)
   end
 
-  def self.deflate(src, level = DEFAULT_COMPRESSION)
-    Deflate.deflate(src, level)
-  end
+  def self.deflate(src, level = DEFAULT_COMPRESSION) = Deflate.deflate(src, level)
 
-  def self.inflate(src)
-    Inflate.inflate(src)
-  end
+  def self.inflate(src) = Inflate.inflate(src)
 
   def self.gzip(src, level: nil, strategy: nil)
     src = Impl.str(src)
@@ -589,9 +575,7 @@ module Zlib
 
     alias_method :stream_end?, :finished?
 
-    def closed?
-      @closed
-    end
+    def closed? = @closed
 
     alias_method :ended?, :closed?
 
@@ -786,8 +770,8 @@ module Zlib
     def release
       if @ring
         @ring.clear
-        @head.each { |b| b.clear }
-        @prev.each { |b| b.clear }
+        @head.each { it.clear }
+        @prev.each { it.clear }
       end
       @ring = nil
       @head = nil
@@ -1337,9 +1321,7 @@ module Zlib
       @dictid = nil
     end
 
-    def unread
-      (@inbuf.size - @ip) + (@instr.bytesize - @spos)
-    end
+    def unread = (@inbuf.size - @ip) + (@instr.bytesize - @spos)
 
     def release_window
       @o = "".b
@@ -1861,9 +1843,7 @@ module Zlib
       end
     end
 
-    def closed?
-      @closed
-    end
+    def closed? = @closed
 
     def sync
       ensure_open
@@ -1934,9 +1914,7 @@ module Zlib
   end
 
   class GzipWriter < GzipFile
-    def self.open(filename, level = nil, strategy = nil, &blk)
-      wrap(File.open(filename, "wb"), level, strategy, &blk)
-    end
+    def self.open(filename, level = nil, strategy = nil, &blk) = wrap(File.open(filename, "wb"), level, strategy, &blk)
 
     def initialize(io, level = nil, strategy = nil, **opts)
       @io = io
@@ -1998,7 +1976,7 @@ module Zlib
     end
 
     def print(*args)
-      args.each { |a| write(a.to_s) }
+      args.each { write(it.to_s) }
       nil
     end
 
@@ -2007,7 +1985,7 @@ module Zlib
       if args.empty?
         write("\n")
       else
-        args.each { |a| puts_one(a) }
+        args.each { puts_one(it) }
       end
       nil
     end
@@ -2039,9 +2017,7 @@ module Zlib
 
     private
 
-    def current_crc
-      @crc
-    end
+    def current_crc = @crc
 
     def sync_out
       out = @deflater.flush(SYNC_FLUSH)
@@ -2051,7 +2027,7 @@ module Zlib
 
     def puts_one(a)
       if a.is_a?(Array)
-        a.each { |e| puts_one(e) }
+        a.each { puts_one(it) }
       else
         s = a.nil? ? "" : a.to_s
         write(s)
@@ -2086,9 +2062,7 @@ module Zlib
   end
 
   class GzipReader < GzipFile
-    def self.open(filename, **opts, &blk)
-      wrap(File.open(filename, "rb"), **opts, &blk)
-    end
+    def self.open(filename, **opts, &blk) = wrap(File.open(filename, "rb"), **opts, &blk)
 
     def self.zcat(io, **opts, &blk)
       raw = io.read
@@ -2218,9 +2192,7 @@ module Zlib
       b
     end
 
-    def readbyte
-      getbyte || raise(EOFError, "end of file reached")
-    end
+    def readbyte = getbyte || raise(EOFError, "end of file reached")
 
     def each_byte
       return to_enum(:each_byte) unless block_given?
@@ -2245,9 +2217,7 @@ module Zlib
       s.force_encoding(@enc)
     end
 
-    def readchar
-      getc || raise(EOFError, "end of file reached")
-    end
+    def readchar = getc || raise(EOFError, "end of file reached")
 
     def each_char
       return to_enum(:each_char) unless block_given?
@@ -2336,9 +2306,7 @@ module Zlib
       line.force_encoding(@enc)
     end
 
-    def readline(*args)
-      gets(*args) || raise(EOFError, "end of file reached")
-    end
+    def readline(*args) = gets(*args) || raise(EOFError, "end of file reached")
 
     def readlines(*args)
       lines = []
@@ -2367,9 +2335,7 @@ module Zlib
       Impl.crc32_str(0, @orig.byteslice(0, pos))
     end
 
-    def at_end?
-      @off >= @data.bytesize
-    end
+    def at_end? = @off >= @data.bytesize
 
     def raise_pending
       raise @pending_error if @pending_error && at_end?

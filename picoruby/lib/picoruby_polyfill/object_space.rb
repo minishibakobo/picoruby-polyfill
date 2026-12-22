@@ -1,7 +1,7 @@
 module ObjectSpace
   def garbage_collect(full_mark: true, immediate_sweep: true, **unknown)
     unless unknown.empty?
-      raise ArgumentError, "unknown keyword#{unknown.size == 1 ? "" : "s"}: #{unknown.keys.map { |name| name.inspect }.join(", ")}", caller
+      raise ArgumentError, "unknown keyword#{unknown.size == 1 ? "" : "s"}: #{unknown.keys.map { it.inspect }.join(", ")}", caller
     end
     GC.start
     nil
@@ -15,8 +15,8 @@ module ObjectSpace
       end
       id = id.to_int
     end
-    [nil, true, false].each { |value| return value if value.object_id == id }
-    ObjectSpace.each_object { |object| return object if object.object_id == id }
+    [nil, true, false].each { return it if it.object_id == id }
+    ObjectSpace.each_object { return it if it.object_id == id }
     number = id ^ 0.object_id
     return number if number.object_id == id
     raise RangeError, "\"#{id}\" is not an id value"

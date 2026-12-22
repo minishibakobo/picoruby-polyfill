@@ -5,29 +5,17 @@ module Prism
   VERSION = PrismNative.version.freeze
 
   class << self
-    def dump(source, **options)
-      dump_common(string_source(source), options)
-    end
+    def dump(source, **options) = dump_common(string_source(source), options)
 
-    def dump_file(filepath, **options)
-      dump_common(file_source(filepath, options), options)
-    end
+    def dump_file(filepath, **options) = dump_common(file_source(filepath, options), options)
 
-    def lex(code, **options)
-      lex_common(string_source(code), options)
-    end
+    def lex(code, **options) = lex_common(string_source(code), options)
 
-    def lex_file(filepath, **options)
-      lex_common(file_source(filepath, options), options)
-    end
+    def lex_file(filepath, **options) = lex_common(file_source(filepath, options), options)
 
-    def parse(code, **options)
-      parse_common(string_source(code), options)
-    end
+    def parse(code, **options) = parse_common(string_source(code), options)
 
-    def parse_file(filepath, **options)
-      parse_common(file_source(filepath, options), options)
-    end
+    def parse_file(filepath, **options) = parse_common(file_source(filepath, options), options)
 
     def parse_stream(stream, **options)
       source = +""
@@ -39,37 +27,21 @@ module Prism
       parse_common(source, options)
     end
 
-    def parse_comments(code, **options)
-      parse_comments_common(string_source(code), options)
-    end
+    def parse_comments(code, **options) = parse_comments_common(string_source(code), options)
 
-    def parse_file_comments(filepath, **options)
-      parse_comments_common(file_source(filepath, options), options)
-    end
+    def parse_file_comments(filepath, **options) = parse_comments_common(file_source(filepath, options), options)
 
-    def parse_lex(code, **options)
-      parse_lex_common(string_source(code), options)
-    end
+    def parse_lex(code, **options) = parse_lex_common(string_source(code), options)
 
-    def parse_lex_file(filepath, **options)
-      parse_lex_common(file_source(filepath, options), options)
-    end
+    def parse_lex_file(filepath, **options) = parse_lex_common(file_source(filepath, options), options)
 
-    def parse_success?(code, **options)
-      parse_file_success_common(string_source(code), options)
-    end
+    def parse_success?(code, **options) = parse_file_success_common(string_source(code), options)
 
-    def parse_failure?(code, **options)
-      !parse_success?(code, **options)
-    end
+    def parse_failure?(code, **options) = !parse_success?(code, **options)
 
-    def parse_file_success?(filepath, **options)
-      parse_file_success_common(file_source(filepath, options), options)
-    end
+    def parse_file_success?(filepath, **options) = parse_file_success_common(file_source(filepath, options), options)
 
-    def parse_file_failure?(filepath, **options)
-      !parse_file_success?(filepath, **options)
-    end
+    def parse_file_failure?(filepath, **options) = !parse_file_success?(filepath, **options)
 
     def profile(source, **options)
       string = string_source(source)
@@ -99,9 +71,7 @@ module Prism
       value
     end
 
-    def string_source(string)
-      check_type(string, String)
-    end
+    def string_source(string) = check_type(string, String)
 
     def file_source(filepath, options)
       filepath = File.path(filepath)
@@ -116,9 +86,7 @@ module Prism
       end
     end
 
-    def serialize(name, string, options)
-      PrismNative.public_send(name, string, dump_options(options)).force_encoding(Encoding::BINARY)
-    end
+    def serialize(name, string, options) = PrismNative.public_send(name, string, dump_options(options)).force_encoding(Encoding::BINARY)
 
     def dump_common(string, options)
       if (format_type = raise_error_format_type(options))
@@ -381,21 +349,13 @@ module Prism
 
   class StringQuery
     class << self
-      def local?(string)
-        query(PrismNative.string_query(:local, string, string.encoding.name))
-      end
+      def local?(string) = query(PrismNative.string_query(:local, string, string.encoding.name))
 
-      def constant?(string)
-        query(PrismNative.string_query(:constant, string, string.encoding.name))
-      end
+      def constant?(string) = query(PrismNative.string_query(:constant, string, string.encoding.name))
 
-      def method_name?(string)
-        query(PrismNative.string_query(:method_name, string, string.encoding.name))
-      end
+      def method_name?(string) = query(PrismNative.string_query(:method_name, string, string.encoding.name))
 
-      def keyword?(string)
-        query(PrismNative.string_query(:keyword, string, string.encoding.name))
-      end
+      def keyword?(string) = query(PrismNative.string_query(:keyword, string, string.encoding.name))
 
       private
 
