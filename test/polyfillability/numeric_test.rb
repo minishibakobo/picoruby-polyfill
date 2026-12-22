@@ -73,4 +73,24 @@ observe("Numeric of a subclass") do
   [meters.real?, meters.div(2), meters.to_int, meters.ceil, meters.round, meters.truncate, meters.numerator, meters.imaginary]
 end
 
+class ToI; def to_i = 5; end
+class ToInt; def to_int = 6; end
+class ToIOfString; def to_i = "x"; end
+class ToIntOfNil; def to_int = nil; def to_i = 7; end
+class ToStr; def to_str = "12"; end
+class ToF; def to_f = 1.5; end
+[ToI, ToInt, ToIOfString, ToIntOfNil, ToStr, ToF, Object].each do |type|
+  observe("Kernel#Integer of #{type}") { Integer(type.new) }
+  observe("Kernel#Integer of #{type} without an exception") { Integer(type.new, exception: false) }
+  observe("Kernel#Float of #{type}") { Float(type.new) }
+  observe("Kernel#Float of #{type} without an exception") { Float(type.new, exception: false) }
+end
+[nil, true, [], :a, "", "x", "1_000", "0x1f", " 12 ", "1.25", 1.75, 2**70, 1.0 / 0, 0.0 / 0, 3r, "1__0"].each do |value|
+  observe("Kernel#Integer of #{value.inspect}") { Integer(value) }
+  observe("Kernel#Float of #{value.inspect}") { Float(value) }
+end
+observe("Kernel#Integer with a base") { [Integer("ff", 16), Integer("0b11", 2), Integer(ToStr.new, 8)] }
+observe("Kernel#Integer with a base out of the digits") { Integer("9", 8) }
+observe("Kernel#Integer with a base for a number") { Integer(3, 2) }
+
 check_finish

@@ -43,3 +43,5 @@ Numeric#ceil
 Numeric#round
 Numeric#truncate
 NilClass#rationalize
+Kernel#Integer
+Kernel#Float

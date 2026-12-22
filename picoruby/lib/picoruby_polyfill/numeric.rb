@@ -76,9 +76,56 @@ module PicorubyPolyfillNumeric
   end
 end
 
+module PicorubyPolyfillNumeric
+  def self.parse(type, text)
+    yield
+  rescue ArgumentError => error
+    raise error unless error.message.start_with?("invalid string for ")
+    raise ArgumentError, "invalid value for #{type}(): #{text.inspect}"
+  end
+
+  def self.integer(value, base)
+    case value
+    when nil then raise TypeError, "can't convert nil into Integer"
+    when Float
+      raise FloatDomainError, value.to_s unless value.finite?
+    when Integer, String then nil
+    else
+      converted = value.to_int if value.respond_to?(:to_int)
+      return converted if Integer === converted
+      return integer(value.to_str, base) if value.respond_to?(:to_str)
+      raise TypeError, "can't convert #{PicorubyPolyfillConvert.type_name(value)} into Integer" unless value.respond_to?(:to_i)
+      converted = value.to_i
+      return converted if Integer === converted
+      raise TypeError, "can't convert #{value.class} to Integer (#{value.class}#to_i gives #{converted.class})"
+    end
+    parse(Integer, value) { __parse_integer(value, *base) }
+  end
+
+  def self.float(value)
+    return parse(Float, value) { __parse_float(value) } if String === value || Numeric === value
+    raise TypeError, "can't convert #{PicorubyPolyfillConvert.type_name(value)} into Float" if value.nil? || !value.respond_to?(:to_f)
+    value.to_f
+  end
+end
+
 module Kernel
+  alias __parse_integer Integer
+  alias __parse_float Float
   alias __rational_of_numbers Rational
   alias __complex_of_numbers Complex
+
+  def Integer(value, base = nil, exception: true)
+    PicorubyPolyfillNumeric.integer(value, base)
+  rescue ArgumentError, TypeError, FloatDomainError
+    raise if exception
+  end
+
+  def Float(value, exception: true)
+    PicorubyPolyfillNumeric.float(value)
+  rescue ArgumentError, TypeError
+    raise if exception
+  end
 
   def Rational(numerator, denominator = 1, exception: true)
     numerator = PicorubyPolyfillNumeric.convert(Rational, numerator)
@@ -101,7 +148,7 @@ module Kernel
     raise if exception
   end
 
-  module_function :Rational, :Complex
+  module_function :Integer, :Float, :Rational, :Complex
 end
 
 class Numeric
