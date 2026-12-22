@@ -1,7 +1,7 @@
 module PicorubyPolyfillBacktrace
-  CORE_METHODS = "#{File.dirname(__dir__)}/"
+  CORE_METHODS = ["#{File.dirname(__dir__)}/"]
 
-  def self.without_core_methods(locations) = locations.reject { it.path.start_with?(CORE_METHODS) }
+  def self.without_core_methods(locations) = locations.reject { it.path.start_with?(*CORE_METHODS) }
 
   def self.format(line)
     return line if !(String === line) || line.start_with?("(unknown):")
@@ -12,7 +12,7 @@ module PicorubyPolyfillBacktrace
     end
   end
 
-  def self.format_all(lines) = lines&.reject { String === it && it.start_with?(CORE_METHODS) }&.map { format(it) }
+  def self.format_all(lines) = lines&.reject { String === it && it.start_with?(*CORE_METHODS) }&.map { format(it) }
 
   def self.locations(frames, start = 1, length = nil)
     levels = frames.first(1) + without_core_methods(frames.drop(1))

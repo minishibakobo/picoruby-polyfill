@@ -54,6 +54,8 @@ Where a C function lies between the running code and the task scheduler, as in a
 
 `nio4r_ext.rb` stands for the C extension of the nio4r gem. It loads the gem's pure Ruby `nio/monitor`, `nio/selector` and `nio/bytebuffer`, makes `NIO::Selector#select` return `nil` when nothing is ready, and gives `NIO::ByteBuffer` `size` in place of `put`, as the C extension does.
 
+`picoruby_polyfill/syntax_error.rb` makes `Sandbox#compile`, and so `require` and `load`, raise `SyntaxError` with CRuby's message for a file that does not parse, where PicoRuby raises `RuntimeError` ("compile failed").
+
 `picoruby_polyfill/global_alias.rb` makes `alias $new $old` work on a PicoRuby that defines `PrismNative`. PicoRuby's compiler has no code for the node, so `Sandbox#compile`, which `require`, `load` and `eval` of a file go through, gets a source in which the `alias` is `nil` and each use of `$new` is `$old`. The places come from the tokens of `PrismNative.lex`, and only a source that contains `alias $` or a known alias is lexed. The names stay as they are in symbols and in strings without interpolation, and line numbers do not change. The main script and the code of `-e` are compiled by the `picoruby` command itself, not by `Sandbox#compile`, so an `alias` of global variables written there still raises `Not implemented: PM_ALIAS_GLOBAL_VARIABLE_NODE` (#10).
 
 `Kernel#system` and `spawn` in `process_system.rb` start the command with `PosixNative.spawn` on the descriptors of the parent, after flushing `STDOUT` and `STDERR`, so the output of the command and of the program keep their order and the command reads the parent's standard input.

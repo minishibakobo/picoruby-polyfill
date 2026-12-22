@@ -11,6 +11,7 @@ check("English.$CHILD_STATUS", 3) { GlobalAliasReader.child_status }
 check("English.$PID", true) { GlobalAliasReader.pid == Process.pid }
 check("English.$DEFAULT_OUTPUT", true) { GlobalAliasReader.default_output.equal?($stdout) }
 check("alias.of $> in a required file", true) { GlobalAliasReader.greater.equal?($stdout) }
-check("alias.keeps line numbers", 38) { GlobalAliasReader.line }
+observe("alias.of $-w of the same variable") { GlobalAliasReader.short_names }
+check("alias.keeps line numbers", 39) { GlobalAliasReader.line }
 
 check_finish

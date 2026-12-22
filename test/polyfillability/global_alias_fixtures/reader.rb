@@ -35,5 +35,6 @@ module GlobalAliasReader
   def self.pid = $PID
   def self.default_output = $DEFAULT_OUTPUT
   def self.greater = $>
+  def self.short_names = [$PROGRAM_NAME == $0, $-I.equal?($LOAD_PATH), $-v, $-w, $-d, $-0]
   def self.line = __LINE__
 end
