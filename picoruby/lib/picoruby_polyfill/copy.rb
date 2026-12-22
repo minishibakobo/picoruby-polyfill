@@ -12,8 +12,7 @@ module Kernel
     unless nil == freeze || true == freeze || false == freeze
       raise ArgumentError, "unexpected value for freeze: #{freeze.class}"
     end
-    hook = Kernel.instance_method(:method).bind(self).call(:initialize_clone).owner != Kernel
-    copy = frozen? && (false == freeze || hook) ? __dup_engine : __clone_engine
+    copy = frozen? && (false == freeze || Kernel.instance_method(:method).bind_call(self, :initialize_clone).owner != Kernel) ? __dup_engine : __clone_engine
     nil == freeze ? copy.__send__(:initialize_clone, self) : copy.__send__(:initialize_clone, self, freeze: freeze)
     copy.freeze if !copy.frozen? && (true == freeze || (nil == freeze && frozen?))
     copy

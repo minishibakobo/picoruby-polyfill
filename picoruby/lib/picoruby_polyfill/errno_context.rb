@@ -26,26 +26,16 @@ module PicorubyPolyfillErrnoContext
       function = "syserr_fail2_in"
       text = path(args[1])
     end
-    rebuilt = if error.class == SystemCallError
-      SystemCallError.new(text, error.errno, function)
-    else
-      error.class.new(text, function)
-    end
-    rebuilt
+    error.class == SystemCallError ? SystemCallError.new(text, error.errno, function) : error.class.new(text, function)
   end
 
   def self.wrap(target, name, function, subject)
     original = :"__without_context_#{name}"
     target.send(:alias_method, original, name)
     target.send(:define_method, name) do |*args, **options, &block|
-      begin
-        __send__(original, *args, **options, &block)
-      rescue SystemCallError => error
-        rebuilt = PicorubyPolyfillErrnoContext.rebuild(error, function, subject, args)
-        raise error if rebuilt.equal?(error)
-        rebuilt.__set_locations(caller_locations)
-        raise rebuilt
-      end
+      __send__(original, *args, **options, &block)
+    rescue SystemCallError => error
+      raise PicorubyPolyfillErrnoContext.rebuild(error, function, subject, args)
     end
   end
 end
@@ -98,8 +88,6 @@ class IO
     __seek_without_context(*args)
   rescue Errno::EINVAL => error
     raise error if error.message.include?(" @ ") || !respond_to?(:path) || path.nil?
-    rebuilt = Errno::EINVAL.new(path, "rb_io_seek")
-    rebuilt.__set_locations(caller_locations)
-    raise rebuilt
+    raise Errno::EINVAL.new(path, "rb_io_seek")
   end
 end

@@ -1,15 +1,5 @@
 module Kernel
   module_function :require
-
-  class << self
-    alias __builtin_require require
-
-    def require(name)
-      name = StdlibOnBuiltin.replacement(name)
-      StdlibOnBuiltin.before_require(name)
-      StdlibOnBuiltin.after_require(name, __builtin_require(name))
-    end
-  end
 end
 
 module StdlibOnBuiltin
@@ -26,33 +16,32 @@ module StdlibOnBuiltin
   REPLACEMENTS.update("nokogiri/nokogiri" => "picoruby_polyfill/nokogiri_native") if defined?(NokogiriNative)
   LOADED = {}
 
-  def self.replacement(name)
-    REPLACEMENTS.each { |suffix, file| return file if name == suffix || name.end_with?("/#{suffix}") }
-    name
-  end
-
-  def self.before_require(name)
-    BEFORE.fetch(name, []).each { |file| Kernel.__builtin_require(file) }
-  end
-
-  def self.after_require(name, result)
-    POLYFILLS.fetch(name, []).each { |file| Kernel.__builtin_require(file) }
-    return result unless NAMES.include?(name)
+  def self.load_over_builtin(name)
     return false if LOADED[name]
     LOADED[name] = true
-    path = $LOAD_PATH.map { |dir| File.join(dir, "#{name}.rb") }.find { |file| File.file?(file) }
+    path = $LOAD_PATH.map { File.join(it, "#{name}.rb") }.find { File.file?(it) }
     raise LoadError, "cannot load such file -- #{name}" unless path
     load(path)
-    true
+  end
+
+  def self.require(name)
+    replaced = REPLACEMENTS.keys.find { name == it || name.end_with?("/#{it}") }
+    return yield REPLACEMENTS[replaced] if replaced
+    BEFORE[name]&.each { Kernel.require it }
+    result = yield name
+    POLYFILLS[name]&.each { Kernel.require it }
+    NAMES.include?(name) ? load_over_builtin(name) : result
   end
 
   private
 
-  def require(name)
-    name = StdlibOnBuiltin.replacement(name)
-    StdlibOnBuiltin.before_require(name)
-    StdlibOnBuiltin.after_require(name, super(name))
-  end
+  def require(name) = StdlibOnBuiltin.require(name) { super(it) }
 end
 
 Object.prepend(StdlibOnBuiltin)
+
+class << Kernel
+  alias __builtin_require require
+
+  def require(name) = StdlibOnBuiltin.require(name) { __builtin_require(it) }
+end

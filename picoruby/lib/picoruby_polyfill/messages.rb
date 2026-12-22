@@ -30,9 +30,7 @@ class BasicObject
   private def method_missing(name, *args, &block)
     description = ::PicorubyPolyfillMessages.describe(self)
     text = ::PicorubyPolyfillMessages.defined_for?(self, name) ? "super: no superclass method '#{name}' for #{description}" : "undefined method '#{name}' for #{description}"
-    error = ::NoMethodError.new(text, name, args, receiver: self)
-    error.__set_locations(::Kernel.caller_locations)
-    ::Kernel.raise error
+    ::Kernel.raise ::NoMethodError.new(text, name, args, receiver: self)
   end
 end
 
@@ -42,9 +40,7 @@ module Kernel
   def sleep(*args)
     interval = args[0]
     if args.size == 1 && Numeric === interval && interval < 0
-      error = ArgumentError.new("time interval must not be negative")
-      error.__set_locations(caller_locations)
-      raise error
+      raise ArgumentError.new("time interval must not be negative")
     end
     __sleep_without_check(*args)
   end
@@ -64,9 +60,7 @@ class Hash
       return yield(key)
     end
     return args[1] if args.size == 2
-    error = KeyError.new("key not found: #{key.inspect}", receiver: self, key: key)
-    error.__set_locations(caller_locations)
-    raise error
+    raise KeyError.new("key not found: #{key.inspect}", receiver: self, key: key)
   end
 
   def fetch_values(*keys, &block)

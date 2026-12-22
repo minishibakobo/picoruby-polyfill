@@ -28,9 +28,7 @@ module PicorubyPolyfillProcess
     failure = failure_for(program)
     return unless failure
     `exit 127`
-    error = failure.new(program)
-    error.__set_locations(caller_locations)
-    raise error
+    raise failure.new(program)
   end
 
   def self.plain_string?(command)

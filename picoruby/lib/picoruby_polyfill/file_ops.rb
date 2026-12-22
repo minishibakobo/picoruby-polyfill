@@ -18,9 +18,7 @@ module PicorubyPolyfillFileOps
   def self.failure(output, path, function, fallback)
     text = output.to_s.strip.split(": ").last.to_s
     klass = errno_class(text) || fallback
-    error = klass.new(path, function)
-    error.__set_locations(caller_locations)
-    raise error
+    raise klass.new(path, function)
   end
 
   def self.integer(value)
@@ -67,9 +65,7 @@ module PicorubyPolyfillFileOps
     paths.each do |item|
       path = self.path(item)
       unless exists?(path, follow)
-        error = Errno::ENOENT.new(path, function)
-        error.__set_locations(caller_locations)
-        raise error
+        raise Errno::ENOENT.new(path, function)
       end
       next if owner.nil? && group.nil?
       spec = "#{owner}#{group.nil? ? "" : ":#{group}"}"
@@ -107,9 +103,7 @@ module PicorubyPolyfillFileOps
     end
     parent = File.dirname(full)
     unless File.exist?(parent)
-      error = Errno::ENOENT.new(missing_component(full), "realpath_rec")
-      error.__set_locations(caller_locations)
-      raise error
+      raise Errno::ENOENT.new(missing_component(full), "realpath_rec")
     end
     File.join(File.realpath(parent), File.basename(full))
   end
@@ -121,19 +115,13 @@ class File
     new = PicorubyPolyfillFileOps.path(new)
     pair = "(#{old}, #{new})"
     unless File.exist?(old) || File.symlink?(old)
-      error = Errno::ENOENT.new(pair, "rb_file_s_link")
-      error.__set_locations(caller_locations)
-      raise error
+      raise Errno::ENOENT.new(pair, "rb_file_s_link")
     end
     if File.exist?(new) || File.symlink?(new)
-      error = Errno::EEXIST.new(new, "syserr_fail2_in")
-      error.__set_locations(caller_locations)
-      raise error
+      raise Errno::EEXIST.new(new, "syserr_fail2_in")
     end
     if File.directory?(old)
-      error = Errno::EPERM.new(pair, "rb_file_s_link")
-      error.__set_locations(caller_locations)
-      raise error
+      raise Errno::EPERM.new(pair, "rb_file_s_link")
     end
     success, output = PicorubyPolyfillFileOps.run("ln", old, new)
     PicorubyPolyfillFileOps.failure(output, pair, "rb_file_s_link", Errno::EPERM) unless success
@@ -148,15 +136,11 @@ class File
     mode = args.size == 2 ? PicorubyPolyfillFileOps.integer(args[1]) : 0666
     parent = File.dirname(path)
     if File.exist?(path) || File.symlink?(path)
-      error = Errno::EEXIST.new(path, "rb_file_s_mkfifo")
-      error.__set_locations(caller_locations)
-      raise error
+      raise Errno::EEXIST.new(path, "rb_file_s_mkfifo")
     end
     unless File.directory?(parent)
       klass = File.exist?(parent) ? Errno::ENOTDIR : Errno::ENOENT
-      error = klass.new(path, "rb_file_s_mkfifo")
-      error.__set_locations(caller_locations)
-      raise error
+      raise klass.new(path, "rb_file_s_mkfifo")
     end
     effective = mode & ~File.umask & 07777
     success, output = PicorubyPolyfillFileOps.run("mkfifo", "-m", effective.to_s(8), path)
@@ -181,14 +165,10 @@ class File
     paths.each do |item|
       path = PicorubyPolyfillFileOps.path(item)
       unless File.exist?(path) || File.symlink?(path)
-        error = Errno::ENOENT.new(path, "apply2files")
-        error.__set_locations(caller_locations)
-        raise error
+        raise Errno::ENOENT.new(path, "apply2files")
       end
       if !PicorubyPolyfillFileOps::BSD && File.symlink?(path)
-        error = Errno::ENOTSUP.new(path, "apply2files")
-        error.__set_locations(caller_locations)
-        raise error
+        raise Errno::ENOTSUP.new(path, "apply2files")
       end
       flags = PicorubyPolyfillFileOps::BSD ? ["-h"] : []
       success, output = PicorubyPolyfillFileOps.run("chmod", *flags, (mode & 07777).to_s(8), path)
@@ -203,9 +183,7 @@ class File
     begin
       File.open(path, File::WRONLY) { |file| file.truncate(length) }
     rescue SystemCallError => error
-      rebuilt = error.class.new(path, "rb_file_s_truncate")
-      rebuilt.__set_locations(caller_locations)
-      raise rebuilt
+      raise error.class.new(path, "rb_file_s_truncate")
     end
     0
   end
@@ -231,9 +209,7 @@ class File
       File.chown(owner, group, path)
     rescue SystemCallError => error
       raise error unless error.message.include?("apply2files")
-      rebuilt = error.class.new(path, "rb_file_chown")
-      rebuilt.__set_locations(caller_locations)
-      raise rebuilt
+      raise error.class.new(path, "rb_file_chown")
     end
     0
   end

@@ -208,9 +208,7 @@ class IO
     extra = Hash === rest[1] ? options.merge(rest[1]) : options
     PicorubyPolyfillLines.parse_mode(self, mode, extra)
   rescue Errno::EBADF
-    error = Errno::EBADF.new
-    error.__set_locations(caller_locations)
-    raise error
+    raise Errno::EBADF.new
   end
 
   def gets(*args, chomp: false)

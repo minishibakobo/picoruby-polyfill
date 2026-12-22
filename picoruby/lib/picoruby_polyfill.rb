@@ -13,6 +13,7 @@ require "picoruby_polyfill/errno"
 require "picoruby_polyfill/errno_context"
 require "picoruby_polyfill/file_stat" if defined?(PosixNative)
 require "picoruby_polyfill/file_ops"
+require "picoruby_polyfill/glob"
 require "picoruby_polyfill/pathname"
 require "picoruby_polyfill/io"
 require "picoruby_polyfill/io_constants" if defined?(PosixNative)

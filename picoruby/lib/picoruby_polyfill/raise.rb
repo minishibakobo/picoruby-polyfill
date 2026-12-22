@@ -16,16 +16,18 @@ module PicorubyPolyfillRaise
   end
 
   def self.exception_from(args)
-    first = args[0]
-    if args.size == 1
-      return RuntimeError.new(first) if String === first
-      return TypeError.new("exception class/object expected") unless first.respond_to?(:exception)
-      made = first.exception
-    else
-      return TypeError.new("exception class/object expected") unless first.respond_to?(:exception)
-      made = first.exception(args[1])
+    first, message, trace = args
+    case args
+    in [] then return $! || RuntimeError.new("")
+    in [String] then return RuntimeError.new(first)
+    in [_, _, _, _, *] then return ArgumentError.new("wrong number of arguments (given #{args.size}, expected 0..3)")
+    else return TypeError.new("exception class/object expected") unless first.respond_to?(:exception)
     end
-    Exception === made ? made : TypeError.new("exception object expected")
+    made = args.size == 1 ? first.exception : first.exception(message)
+    return TypeError.new("exception object expected") unless Exception === made
+    error = trace && backtrace_error(trace)
+    made.set_backtrace(trace) if trace && !error
+    error || made
   end
 end
 
@@ -35,24 +37,14 @@ class Exception
   def set_backtrace(trace)
     return nil if trace.nil?
     error = PicorubyPolyfillRaise.backtrace_error(trace)
-    raise error.class, error.message, caller_locations if error
-    return __set_locations(trace) if PicorubyPolyfillRaise.locations?(trace)
-    @__backtrace_locations = backtrace_locations
-    result = __set_backtrace_of_array(String === trace ? [trace] : trace)
-    @__backtrace_given = true
-    result
-  end
-
-  def __set_locations(locations)
-    lines = locations.map(&:to_s)
-    __set_backtrace_of_array(lines)
-    @__backtrace_locations = locations
-    @__backtrace_given = true
-    lines
+    raise error if error
+    locations = PicorubyPolyfillRaise.locations?(trace)
+    @__backtrace_locations = locations ? trace : backtrace_locations
+    @__backtrace = __set_backtrace_of_array(locations ? trace.map(&:to_s) : Array(trace))
   end
 
   def instance_variables
-    super - [:@__backtrace_given, :@__backtrace_locations, :@__bindings]
+    super - %i[@__backtrace @__backtrace_locations @__bindings]
   end
 end
 
@@ -60,38 +52,17 @@ module Kernel
   alias __raise_without_backtrace raise
 
   def raise(*args, **opts)
-    extra = opts.reject { |name, _| name == :cause }
+    extra = opts.except(:cause)
     args << extra unless extra.empty?
-    cause_given = opts.key?(:cause)
-    if args.empty?
-      exc = if cause_given
-        cause_given = false
-        ArgumentError.new("only cause is given with no arguments")
-      elsif $!
-        $!
-      else
-        RuntimeError.new("")
-      end
-    elsif args.size > 3
-      exc = ArgumentError.new("wrong number of arguments (given #{args.size}, expected 0..3)")
-    else
-      exc = PicorubyPolyfillRaise.exception_from(args)
-      if exc.is_a?(Exception) && args.size == 3 && !args[2].nil?
-        error = PicorubyPolyfillRaise.backtrace_error(args[2])
-        if error
-          exc = error
-        else
-          exc.set_backtrace(args[2])
-        end
-      end
+    cause = opts.slice(:cause)
+    if args.empty? && !cause.empty?
+      cause = {}
+      args << ArgumentError.new("only cause is given with no arguments")
     end
-    exc.__set_locations(caller_locations) if exc.backtrace.nil? && !exc.frozen?
-    PicorubyPolyfillRaise.on_raise.call(exc) if PicorubyPolyfillRaise.on_raise && Exception === exc
-    if cause_given
-      __raise_without_backtrace(exc, cause: opts[:cause])
-    else
-      __raise_without_backtrace(exc)
-    end
+    exc = PicorubyPolyfillRaise.exception_from(args)
+    exc.set_backtrace(caller_locations) unless exc.frozen? || exc.backtrace
+    PicorubyPolyfillRaise.on_raise&.call(exc)
+    __raise_without_backtrace(exc, **cause)
   end
 
   alias fail raise

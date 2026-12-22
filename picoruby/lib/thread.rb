@@ -799,9 +799,6 @@ module Kernel
     started = Task.tick
     Thread.current.__sleep(duration)
     ((Task.tick - started) / 1000.0).round
-  rescue ArgumentError, TypeError => e
-    e.__set_locations(caller_locations)
-    ::Kernel.raise e
   end
 
   module_function :sleep
