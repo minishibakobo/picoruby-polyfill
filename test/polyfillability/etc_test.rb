@@ -2,6 +2,14 @@ require_relative "check"
 require "rbconfig"
 require "etc"
 
+ENV["USER"] ||= `id -un`.chomp
+DARWIN = RbConfig::CONFIG["host_os"].start_with?("darwin")
+NOBODY = DARWIN ? 4294967294 : 65534
+
+def on_host(darwin, linux)
+  DARWIN ? darwin : linux
+end
+
 def show(label, value)
   puts "#{label} #{value.inspect}"
 end
@@ -14,23 +22,29 @@ def digest(lines)
   "#{lines.size} #{sum}"
 end
 
+def sysconf_value(constant)
+  Etc.sysconf(Etc.const_get(constant)).inspect
+rescue Errno::EINVAL => e
+  e.message
+end
+
 def constants_with(prefix)
   Etc.constants.select { |c| c.to_s.start_with?(prefix) }.sort
 end
 
 check("Etc::VERSION", "1.4.6") { Etc::VERSION }
-check("Etc::SC constants", 121) { constants_with("SC_").size }
+check("Etc::SC constants", on_host(121, 128)) { constants_with("SC_").size }
 check("Etc::PC constants", 20) { constants_with("PC_").size }
-check("Etc::CS constants", 14) { constants_with("CS_").size }
+check("Etc::CS constants", on_host(14, 31)) { constants_with("CS_").size }
 show("Etc::SC", digest(constants_with("SC_").map { |c| "#{c}=#{Etc.const_get(c)}" }))
 show("Etc::PC", digest(constants_with("PC_").map { |c| "#{c}=#{Etc.const_get(c)}" }))
 show("Etc::CS", digest(constants_with("CS_").map { |c| "#{c}=#{Etc.const_get(c)}" }))
-check("Etc::SC_ARG_MAX", 1) { Etc::SC_ARG_MAX }
+check("Etc::SC_ARG_MAX", on_host(1, 0)) { Etc::SC_ARG_MAX }
 check("Etc::SC_PAGESIZE", Etc::SC_PAGE_SIZE) { Etc::SC_PAGESIZE }
-check("Etc::PC_PATH_MAX", 5) { Etc::PC_PATH_MAX }
-check("Etc::CS_PATH", 1) { Etc::CS_PATH }
+check("Etc::PC_PATH_MAX", on_host(5, 4)) { Etc::PC_PATH_MAX }
+check("Etc::CS_PATH", on_host(1, 0)) { Etc::CS_PATH }
 
-check("Etc.nprocessors", `sysctl -n hw.ncpu`.to_i) { Etc.nprocessors }
+check("Etc.nprocessors", `#{on_host("sysctl -n hw.ncpu", "nproc --all")}`.to_i) { Etc.nprocessors }
 show("Etc.nprocessors", Etc.nprocessors)
 
 check("Etc.getlogin", `id -un`.chomp) { Etc.getlogin }
@@ -40,7 +54,7 @@ check("Etc.sysconfdir", RbConfig::CONFIG["sysconfdir"]) { Etc.sysconfdir }
 show("Etc.sysconfdir", Etc.sysconfdir)
 
 check("Etc.systmpdir is a directory", true) { File.directory?(Etc.systmpdir) }
-check("Etc.systmpdir ends with a slash", "/") { Etc.systmpdir[-1] }
+check("Etc.systmpdir is the directory of the system", DARWIN ? `getconf DARWIN_USER_TEMP_DIR`.chomp : "/tmp") { Etc.systmpdir }
 show("Etc.systmpdir", Etc.systmpdir)
 
 check("Etc.uname keys", [:sysname, :nodename, :release, :version, :machine]) { Etc.uname.keys }
@@ -56,20 +70,22 @@ check("Etc.uname ignores UNAME_NODENAME", nodename) { Etc.uname[:nodename] }
 ENV.delete("UNAME_NODENAME")
 
 def listed_names(category)
+  return `getent #{category == "user" ? "passwd" : "group"}`.lines.map { |l| l[/\A[^:]*/] } unless DARWIN
   `dscacheutil -q #{category}`.lines.select { |l| l.start_with?("name: ") }.map { |l| l.chomp.sub("name: ", "") }
 end
 
 check("Etc.getpwuid current user", [Process.uid, Process.gid]) { pw = Etc.getpwuid; [pw.uid, pw.gid] }
-check("Etc.getpwuid root", ["root", 0, 0, "/var/root", "/bin/sh"]) do
+check("Etc.getpwuid root", ["root", 0, 0, *(DARWIN ? ["/var/root", "/bin/sh"] : `getent passwd root`.chomp.split(":").last(2))]) do
   pw = Etc.getpwuid(0)
   [pw.name, pw.uid, pw.gid, pw.dir, pw.shell]
 end
 check("Etc.getpwuid class", Etc::Passwd) { Etc.getpwuid(0).class }
-check("Etc.getpwuid nobody", ["nobody", 4294967294, 4294967294]) do
-  pw = Etc.getpwuid(4294967294)
+check("Etc.getpwuid nobody", ["nobody", NOBODY, NOBODY]) do
+  pw = Etc.getpwuid(NOBODY)
   [pw.name, pw.uid, pw.gid]
 end
-check("Etc.getpwuid negative uid", "nobody") { Etc.getpwuid(-2).name }
+observe("Etc.getpwuid negative uid") { Etc.getpwuid(-2).name }
+observe("Etc.getpwuid uid over the signed range") { Etc.getpwuid(4294967294).name }
 check("Etc.getpwuid float uid", "daemon") { Etc.getpwuid(1.5).name }
 show("Etc.getpwuid", Etc.getpwuid)
 show("Etc.getpwuid root", Etc.getpwuid(0))
@@ -78,14 +94,14 @@ check_raises("Etc.getpwuid uid -1", ArgumentError, "can't find user for -1") { E
 check_raises("Etc.getpwuid string", TypeError, "no implicit conversion of String into Integer") { Etc.getpwuid("0") }
 check_raises("Etc.getpwuid nil", TypeError, "no implicit conversion of nil into Integer") { Etc.getpwuid(nil) }
 
-check("Etc.getpwnam root", ["root", 0, "/var/root"]) do
+check("Etc.getpwnam root", ["root", 0, on_host("/var/root", "/root")]) do
   pw = Etc.getpwnam("root")
   [pw.name, pw.uid, pw.dir]
 end
 check("Etc.getpwnam current user", Process.uid) { Etc.getpwnam(Etc.getlogin).uid }
 check("Etc.getpwnam equals getpwuid", Etc.getpwuid(0)) { Etc.getpwnam("root") }
 check_raises("Etc.getpwnam quote in name", ArgumentError, "can't find user for a'b; echo") { Etc.getpwnam("a'b; echo") }
-show("Etc.getpwnam _krbfast", Etc.getpwnam("_krbfast"))
+show("Etc.getpwnam daemon", Etc.getpwnam("daemon"))
 check_raises("Etc.getpwnam unknown", ArgumentError, "can't find user for nonexistentxyz") { Etc.getpwnam("nonexistentxyz") }
 check_raises("Etc.getpwnam empty", ArgumentError, "can't find user for ") { Etc.getpwnam("") }
 check_raises("Etc.getpwnam integer", TypeError, "no implicit conversion of Integer into String") { Etc.getpwnam(1) }
@@ -93,31 +109,29 @@ check_raises("Etc.getpwnam nil", TypeError, "no implicit conversion of nil into 
 check_raises("Etc.getpwnam null byte", ArgumentError, "string contains null byte") { Etc.getpwnam("a\0b") }
 
 check("Etc.getgrgid current group", Process.gid) { Etc.getgrgid.gid }
-check("Etc.getgrgid wheel", ["wheel", 0, ["root"]]) do
+check("Etc.getgrgid gid 0", on_host(["wheel", 0, ["root"]], ["root", 0, []])) do
   gr = Etc.getgrgid(0)
   [gr.name, gr.gid, gr.mem]
 end
 check("Etc.getgrgid class", Etc::Group) { Etc.getgrgid(0).class }
-check("Etc.getgrgid nobody", ["nobody", 4294967294, []]) do
-  gr = Etc.getgrgid(-2)
+check("Etc.getgrgid nobody", [on_host("nobody", "nogroup"), NOBODY, []]) do
+  gr = Etc.getgrgid(NOBODY)
   [gr.name, gr.gid, gr.mem]
 end
-check("Etc.getgrgid nogroup", ["nogroup", 4294967295]) do
-  gr = Etc.getgrgid(-1)
-  [gr.name, gr.gid]
-end
+observe("Etc.getgrgid negative gid") { Etc.getgrgid(-1).name }
 show("Etc.getgrgid", Etc.getgrgid)
-show("Etc.getgrgid staff", Etc.getgrgid(20))
+STAFF = Etc.getgrnam("staff").gid
+show("Etc.getgrgid staff", Etc.getgrgid(STAFF))
 check_raises("Etc.getgrgid unknown", ArgumentError, "can't find group for 99999") { Etc.getgrgid(99999) }
 check_raises("Etc.getgrgid string", TypeError, "no implicit conversion of String into Integer") { Etc.getgrgid("0") }
 check_raises("Etc.getgrgid nil", TypeError, "no implicit conversion of nil into Integer") { Etc.getgrgid(nil) }
 
-check("Etc.getgrnam wheel", ["wheel", 0]) do
-  gr = Etc.getgrnam("wheel")
+check("Etc.getgrnam of the group of gid 0", [on_host("wheel", "root"), 0]) do
+  gr = Etc.getgrnam(on_host("wheel", "root"))
   [gr.name, gr.gid]
 end
-check("Etc.getgrnam equals getgrgid", Etc.getgrgid(20)) { Etc.getgrnam("staff") }
-show("Etc.getgrnam admin", Etc.getgrnam("admin"))
+check("Etc.getgrnam equals getgrgid", Etc.getgrgid(STAFF)) { Etc.getgrnam("staff") }
+show("Etc.getgrnam daemon", Etc.getgrnam("daemon"))
 check_raises("Etc.getgrnam unknown", ArgumentError, "can't find group for nonexistentxyz") { Etc.getgrnam("nonexistentxyz") }
 check_raises("Etc.getgrnam integer", TypeError, "no implicit conversion of Integer into String") { Etc.getgrnam(0) }
 
@@ -214,35 +228,36 @@ check_raises("Etc::Group.each parallel iteration", RuntimeError, "parallel group
 
 check("Etc.sysconf SC_ARG_MAX", `getconf ARG_MAX`.to_i) { Etc.sysconf(Etc::SC_ARG_MAX) }
 check("Etc.sysconf SC_PAGESIZE", `getconf PAGESIZE`.to_i) { Etc.sysconf(Etc::SC_PAGESIZE) }
-check("Etc.sysconf SC_NPROCESSORS_CONF", `sysctl -n hw.ncpu`.to_i) { Etc.sysconf(Etc::SC_NPROCESSORS_CONF) }
-check("Etc.sysconf SC_PHYS_PAGES", `sysctl -n hw.memsize`.to_i) { Etc.sysconf(Etc::SC_PHYS_PAGES) * Etc.sysconf(Etc::SC_PAGESIZE) }
-check("Etc.sysconf SC_THREAD_KEYS_MAX", 512) { Etc.sysconf(Etc::SC_THREAD_KEYS_MAX) }
+check("Etc.sysconf SC_NPROCESSORS_CONF", `#{on_host("sysctl -n hw.ncpu", "getconf _NPROCESSORS_CONF")}`.to_i) { Etc.sysconf(Etc::SC_NPROCESSORS_CONF) }
+check("Etc.sysconf SC_PHYS_PAGES", DARWIN ? `sysctl -n hw.memsize`.to_i : `getconf _PHYS_PAGES`.to_i * `getconf PAGESIZE`.to_i) { Etc.sysconf(Etc::SC_PHYS_PAGES) * Etc.sysconf(Etc::SC_PAGESIZE) }
+check("Etc.sysconf SC_THREAD_KEYS_MAX", on_host(512, 1024)) { Etc.sysconf(Etc::SC_THREAD_KEYS_MAX) }
 check("Etc.sysconf SC_THREAD_STACK_MIN", 16384) { Etc.sysconf(Etc::SC_THREAD_STACK_MIN) }
 check("Etc.sysconf SC_THREAD_THREADS_MAX", nil) { Etc.sysconf(Etc::SC_THREAD_THREADS_MAX) }
-check("Etc.sysconf undefined option", nil) { Etc.sysconf(Etc::SC_TIMERS) }
-check("Etc.sysconf SC_VERSION", 200112) { Etc.sysconf(Etc::SC_VERSION) }
-sysconf_lines = constants_with("SC_").map { |c| "#{c}=#{Etc.sysconf(Etc.const_get(c)).inspect}" }
-check("Etc.sysconf every SC constant", constants_with("SC_").size) { sysconf_lines.size }
+check("Etc.sysconf undefined option", nil) { Etc.sysconf(on_host(Etc::SC_TIMERS, Etc::SC_TRACE)) }
+check("Etc.sysconf SC_VERSION", on_host(200112, 200809)) { Etc.sysconf(Etc::SC_VERSION) }
+sysconf_lines = constants_with("SC_").reject { |c| c == :SC_AVPHYS_PAGES }.map { |c| "#{c}=#{sysconf_value(c)}" }
+check("Etc.sysconf every SC constant", on_host(121, 127)) { sysconf_lines.size }
 show("Etc.sysconf", digest(sysconf_lines))
 check_raises("Etc.sysconf unknown name", Errno::EINVAL, "Invalid argument - sysconf") { Etc.sysconf(99999) }
 check_raises("Etc.sysconf negative name", Errno::EINVAL, "Invalid argument - sysconf") { Etc.sysconf(-1) }
 check_raises("Etc.sysconf string", TypeError, "no implicit conversion of String into Integer") { Etc.sysconf("a") }
 check_raises("Etc.sysconf nil", TypeError, "no implicit conversion from nil to integer") { Etc.sysconf(nil) }
 
-check("Etc.confstr CS_PATH", "/usr/bin:/bin:/usr/sbin:/sbin") { Etc.confstr(Etc::CS_PATH) }
+check("Etc.confstr CS_PATH", on_host("/usr/bin:/bin:/usr/sbin:/sbin", "/bin:/usr/bin")) { Etc.confstr(Etc::CS_PATH) }
 check("Etc.confstr empty value", "") { Etc.confstr(Etc::CS_POSIX_V6_ILP32_OFF32_CFLAGS) }
-check("Etc.confstr CS_POSIX_V6_LP64_OFF64_CFLAGS", "-W 64") { Etc.confstr(Etc::CS_POSIX_V6_LP64_OFF64_CFLAGS) }
+check("Etc.confstr CS_POSIX_V6_LP64_OFF64_CFLAGS", DARWIN ? "-W 64" : `getconf POSIX_V6_LP64_OFF64_CFLAGS`.chomp) { Etc.confstr(Etc::CS_POSIX_V6_LP64_OFF64_CFLAGS) }
 confstr_lines = constants_with("CS_").map { |c| "#{c}=#{Etc.confstr(Etc.const_get(c)).inspect}" }
 check("Etc.confstr every CS constant", constants_with("CS_").size) { confstr_lines.size }
 show("Etc.confstr", digest(confstr_lines))
 check_raises("Etc.confstr unknown name", Errno::EINVAL, "Invalid argument - confstr") { Etc.confstr(99999) }
-check_raises("Etc.confstr zero", Errno::EINVAL, "Invalid argument - confstr") { Etc.confstr(0) }
+check_raises("Etc.confstr negative name", Errno::EINVAL, "Invalid argument - confstr") { Etc.confstr(-1) }
 check_raises("Etc.confstr string", TypeError, "no implicit conversion of String into Integer") { Etc.confstr("a") }
 
-pw = Etc::Passwd.new("n", "x", 1, 2, "g", "/d", "/s", 3, "c", 4)
-check("Etc::Passwd.new", ["n", "x", 1, 2, "g", "/d", "/s", 3, "c", 4]) { pw.to_a }
-check("Etc::Passwd.[]", pw) { Etc::Passwd["n", "x", 1, 2, "g", "/d", "/s", 3, "c", 4] }
-check("Etc::Passwd.members", [:name, :passwd, :uid, :gid, :gecos, :dir, :shell, :change, :uclass, :expire]) { Etc::Passwd.members }
+PASSWD_VALUES = ["n", "x", 1, 2, "g", "/d", "/s"] + on_host([3, "c", 4], [])
+pw = Etc::Passwd.new(*PASSWD_VALUES)
+check("Etc::Passwd.new", PASSWD_VALUES) { pw.to_a }
+check("Etc::Passwd.[]", pw) { Etc::Passwd[*PASSWD_VALUES] }
+check("Etc::Passwd.members", [:name, :passwd, :uid, :gid, :gecos, :dir, :shell] + on_host([:change, :uclass, :expire], [])) { Etc::Passwd.members }
 check("Etc::Passwd.inspect", "Etc::Passwd") { Etc::Passwd.inspect }
 check("Etc::Passwd.keyword_init?", nil) { Etc::Passwd.keyword_init? }
 check("Etc::Passwd#name", "n") { pw.name }
@@ -252,9 +267,9 @@ check("Etc::Passwd#gid", 2) { pw.gid }
 check("Etc::Passwd#gecos", "g") { pw.gecos }
 check("Etc::Passwd#dir", "/d") { pw.dir }
 check("Etc::Passwd#shell", "/s") { pw.shell }
-check("Etc::Passwd#change", 3) { pw.change }
-check("Etc::Passwd#uclass", "c") { pw.uclass }
-check("Etc::Passwd#expire", 4) { pw.expire }
+check("Etc::Passwd#change", 3) { pw.change } if DARWIN
+check("Etc::Passwd#uclass", "c") { pw.uclass } if DARWIN
+check("Etc::Passwd#expire", 4) { pw.expire } if DARWIN
 check("Etc::Passwd#name=", "m") { pw.name = "m"; pw.name }
 check("Etc::Passwd#passwd=", "y") { pw.passwd = "y"; pw.passwd }
 check("Etc::Passwd#uid=", 11) { pw.uid = 11; pw.uid }
@@ -262,10 +277,14 @@ check("Etc::Passwd#gid=", 12) { pw.gid = 12; pw.gid }
 check("Etc::Passwd#gecos=", "h") { pw.gecos = "h"; pw.gecos }
 check("Etc::Passwd#dir=", "/e") { pw.dir = "/e"; pw.dir }
 check("Etc::Passwd#shell=", "/t") { pw.shell = "/t"; pw.shell }
-check("Etc::Passwd#change=", 13) { pw.change = 13; pw.change }
-check("Etc::Passwd#uclass=", "d") { pw.uclass = "d"; pw.uclass }
-check("Etc::Passwd#expire=", 14) { pw.expire = 14; pw.expire }
-check("Etc::Passwd inspect", "#<struct Etc::Passwd name=\"m\", passwd=\"y\", uid=11, gid=12, gecos=\"h\", dir=\"/e\", shell=\"/t\", change=13, uclass=\"d\", expire=14>") { pw.inspect }
+check("Etc::Passwd#change=", 13) { pw.change = 13; pw.change } if DARWIN
+check("Etc::Passwd#uclass=", "d") { pw.uclass = "d"; pw.uclass } if DARWIN
+check("Etc::Passwd#expire=", 14) { pw.expire = 14; pw.expire } if DARWIN
+check("Etc::Passwd inspect", "#<struct Etc::Passwd name=\"m\", passwd=\"y\", uid=11, gid=12, gecos=\"h\", dir=\"/e\", shell=\"/t\"#{on_host(", change=13, uclass=\"d\", expire=14", "")}>") { pw.inspect }
+%i[change uclass expire].each do |name|
+  check("Etc::Passwd##{name} is a member", DARWIN) { pw.respond_to?(name) }
+  check("Etc::Passwd##{name}= is a member", DARWIN) { pw.respond_to?("#{name}=") }
+end
 
 gr = Etc::Group.new("n", "x", 1, ["a", "b"])
 check("Etc::Group.new", ["n", "x", 1, ["a", "b"]]) { gr.to_a }

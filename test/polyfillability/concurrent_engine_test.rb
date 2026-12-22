@@ -6,8 +6,8 @@ check("Concurrent::Utility::EngineDetector#on_cruby?", true) { Concurrent.on_cru
 check("Concurrent::Utility::EngineDetector#on_jruby?", false) { Concurrent.on_jruby? }
 check("Concurrent::Utility::EngineDetector#on_truffleruby?", false) { Concurrent.on_truffleruby? }
 check("Concurrent::Utility::EngineDetector#on_windows?", false) { Concurrent.on_windows? }
-check("Concurrent::Utility::EngineDetector#on_osx?", true) { Concurrent.on_osx? }
-check("Concurrent::Utility::EngineDetector#on_linux?", false) { Concurrent.on_linux? }
+check("Concurrent::Utility::EngineDetector#on_osx?", RbConfig::CONFIG["host_os"].start_with?("darwin")) { Concurrent.on_osx? }
+check("Concurrent::Utility::EngineDetector#on_linux?", RbConfig::CONFIG["host_os"].start_with?("linux")) { Concurrent.on_linux? }
 check("Concurrent::Utility::EngineDetector#ruby_version", [true, false, true, false, true, false]) do
   [Concurrent.ruby_version("4.0.5", :==, 4, 0, 5), Concurrent.ruby_version("4.0.5", :==, 4, 0, 6),
    Concurrent.ruby_version("4.0.5", :>=, 4, 0, 5), Concurrent.ruby_version("4.0.5", :>, 4, 0, 5),
