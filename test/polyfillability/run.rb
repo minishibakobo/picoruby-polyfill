@@ -6,7 +6,7 @@ ROOT = File.expand_path("../..", DIR)
 PICORUBY = ENV.fetch("PICORUBY", "picoruby")
 TIMEOUT = (ENV["RUN_TIMEOUT"] || "120").to_i
 NOFILE = [256, Process.getrlimit(:NOFILE)[1]]
-NAMES = %w[racc bcrypt fiddle random method_owner syntax_error numeric require_relative nio4r kernel copy module ruby2_keywords const_source_location conversion yaml encoding concurrent_engine nokogiri process_system cooperative_io stringio strscan openssl_classes mbedtls_binary date syslog time time_kernel exceptions io_file_constants private_initialize io_wait io_nonblock ruby_constants raise objspace object_space env enumerable errno file_stat argf io file_ops enumerator messages errno_context backtrace exit string_compare string_insert ractor sqlite3 json json_common json_add time_core unicode_normalize regexp libll liboga liboga_parse liboga_query liboga_ast prism ripper global_alias herb set skiptrace]
+NAMES = %w[racc core_gaps bcrypt fiddle random method_owner syntax_error numeric require_relative nio4r kernel copy module ruby2_keywords const_source_location conversion yaml encoding concurrent_engine nokogiri process_system cooperative_io stringio strscan openssl_classes mbedtls_binary date syslog time time_kernel exceptions io_file_constants private_initialize io_wait io_nonblock ruby_constants raise objspace object_space env enumerable errno file_stat argf io file_ops enumerator messages errno_context backtrace exit string_compare string_insert ractor sqlite3 json json_common json_add time_core unicode_normalize regexp libll liboga liboga_parse liboga_query liboga_ast prism ripper global_alias herb set skiptrace]
 
 POSIX_NATIVE = ["PosixNative", "needs a PicoRuby built with picoruby-bundler's examples/build_config/host-bundler.rb, which defines PosixNative"]
 
@@ -18,6 +18,7 @@ REQUIRED_CONSTANTS = {
   "herb" => ["HerbNative", "needs a PicoRuby built with picoruby-bundler's examples/build_config/host-bundler.rb, which defines HerbNative"],
   "fiddle" => ["FiddleNative", "needs a PicoRuby built with picoruby-bundler's examples/build_config/host-bundler.rb and libffi, which defines FiddleNative"],
   "racc" => ["RaccNative", "needs a PicoRuby built with picoruby-bundler's examples/build_config/host-bundler.rb, which defines RaccNative"],
+  "core_gaps" => ["[].__plus_array", "needs a PicoRuby built with picoruby-bundler's examples/build_config/host-bundler.rb, which has picoruby-core-gaps"],
   "bcrypt" => ["BcryptNative", "needs a PicoRuby built with picoruby-bundler's examples/build_config/host-bundler.rb, which defines BcryptNative"],
   "nokogiri" => ["NokogiriNative", "needs a PicoRuby built with picoruby-bundler's examples/build_config/host-bundler.rb, which defines NokogiriNative"],
   "skiptrace" => ["FrameNative", "needs a PicoRuby built with picoruby-bundler's examples/build_config/host-bundler.rb, which defines FrameNative"],

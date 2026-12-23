@@ -698,7 +698,7 @@ class Hash
 
     keys = []
     self.each {|k,v|
-      if yield([k, v])
+      if yield(k, v)
         keys.push(k)
       end
     }
@@ -715,7 +715,7 @@ class Hash
     h = {}
     h.compare_by_identity if compare_by_identity?
     self.each {|k,v|
-      unless yield([k, v])
+      unless yield(k, v)
         h[k] = v
       end
     }
@@ -728,7 +728,7 @@ class Hash
 
     keys = []
     self.each {|k,v|
-      unless yield([k, v])
+      unless yield(k, v)
         keys.push(k)
       end
     }
@@ -746,7 +746,7 @@ class Hash
     h = {}
     h.compare_by_identity if compare_by_identity?
     self.each {|k,v|
-      if yield([k, v])
+      if yield(k, v)
         h[k] = v
       end
     }
@@ -769,7 +769,7 @@ class Hash
     raise FrozenError, "can't modify frozen #{self.class}" if frozen?
 
     self.each do |k, v|
-      unless yield([k, v])
+      unless yield(k, v)
         self.delete(k)
       end
     end

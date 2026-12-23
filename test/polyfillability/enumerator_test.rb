@@ -421,4 +421,7 @@ observe("Kernel#to_enum of a collection with a size, each") { CountedCollection.
 observe("Kernel#enum_for of a lazy enumerator without a size block") { [1, 2, 3].lazy.enum_for(:each_slice, 2).size }
 observe("Kernel#to_enum of a lazy enumerator with a size block") { [1, 2, 3].lazy.to_enum(:each_slice, 2) { 7 }.size }
 
+check("Hash#select with a lambda of two parameters", [{b: 2}, {b: 2}, {a: 1}, {b: 2}, {a: 1}, {b: 2}]) { two = ->(_key, value) { value > 1 }; pairs = {a: 1, b: 2}; [pairs.select(&two), pairs.filter(&two), pairs.reject(&two), pairs.dup.select!(&two), pairs.dup.reject!(&two), pairs.dup.keep_if(&two)] }
+check("Hash#select yields the key and the value", [[:a, :b], {a: 1}, true]) { pairs = {a: 1, b: 2}; first = []; pairs.select { |one| first << one }; [first, pairs.select { |key, _| key == :a }, pairs.select.is_a?(Enumerator)] }
+
 check_finish

@@ -148,11 +148,11 @@ class Regexp
       raise ArgumentError, "unknown regexp option: #{option}" if option.is_a?(String) && option.chars.any? { !"imxunes".include?(it) }
       if args.size.between?(1, 2) && !source.is_a?(Regexp)
         source = PicorubyPolyfillConvert.string(source).dup
-        expanded = Regexp.__expand_grapheme_clusters(source)
+        expanded = Regexp.__expand(source)
         unless expanded == source
           original = source.freeze
           source = expanded
-          encoding_probe = Regexp.new(Regexp.__expand_grapheme_clusters(original, "(?:)"), option)
+          encoding_probe = Regexp.new(Regexp.__expand(original, "(?:)"), option)
           option = option & ~(FIXEDENCODING | NOENCODING) if option.is_a?(Integer)
           option = option.delete("n") if option.is_a?(String)
         end
@@ -177,6 +177,17 @@ class Regexp
       @__encoding_bits = bits
       self
     end
+  end
+
+  DEFAULT_IGNORABLE = '\u{AD}\u{34F}\u{61C}\u{115F}-\u{1160}\u{17B4}-\u{17B5}\u{180B}-\u{180F}\u{200B}-\u{200F}\u{202A}-\u{202E}\u{2060}-\u{206F}\u{3164}\u{FE00}-\u{FE0F}\u{FEFF}\u{FFA0}\u{FFF0}-\u{FFF8}\u{1BCA0}-\u{1BCA3}\u{1D173}-\u{1D17A}\u{E0000}-\u{E0FFF}'
+  private_constant :DEFAULT_IGNORABLE
+
+  def self.__expand(source, grapheme_cluster = nil)
+    if source.include?("{Default_Ignorable_Code_Point}")
+      source = source.gsub("\\p{Default_Ignorable_Code_Point}") { "[#{DEFAULT_IGNORABLE}]" }
+      source = source.gsub("\\P{Default_Ignorable_Code_Point}") { "[^#{DEFAULT_IGNORABLE}]" }
+    end
+    __expand_grapheme_clusters(source, grapheme_cluster)
   end
 
   def self.__expand_grapheme_clusters(source, replacement = nil)

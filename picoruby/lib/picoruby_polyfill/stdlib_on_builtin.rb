@@ -11,7 +11,7 @@ module StdlibOnBuiltin
   POLYFILLS = {"sqlite3" => %w[picoruby_polyfill/sqlite3_core picoruby_polyfill/sqlite3_pragmas], "yaml" => %w[picoruby_polyfill/yaml_dump psych]}
   POLYFILLS["skiptrace/location"] = %w[picoruby_polyfill/skiptrace_native] if defined?(FrameNative)
   REPLACEMENTS = {}
-  REPLACEMENTS.update("prism/ffi" => "picoruby_polyfill/prism_ffi", "prism/translation/ripper/sexp" => "picoruby_polyfill/prism_ripper_sexp") if defined?(PrismNative)
+  REPLACEMENTS.update("prism/ffi" => "picoruby_polyfill/prism_ffi") if defined?(PrismNative)
   REPLACEMENTS.update("herb/herb" => "picoruby_polyfill/herb_native") if defined?(HerbNative)
   REPLACEMENTS.update("nokogiri/nokogiri" => "picoruby_polyfill/nokogiri_native") if defined?(NokogiriNative)
   REPLACEMENTS.update("fiddle/ffi_backend" => "picoruby_polyfill/fiddle_native") if defined?(FiddleNative)

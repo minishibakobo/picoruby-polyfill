@@ -1,0 +1,4 @@
+Array#+
+Array#-
+Array#grep
+Hash#merge

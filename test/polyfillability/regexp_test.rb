@@ -271,4 +271,10 @@ rx("String#grapheme_clusters empty") { "".grapheme_clusters }
 rx("String#each_grapheme_cluster") { clusters = []; result = "éa".each_grapheme_cluster { |cluster| clusters << cluster }; [clusters, result] }
 rx("String#each_grapheme_cluster without a block") { "éa".each_grapheme_cluster.to_a }
 
+check("Regexp.new with Default_Ignorable_Code_Point", [1, nil, 0, "[\\p{Cc}[\\p{Default_Ignorable_Code_Point}&&\\P{Cf}]]", [true, false]]) do
+  pattern = "[\\p{Cc}[\\p{Default_Ignorable_Code_Point}&&\\P{Cf}]]"
+  regexp = Regexp.new(pattern)
+  [regexp =~ "a\u034f", regexp =~ "a\u00ad", Regexp.new("\\P{Default_Ignorable_Code_Point}") =~ "a", regexp.source, ["\u200b", "a"].map { Regexp.new("\\A\\p{Default_Ignorable_Code_Point}").match?(it) }]
+end
+
 check_finish
