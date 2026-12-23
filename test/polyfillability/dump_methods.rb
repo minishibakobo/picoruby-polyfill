@@ -113,6 +113,8 @@ lists = {
   "core_gaps" => %w[Array#+ Array#- Array#grep Hash#merge],
   "bcrypt" => %w[BCrypt::Engine.generate_salt BCrypt::Engine.hash_secret BCrypt::Password.create BCrypt::Password.new],
   "mbedtls_binary" => %w[Digest::Base#digest OpenSSL::Cipher#final OpenSSL::Digest#digest OpenSSL::HMAC#digest OpenSSL::PKCS5.pbkdf2_hmac],
+  "openssl_ssl" => %w[OpenSSL::Buffering#read OpenSSL::SSL::SSLContext#verify_hostname= OpenSSL::SSL::SSLContext#verify_mode= OpenSSL::SSL::SSLSocket#connect OpenSSL::SSL::SSLSocket#post_connection_check],
+  "zlib_inflate" => ["Zlib::Inflate#inflate"],
   "openssl_classes" => ["OpenSSL::Cipher#iv_len="],
   "date" => [Date, DateTime].flat_map { |k|
     k.instance_methods(false).reject { |n| k.instance_method(n).source_location }.map { |n| "#{k.name}##{n}" } +

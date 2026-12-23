@@ -72,7 +72,9 @@ Where a C function lies between the running code and the task scheduler, as in a
 
 `picoruby_polyfill/mbedtls_binary.rb` marks what `MbedTLS::Digest` and `MbedTLS::Cipher` return as BINARY, as CRuby marks digests and ciphertexts, so that a slice of them counts bytes. The built-in `digest` and `openssl` are written over these two classes.
 
-`openssl` is the built-in `picoruby-openssl`. PicoRuby defines `OpenSSL` at boot, so `picoruby_polyfill/openssl_classes.rb` is loaded at boot too. It defines `OpenSSL::Cipher#iv_len=` and the classes of `OpenSSL::SSL`, `X509` and `PKey` that gems name, compare with and rescue. Calling `new` of those classes raises `NotImplementedError`.
+`openssl` is the built-in `picoruby-openssl`, with `OpenSSL::SSL` and `X509::Store` from `picoruby-openssl-ssl` of picoruby-bundler. PicoRuby defines `OpenSSL` at boot, so `picoruby_polyfill/openssl_classes.rb` is loaded at boot too. It defines `OpenSSL::Cipher#iv_len=` and the classes of `X509` and `PKey` that gems name, compare with and rescue. Calling `new` of those classes raises `NotImplementedError`.
+
+`picoruby_polyfill/zlib_inflate.rb` makes the built-in `Zlib::Inflate#inflate` yield its output to a block, which Net::HTTP reads compressed responses with.
 
 `rbconfig` on PicoRuby comes from picoruby-bundler, which writes CRuby's `RbConfig` at `bundle install`. Files here that require `rbconfig` use that one.
 
@@ -100,7 +102,7 @@ runs the tests on `<binary>` and builds nothing. `<binary>` is a PicoRuby built 
 
 `JSON_VERSION=<version> PICORUBY=<binary> ruby test/polyfillability/run.rb json json_common json_add` runs those tests against an installed json gem of that version (`gem install json -v <version>`). On CRuby the tests call `gem "json", <version>`; for PicoRuby `run.rb` puts the gem's `lib` on the load path in the generated `bundle.literals`. Without `JSON_VERSION` the tests run the default gem, 2.18.0. The method lists are `json_methods.txt` and `json_add_methods.txt` for 2.18.0 and `json_<major.minor>_methods.txt` and `json_add_2.19_methods.txt` for the other versions, written by `dump_methods.rb`; `json_add` does not run for json 3, which has no `json/add`.
 
-`prism` and `ripper` run only on a PicoRuby that defines `PrismNative`, `regexp` only on one that defines `Regexp::STEP_LIMIT`, which `mruby-regexp` defines, `core_gaps` only on one with `picoruby-core-gaps`, and `io_file_constants`, `file_stat`, `io`, `io_wait`, `io_nonblock`, `process_system` and `cooperative_io` only on one that defines `PosixNative`. On any other, `run.rb` prints `SKIP <name>: <reason>` in place of `PASS` or `FAIL`, and the task still exits 0. `REQUIRED_CONSTANTS` in `run.rb` names, for each such test, the constant PicoRuby must define and the reason.
+`prism` and `ripper` run only on a PicoRuby that defines `PrismNative`, `regexp` only on one that defines `Regexp::STEP_LIMIT`, which `mruby-regexp` defines, `core_gaps` only on one with `picoruby-core-gaps`, `openssl_ssl` only on one that defines `TLSNative`, and `io_file_constants`, `file_stat`, `io`, `io_wait`, `io_nonblock`, `process_system` and `cooperative_io` only on one that defines `PosixNative`. On any other, `run.rb` prints `SKIP <name>: <reason>` in place of `PASS` or `FAIL`, and the task still exits 0. `REQUIRED_CONSTANTS` in `run.rb` names, for each such test, the constant PicoRuby must define and the reason.
 
 PicoRuby runs each test with the heap size `bundle picoruby exec` gives an app: `PICORUBY_HEAP_SIZE`, or picoruby-bundler's default when it is unset. A PicoRuby on the libc allocator, as picoruby-bundler builds it, ignores the heap size. Each test is stopped after `RUN_TIMEOUT` seconds (default 120). To run some of them, list their names.
 
@@ -120,7 +122,7 @@ A test consists of the following files. Adding `<name>` to `NAMES` in `test/poly
 | `<name>_methods.txt` | The names of the methods and classes checked, one per line. CRuby's output needs an `ok` line whose label starts with that name as its first word. A list of a CRuby library's API is written by `dump_methods.rb`; a list of the behaviors one fix changes is written with its test |
 | `<name>_unsupported.txt` | Names from `<name>_methods.txt` that PicoRuby cannot match, as `<name>: <reason>`. These names need no `ok` line |
 
-Values that vary by OS or machine are printed rather than written as expected values. `run.rb` compares CRuby's and PicoRuby's output line by line.
+Values that vary by OS or machine are printed rather than written as expected values. `run.rb` compares CRuby's and PicoRuby's output line by line. It sets `CRUBY` to the path of CRuby, with which `openssl_ssl_test.rb` starts the TLS server `tls_server.rb`.
 
 `ruby test/polyfillability/dump_methods.rb [<dir>]` writes the API lists from the running CRuby into `test/polyfillability`, or into `<dir>`.
 

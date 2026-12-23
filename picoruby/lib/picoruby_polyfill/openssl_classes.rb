@@ -13,36 +13,14 @@ module OpenSSL
   private_class_method :define_errors, :define_classes
 
   module ASN1; end
-  module Buffering; end
   module PKey; end
-  module X509; end
-
-  module SSL
-    VERIFY_NONE = 0
-    VERIFY_PEER = 1
-    VERIFY_FAIL_IF_NO_PEER_CERT = 2
-    VERIFY_CLIENT_ONCE = 4
-
-    class SSLError < OpenSSLError
-    end
-
-    class SSLErrorWaitReadable < SSLError
-      include IO::WaitReadable
-    end
-
-    class SSLErrorWaitWritable < SSLError
-      include IO::WaitWritable
-    end
-  end
 
   define_errors(self, :BNError)
   define_classes(self, :BN)
   define_errors(PKey, :PKeyError)
   define_classes(PKey, :PKey)
   define_classes(PKey, :DH, :DSA, :EC, :RSA, superclass: PKey::PKey)
-  define_classes(SSL, :SSLContext, :SSLServer, :SSLSocket, :Session)
-  define_errors(X509, :CertificateError, :StoreError)
-  define_classes(X509, :Certificate, :Name, :Store)
+  define_classes(X509, :Name)
 
   class Cipher
     def iv_len=(length)
