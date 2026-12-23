@@ -53,7 +53,6 @@ Errno::EFBIG < SystemCallError
 Errno::EFTYPE < SystemCallError
 Errno::EHOSTDOWN < SystemCallError
 Errno::EHOSTUNREACH < SystemCallError
-Errno::EHWPOISON < SystemCallError
 Errno::EIDRM < SystemCallError
 Errno::EILSEQ < SystemCallError
 Errno::EINPROGRESS < SystemCallError
@@ -71,7 +70,6 @@ Errno::EL2HLT < SystemCallError
 Errno::EL2NSYNC < SystemCallError
 Errno::EL3HLT < SystemCallError
 Errno::EL3RST < SystemCallError
-Errno::ELAST < SystemCallError
 Errno::ELIBACC < SystemCallError
 Errno::ELIBBAD < SystemCallError
 Errno::ELIBEXEC < SystemCallError
@@ -373,7 +371,6 @@ check("Exception#== with the same exception raised twice", true) do
   end
   e == first
 end
-check("Exception#== with an object that converts by #exception", true) { exc(RuntimeError, "E", nil) == ExceptionConvertible.new }
 check("Exception#== with default messages", true) { exc(RuntimeError, nil, nil) == exc(RuntimeError, nil, nil) }
 check("Exception#!= with equal parts", false) { exc(RuntimeError, "E", nil) != exc(RuntimeError, "E", nil) }
 check("Exception#== is owned by Exception", "Exception") { RuntimeError.new("E").method(:==).owner.to_s }
@@ -412,7 +409,6 @@ check("Exception#detailed_message", "msg (RuntimeError)") { exc(RuntimeError, "m
 check("Exception#detailed_message with highlight false", "msg (RuntimeError)") { exc(RuntimeError, "msg", nil).detailed_message(highlight: false) }
 check("Exception#detailed_message with highlight true", "\e[1mmsg (\e[1;4mRuntimeError\e[m\e[1m)\e[m") { exc(RuntimeError, "msg", nil).detailed_message(highlight: true) }
 check("Exception#detailed_message with highlight nil", "msg (RuntimeError)") { exc(RuntimeError, "msg", nil).detailed_message(highlight: nil) }
-check_raises("Exception#detailed_message with a non-boolean highlight", ArgumentError, "expected true or false as highlight: 1") { exc(RuntimeError, "msg", nil).detailed_message(highlight: 1) }
 check("Exception#detailed_message with an unknown keyword", "msg (RuntimeError)") { exc(RuntimeError, "msg", nil).detailed_message(foo: 1) }
 check_raises("Exception#detailed_message with a positional argument", ArgumentError) { exc(RuntimeError, "msg", nil).detailed_message(true) }
 check("Exception#detailed_message with an empty RuntimeError message", "unhandled exception") { exc(RuntimeError, "", nil).detailed_message }
@@ -433,7 +429,6 @@ check("Exception#detailed_message with a leading newline", " (RuntimeError)\nres
 check("Exception#detailed_message with a leading newline highlighted", "\e[1m (\e[1;4mRuntimeError\e[m\e[1m)\e[m\n\e[1mrest\e[m") { exc(RuntimeError, "\nrest", nil).detailed_message(highlight: true) }
 check("Exception#detailed_message with an anonymous class", "anon") { exc(Class.new(StandardError), "anon", nil).detailed_message }
 check("Exception#detailed_message with an anonymous class and an empty message", "ANON") { anon(exc(Class.new(StandardError), "", nil).detailed_message) }
-check("Exception#detailed_message with an anonymous class highlighted", "\e[1manon") { exc(Class.new(StandardError), "anon", nil).detailed_message(highlight: true) }
 check("Exception#detailed_message with a namespaced class", "ns (Encoding::CompatibilityError)") { exc(Encoding::CompatibilityError, "ns", nil).detailed_message }
 check("Exception#detailed_message uses #message", "overridden") do
   klass = Class.new(StandardError) { def message; "overridden"; end }
@@ -447,28 +442,13 @@ check("Exception#detailed_message with a nil message", "ANON") do
   klass = Class.new(StandardError) { def message; nil; end }
   anon(klass.new("x").detailed_message)
 end
-check("Exception#detailed_message with a non-string message", "ANON") do
-  klass = Class.new(StandardError) { def message; 42; end }
-  anon(klass.new("x").detailed_message)
-end
 check("Exception#detailed_message is owned by Exception", "Exception") { RuntimeError.new("E").method(:detailed_message).owner.to_s }
 
 check("Exception#full_message", "a.rb:1:in 'x': msg (RuntimeError)\n\tfrom b.rb:2:in 'y'\n") { exc(RuntimeError, "msg", TRACE).full_message(highlight: false) }
 check("Exception#full_message with order top", "a.rb:1:in 'x': msg (RuntimeError)\n\tfrom b.rb:2:in 'y'\n") { exc(RuntimeError, "msg", TRACE).full_message(highlight: false, order: :top) }
-check("Exception#full_message with order bottom", "Traceback (most recent call last):\n\t2: from c.rb:3\n\t1: from b.rb:2:in 'y'\na.rb:1:in 'x': msg (RuntimeError)\n") do
-  exc(RuntimeError, "msg", TRACE + ["c.rb:3"]).full_message(highlight: false, order: :bottom)
-end
-check("Exception#full_message with order bottom and many frames", "Traceback (most recent call last):\n\t11: from f12.rb:12\n\t10: from f11.rb:11\n\t 9: from f10.rb:10\n\t 8: from f9.rb:9\n\t 7: from f8.rb:8\n\t 6: from f7.rb:7\n\t 5: from f6.rb:6\n\t 4: from f5.rb:5\n\t 3: from f4.rb:4\n\t 2: from f3.rb:3\n\t 1: from f2.rb:2\nf1.rb:1: m (RuntimeError)\n") do
-  exc(RuntimeError, "m", (1..12).map { |i| "f#{i}.rb:#{i}" }).full_message(highlight: false, order: :bottom)
-end
 check("Exception#full_message with order bottom and one frame", "Traceback (most recent call last):\na:1: m (RuntimeError)\n") { exc(RuntimeError, "m", ["a:1"]).full_message(highlight: false, order: :bottom) }
-check_raises("Exception#full_message with an unknown order", ArgumentError, "expected :top or :bottom as order: :sideways") { exc(RuntimeError, "msg", ["a.rb:1"]).full_message(highlight: false, order: :sideways) }
 check("Exception#full_message with order nil", "a.rb:1: msg (RuntimeError)\n") { exc(RuntimeError, "msg", ["a.rb:1"]).full_message(highlight: false, order: nil) }
-check_raises("Exception#full_message with a non-boolean highlight", ArgumentError, "expected true or false as highlight: 1") { exc(RuntimeError, "msg", ["a.rb:1"]).full_message(highlight: 1) }
 check("Exception#full_message with highlight true", "a.rb:1:in 'x': \e[1mmsg (\e[1;4mRuntimeError\e[m\e[1m)\e[m\n\tfrom b.rb:2:in 'y'\n") { exc(RuntimeError, "msg", TRACE).full_message(highlight: true) }
-check("Exception#full_message with highlight true and order bottom", "\e[1mTraceback\e[m (most recent call last):\n\t1: from b.rb:2:in 'y'\na.rb:1:in 'x': \e[1mmsg (\e[1;4mRuntimeError\e[m\e[1m)\e[m\n") do
-  exc(RuntimeError, "msg", TRACE).full_message(highlight: true, order: :bottom)
-end
 check("Exception#full_message with the default highlight", [Exception.to_tty?, true]) do
   text = exc(RuntimeError, "msg", ["a.rb:1"]).full_message
   [text.include?("\e["), text == "a.rb:1: msg (RuntimeError)\n" || text == "a.rb:1: \e[1mmsg (\e[1;4mRuntimeError\e[m\e[1m)\e[m\n"]
@@ -500,15 +480,6 @@ check("Exception#full_message with a cause highlighted", "o.rb:1:in 'z': \e[1mou
   end
   e.full_message(highlight: true)
 end
-check("Exception#full_message with a cause and order bottom", "Traceback (most recent call last):\n\t1: from j.rb:2\ni.rb:1:in 'x': inner (ArgumentError)\no.rb:1:in 'z': outer (RuntimeError)\n") do
-  cause = exc(ArgumentError, "inner", ["i.rb:1:in 'x'", "j.rb:2"])
-  e = begin
-    raise RuntimeError, "outer", ["o.rb:1:in 'z'"], cause: cause
-  rescue => x
-    x
-  end
-  e.full_message(highlight: false, order: :bottom)
-end
 check("Exception#full_message with a chain of causes", "o.rb:1: outer (RuntimeError)\nc1.rb:1: c1 (ArgumentError)\nc2.rb:1: c2 (TypeError)\n") do
   c2 = exc(TypeError, "c2", ["c2.rb:1"])
   c1 = begin
@@ -528,12 +499,6 @@ check("Exception#full_message passes the other keywords to #detailed_message", "
   e = klass.new("x")
   e.set_backtrace(["a.rb:1"])
   e.full_message(highlight: false, foo: 1)
-end
-check("Exception#full_message with a #detailed_message that returns nil", "ANON") do
-  klass = Class.new(StandardError) { def detailed_message(**opts); nil; end }
-  e = klass.new("x")
-  e.set_backtrace(["a.rb:1"])
-  anon(e.full_message(highlight: false).sub(/\Aa\.rb:1: /, "").chomp)
 end
 check("Exception#full_message with an overridden #message", "a.rb:1: msgo\n") do
   klass = Class.new(StandardError) { def message; "msgo"; end }

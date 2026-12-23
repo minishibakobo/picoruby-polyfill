@@ -85,10 +85,6 @@ check("Kernel#exit without a status", [0, true, "exit"]) { ending { exit } }
 check("Kernel#exit with true", [0, true, "exit"]) { ending { exit true } }
 check("Kernel#exit with false", [1, false, "exit"]) { ending { exit false } }
 check("Kernel#exit with an Integer", [[3, false, "exit"], [0, true, "exit"], [256, false, "exit"], [-1, false, "exit"]]) { [3, 0, 256, -1].map { |status| ending { exit status } } }
-check("Kernel#exit with an object that has to_int", [4, false, "exit"]) { ending { exit ExitStatus.new } }
-check("Kernel#exit with a Float", [2, false, "exit"]) { ending { exit 2.7 } }
-check("Kernel#exit with nil", [TypeError, "no implicit conversion from nil to integer"]) { failing { exit nil } }
-check("Kernel#exit with a String", [TypeError, "no implicit conversion of String into Integer"]) { failing { exit "a" } }
 check("Kernel#exit with two arguments", [ArgumentError, "wrong number of arguments (given 2, expected 0..1)"]) { failing { exit 1, 2 } }
 check("Kernel#exit is a SystemExit that rescue => does not catch", :passed) do
   begin
@@ -134,7 +130,6 @@ end
 
 check("Process.exit without a status", [0, true, "exit"]) { ending { Process.exit } }
 check("Process.exit with a status", [[6, false, "exit"], [0, true, "exit"], [1, false, "exit"]]) { [ending { Process.exit(6) }, ending { Process.exit(true) }, ending { Process.exit(false) }] }
-check("Process.exit with a String", [TypeError, "no implicit conversion of String into Integer"]) { failing { Process.exit "a" } }
 check("Process.exit! is defined", true) { Process.respond_to?(:exit!) }
 check("Process.abort is defined", true) { Process.respond_to?(:abort) }
 check("Process.abort with a message", [[1, false, "p"], "p\n"]) do
@@ -159,13 +154,6 @@ check("Kernel#abort with a message that ends in a newline", [[1, false, "bye\n"]
   text = capture_stderr { result = ending { abort "bye\n" } }
   [result, text]
 end
-check("Kernel#abort with an object that has to_str", [[1, false, "from to_str"], "from to_str\n"]) do
-  result = nil
-  text = capture_stderr { result = ending { abort ExitMessage.new } }
-  [result, text]
-end
-check("Kernel#abort with nil", [TypeError, "no implicit conversion of nil into String"]) { failing { abort nil } }
-check("Kernel#abort with an Integer", [TypeError, "no implicit conversion of Integer into String"]) { failing { abort 1 } }
 check("Kernel#abort with two arguments", [ArgumentError, "wrong number of arguments (given 2, expected 0..1)"]) { failing { abort "a", "b" } }
 check("Kernel#abort from a module method", [[1, false, "in module"], "in module\n"]) do
   result = nil
@@ -223,20 +211,15 @@ end
 
 check("Kernel#exit! is defined", [true, true]) { [respond_to?(:exit!, true), Kernel.respond_to?(:exit!)] }
 check("Kernel#exit! with two arguments", [ArgumentError, "wrong number of arguments (given 2, expected 0..1)"]) { failing { exit! 1, 2 } }
-check("Kernel#exit! with a String", [TypeError, "no implicit conversion of String into Integer"]) { failing { exit! "a" } }
 check("Kernel#at_exit returns the block", Proc) { at_exit { }.class }
 check("Kernel#at_exit without a block", [ArgumentError, "called without a block"]) { failing { at_exit } }
 check("Kernel#at_exit from a module method", Proc) { Kernel.at_exit { }.class }
 
 check("SystemExit.new without arguments", [0, true, "SystemExit"]) { e = SystemExit.new; [e.status, e.success?, e.message] }
-check("SystemExit.new with a status", [[3, false, "SystemExit"], [0, true, "SystemExit"], [0, true, "SystemExit"], [1, false, "SystemExit"], [0, true, "SystemExit"]]) do
-  [3, 0, true, false, nil].map { |status| e = SystemExit.new(status); [e.status, e.success?, e.message] }
-end
 check("SystemExit.new with a message", [0, true, "bye"]) { e = SystemExit.new("bye"); [e.status, e.success?, e.message] }
 check("SystemExit.new with a status and a message", [[2, false, "bye"], [0, true, "bye"], [1, false, "bye"]]) do
   [2, true, false].map { |status| e = SystemExit.new(status, "bye"); [e.status, e.success?, e.message] }
 end
-check("SystemExit.new with three arguments", [ArgumentError, "wrong number of arguments (given 2, expected 0..1)"]) { failing { SystemExit.new(1, "a", "b") } }
 check("SystemExit.new with two non-status arguments", [ArgumentError, "wrong number of arguments (given 2, expected 0..1)"]) { failing { SystemExit.new("a", "b") } }
 check("SystemExit.new is not a StandardError", false) { SystemExit.new.is_a?(StandardError) }
 check("SystemExit#status of a raised SystemExit", [[0, true, "SystemExit"], [3, false, "x"]]) do

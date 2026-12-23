@@ -66,14 +66,12 @@ ENV.one?
 ENV.partition
 ENV.rassoc
 ENV.reduce
-ENV.rehash
 ENV.reject
 ENV.reject!
 ENV.replace
 ENV.reverse_each
 ENV.select
 ENV.select!
-ENV.shift
 ENV.size
 ENV.slice
 ENV.slice_after

@@ -1,98 +1,36 @@
 module PicorubyPolyfillExit
   EXIT = Kernel.instance_method(:exit)
-  EXIT_BANG = Kernel.instance_method(:exit!)
 
-  def self.status(value)
-    return 0 if true.equal?(value)
-    return 1 if false.equal?(value)
-    PicorubyPolyfillConvert.int(value)
-  end
-
-  def self.arity(args)
-    raise ArgumentError, "wrong number of arguments (given #{args.size}, expected 0..1)" if args.size > 1
-  end
-
-  def self.terminate(status, message)
-    EXIT.bind_call(Kernel, status)
+  def self.error(*args)
+    EXIT.bind_call(Kernel, true)
   rescue SystemExit => error
-    error.__send__(:initialize, error.status, message)
-    ::Kernel.raise error
+    error.__send__(:initialize, *args)
+    error
   end
 end
 
 class SystemExit
-  def initialize(*args)
-    first = args[0]
-    if true.equal?(first)
-      @status = 0
-      rest = args[1, args.size - 1]
-    elsif false.equal?(first)
-      @status = 1
-      rest = args[1, args.size - 1]
-    elsif Integer === first
-      @status = first
-      rest = args[1, args.size - 1]
-    else
-      @status = 0
-      rest = args
-    end
-    raise ArgumentError, "wrong number of arguments (given #{rest.size}, expected 0..1)" if rest.size > 1
-    if rest.empty? || rest[0].nil?
-      super()
-    else
-      super(rest[0])
-    end
-  end
+  def self.new(*args) = equal?(SystemExit) ? PicorubyPolyfillExit.error(*args) : super
 
-  class << self
-    alias __new_without_exit_flag new
-
-    def new(*args)
-      return __new_without_exit_flag(*args) unless equal?(SystemExit)
-      begin
-        PicorubyPolyfillExit::EXIT.bind_call(Kernel, true)
-      rescue SystemExit => error
-        error.__send__(:initialize, *args)
-        error
-      end
-    end
-
-    alias exception new
-  end
+  singleton_class.alias_method :exception, :new
 end
 
 module Kernel
-  def exit(*args)
-    PicorubyPolyfillExit.arity(args)
-    status = PicorubyPolyfillExit.status(args.empty? ? true : args[0])
-    PicorubyPolyfillExit.terminate(status, "exit")
-  end
+  alias __exit_bang_engine exit!
 
-  def exit!(*args)
-    PicorubyPolyfillExit.arity(args)
-    PicorubyPolyfillExit::EXIT_BANG.bind_call(self, PicorubyPolyfillExit.status(args.empty? ? false : args[0]))
-  end
+  def exit(status = true) = raise(SystemExit.new(status, "exit"))
 
-  def abort(*args)
-    PicorubyPolyfillExit.arity(args)
-    if args.empty?
-      error = $!
-      $stderr.write(error.full_message) if error
-      message = "exit"
-    else
-      message = PicorubyPolyfillConvert.string(args[0])
-      $stderr.puts(message)
-    end
-    PicorubyPolyfillExit.terminate(1, message)
+  def exit!(status = false) = __exit_bang_engine(status)
+
+  def abort(message = nil)
+    text = message || $!&.full_message
+    $stderr.puts(text) if text
+    raise SystemExit.new(1, message || "exit")
   end
 
   module_function :exit, :exit!, :abort
 end
 
 module Process
-  def self.exit(*args) = Kernel.exit(*args)
-
-  def self.exit!(*args) = Kernel.exit!(*args)
-
-  def self.abort(*args) = Kernel.abort(*args)
+  %i[exit exit! abort].each { |name| define_singleton_method(name) { |*args| Kernel.__send__(name, *args) } }
 end

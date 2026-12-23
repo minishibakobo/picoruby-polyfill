@@ -50,7 +50,6 @@ Errno::EFBIG
 Errno::EFTYPE
 Errno::EHOSTDOWN
 Errno::EHOSTUNREACH
-Errno::EHWPOISON
 Errno::EIDRM
 Errno::EILSEQ
 Errno::EINPROGRESS
@@ -68,7 +67,6 @@ Errno::EL2HLT
 Errno::EL2NSYNC
 Errno::EL3HLT
 Errno::EL3RST
-Errno::ELAST
 Errno::ELIBACC
 Errno::ELIBBAD
 Errno::ELIBEXEC
