@@ -21,5 +21,5 @@ class IO
 
   private
 
-  def __set_nonblock(value) = PicorubyPolyfillCoio.set_nonblock(self, value)
+  def __set_nonblock(value) = CRubyCoreCoio.set_nonblock(self, value)
 end

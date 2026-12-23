@@ -9,42 +9,8 @@ TIMEOUT = (ENV["RUN_TIMEOUT"] || "120").to_i
 NOFILE = [256, Process.getrlimit(:NOFILE)[1]]
 NAMES = %w[racc core_gaps bcrypt fiddle random method_owner syntax_error numeric require_relative nio4r kernel copy module conversion yaml encoding concurrent_engine nokogiri process_system cooperative_io stringio strscan openssl_classes zlib_inflate openssl_ssl mbedtls_binary date syslog time time_kernel exceptions io_file_constants io_wait io_nonblock ruby_constants raise objspace object_space env enumerable errno file_stat io file_ops enumerator messages backtrace exit string_compare ractor sqlite3 json json_common json_add time_core unicode_normalize regexp libll liboga liboga_parse liboga_query liboga_ast prism ripper global_alias herb set skiptrace]
 
-POSIX_NATIVE = ["PosixNative", "needs a PicoRuby built with picoruby-bundler's examples/build_config/host-bundler.rb, which defines PosixNative"]
-
 REQUIRED_CONSTANTS = {
-  "prism" => ["PrismNative", "needs a PicoRuby built with picoruby-bundler's examples/build_config/host-bundler.rb, which defines PrismNative"],
-  "ripper" => ["PrismNative", "needs a PicoRuby built with picoruby-bundler's examples/build_config/host-bundler.rb, which defines PrismNative"],
-  "global_alias" => ["PrismNative", "needs a PicoRuby built with picoruby-bundler's examples/build_config/host-bundler.rb, which defines PrismNative"],
-  "syntax_error" => ["PrismNative", "needs a PicoRuby built with picoruby-bundler's examples/build_config/host-bundler.rb, which defines PrismNative"],
-  "herb" => ["HerbNative", "needs a PicoRuby built with picoruby-bundler's examples/build_config/host-bundler.rb, which defines HerbNative"],
-  "fiddle" => ["FiddleNative", "needs a PicoRuby built with picoruby-bundler's examples/build_config/host-bundler.rb and libffi, which defines FiddleNative"],
-  "racc" => ["RaccNative", "needs a PicoRuby built with picoruby-bundler's examples/build_config/host-bundler.rb, which defines RaccNative"],
-  "core_gaps" => ["[].__plus_array", "needs a PicoRuby built with picoruby-bundler's examples/build_config/host-bundler.rb, which has picoruby-core-gaps"],
-  "openssl_ssl" => ["TLSNative", "needs a PicoRuby built with picoruby-bundler's examples/build_config/host-bundler.rb, which defines TLSNative"],
-  "yaml" => ["PsychNative", "needs a PicoRuby built with picoruby-bundler's examples/build_config/host-bundler.rb, which defines PsychNative"],
-  "libll" => ["RubyLLNative", "needs a PicoRuby built with picoruby-bundler's examples/build_config/host-bundler.rb, which defines RubyLLNative"],
-  "liboga" => ["OgaNative", "needs a PicoRuby built with picoruby-bundler's examples/build_config/host-bundler.rb, which defines OgaNative"],
-  "liboga_parse" => ["OgaNative", "needs a PicoRuby built with picoruby-bundler's examples/build_config/host-bundler.rb, which defines OgaNative"],
-  "liboga_query" => ["OgaNative", "needs a PicoRuby built with picoruby-bundler's examples/build_config/host-bundler.rb, which defines OgaNative"],
-  "liboga_ast" => ["OgaNative", "needs a PicoRuby built with picoruby-bundler's examples/build_config/host-bundler.rb, which defines OgaNative"],
-  "date" => ["DateNative", "needs a PicoRuby built with picoruby-bundler's examples/build_config/host-bundler.rb, which defines DateNative"],
-  "syslog" => ["SyslogNative", "needs a PicoRuby built with picoruby-bundler's examples/build_config/host-bundler.rb, which defines SyslogNative"],
-  "sqlite3" => ["Sqlite3Native", "needs a PicoRuby built with picoruby-bundler's examples/build_config/host-bundler.rb, which defines Sqlite3Native"],
-  "json" => ["JsonNative", "needs a PicoRuby built with picoruby-bundler's examples/build_config/host-bundler.rb, which defines JsonNative"],
-  "json_common" => ["JsonNative", "needs a PicoRuby built with picoruby-bundler's examples/build_config/host-bundler.rb, which defines JsonNative"],
-  "json_add" => ["JsonNative", "needs a PicoRuby built with picoruby-bundler's examples/build_config/host-bundler.rb, which defines JsonNative"],
-  "bcrypt" => ["BcryptNative", "needs a PicoRuby built with picoruby-bundler's examples/build_config/host-bundler.rb, which defines BcryptNative"],
-  "nokogiri" => ["NokogiriNative", "needs a PicoRuby built with picoruby-bundler's examples/build_config/host-bundler.rb, which defines NokogiriNative"],
-  "skiptrace" => ["FrameNative", "needs a PicoRuby built with picoruby-bundler's examples/build_config/host-bundler.rb, which defines FrameNative"],
-  "backtrace" => ["FrameNative.core_paths", "needs a PicoRuby built with picoruby-bundler's examples/build_config/host-bundler.rb, whose FrameNative labels the frames of a backtrace"],
-  "regexp" => ["Regexp::STEP_LIMIT", "needs a PicoRuby built with picoruby-bundler's examples/build_config/host-bundler.rb, whose Regexp is mruby-regexp, which defines Regexp::STEP_LIMIT"],
-  "io_file_constants" => POSIX_NATIVE,
-  "file_stat" => POSIX_NATIVE,
-  "io" => POSIX_NATIVE,
-  "io_wait" => POSIX_NATIVE,
-  "io_nonblock" => POSIX_NATIVE,
-  "process_system" => POSIX_NATIVE,
-  "cooperative_io" => POSIX_NATIVE
+  "fiddle" => ["FiddleNative", "needs a PicoRuby built with picoruby-bundler's examples/build_config/host-bundler.rb and libffi, which defines FiddleNative"]
 }
 
 SETUP_DIR = File.join(ROOT, "test/generated/polyfillability")

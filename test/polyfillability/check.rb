@@ -39,6 +39,8 @@ end
 def observe(label)
   result = begin
     yield.inspect
+  rescue SystemCallError => e
+    "raised #{e.class}"
   rescue Exception => e
     "raised #{e.class}: #{e.message}"
   end

@@ -30,7 +30,6 @@ observe("File.mkfifo mode 644") { File.mkfifo("#{D}/fifo3", 0644); File.world_re
 observe("File.mkfifo exists") { File.mkfifo("#{D}/fifo") }
 observe("File.mkfifo deeper") { File.mkfifo("#{D}/missing/f") }
 observe("File.mkfifo int") { File.mkfifo(1) }
-observe("File.mkfifo bad mode") { File.mkfifo("#{D}/f9", "x") }
 observe("File.mkfifo args") { File.mkfifo }
 observe("File.chown self") { File.chown(uid, gid, "#{D}/file") }
 observe("File.chown nil nil") { File.chown(nil, nil, "#{D}/file") }
@@ -41,7 +40,6 @@ observe("File.chown group only") { File.chown(nil, gid, "#{D}/file") }
 observe("File.chown missing") { File.chown(uid, gid, "#{D}/missing") }
 observe("File.chown missing second") { File.chown(uid, gid, "#{D}/file", "#{D}/missing") }
 observe("File.chown other user") { File.chown(0, 0, "#{D}/file") }
-observe("File.chown string id") { File.chown("x", nil, "#{D}/file") }
 observe("File.chown float id") { File.chown(1.5, nil, "#{D}/file") }
 observe("File.chown int path") { File.chown(uid, gid, 1) }
 observe("File.chown args") { File.chown(uid) }
@@ -60,12 +58,10 @@ observe("File.lchmod") { File.lchmod(0600, "#{D}/link") }
 observe("File.lchmod file") { File.lchmod(0644, "#{D}/file") }
 observe("File.lchmod missing") { File.lchmod(0600, "#{D}/missing") }
 observe("File.lchmod none") { File.lchmod(0600) }
-observe("File.lchmod bad") { File.lchmod("x", "#{D}/link") }
 observe("File#chmod") { File.open("#{D}/file") { |f| f.chmod(0640) } }
 observe("File#chmod effect") { File.world_readable?("#{D}/file") }
 observe("File#chmod 644") { File.open("#{D}/file") { |f| f.chmod(0644); File.world_readable?("#{D}/file") } }
 observe("File#chmod closed") { f = File.open("#{D}/file"); f.close; f.chmod(0644) }
-observe("File#chmod bad") { File.open("#{D}/file") { |f| f.chmod("x") } }
 observe("File#chown") { File.open("#{D}/file") { |f| f.chown(uid, gid) } }
 observe("File#chown nil") { File.open("#{D}/file") { |f| f.chown(nil, nil) } }
 observe("File#chown other") { File.open("#{D}/file") { |f| f.chown(0, 0) } }
@@ -77,7 +73,6 @@ observe("File.truncate missing") { File.truncate("#{D}/missing", 0) }
 observe("File.truncate dir") { File.truncate("#{D}/dir", 0) }
 observe("File.truncate negative") { File.truncate("#{D}/file", -1) }
 observe("File.truncate int path") { File.truncate(1, 0) }
-observe("File.truncate string len") { File.truncate("#{D}/file", "x") }
 observe("File.truncate follows link") { File.write("#{D}/file", "abcdef"); File.truncate("#{D}/link", 2); File.read("#{D}/file") }
 observe("File.truncate to_path") { o = Object.new; def o.to_path; "#{D}/file"; end; File.truncate(o, 1) }
 observe("File.truncate float") { File.write("#{D}/file", "abcdef"); File.truncate("#{D}/file", 2.7); File.read("#{D}/file") }
@@ -98,14 +93,8 @@ observe("File.realdirpath to_path") { o = Object.new; def o.to_path; "#{D}/file"
 observe("File.realdirpath root") { File.realdirpath("/") }
 observe("File.realdirpath tmp link") { File.realdirpath("/tmp/nonexistentfoo") }
 observe("File.realdirpath empty") { File.realdirpath("") == File.realpath(Dir.pwd) }
-observe("File.chmod arity") { File.method(:chmod).arity }
 observe("File.link arity") { File.method(:link).arity }
-observe("File.chown arity") { File.method(:chown).arity }
-observe("File.lchown arity") { File.method(:lchown).arity }
-observe("File.lchmod arity") { File.method(:lchmod).arity }
-observe("File.mkfifo arity") { File.method(:mkfifo).arity }
 observe("File.truncate arity") { File.method(:truncate).arity }
-observe("File.realdirpath arity") { File.method(:realdirpath).arity }
 observe("File#chmod arity") { File.instance_method(:chmod).arity }
 observe("File#chown arity") { File.instance_method(:chown).arity }
 

@@ -88,7 +88,7 @@ SNIPPETS.each_with_index do |src, i|
   probe("Ripper.sexp_raw snippet #{i}") { signature(Ripper.sexp_raw(src)) }
 end
 
-FILES = %w[check.rb ripper_test.rb ../../picoruby/lib/strscan.rb ../../picoruby/lib/picoruby_polyfill/enumerable.rb]
+FILES = %w[check.rb ripper_test.rb ../../picoruby/lib/strscan.rb ../../picoruby/lib/picoruby_polyfill/prism_ffi.rb]
 FILES.each do |name|
   src = File.read(File.join(DIR, name))
   probe("Ripper.lex file #{File.basename(name)}") { tokens = Ripper.lex(src); [tokens.size, checksum(without_state(tokens))] }

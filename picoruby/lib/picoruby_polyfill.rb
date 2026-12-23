@@ -1,41 +1,8 @@
-require "picoruby_polyfill/implicit_conversion"
+unless defined?(CRubyCoreConvert) && defined?(PosixNative)
+  raise LoadError, "picoruby-polyfill needs a PicoRuby built with picoruby-bundler's examples/build_config/host-bundler.rb"
+end
+
+FrameNative.core_paths << "#{__dir__}/" if defined?(FrameNative.core_paths)
+
 require "picoruby_polyfill/require_relative"
-require "picoruby_polyfill/ruby_constants"
-require "picoruby_polyfill/module"
-require "picoruby_polyfill/conversion"
-require "picoruby_polyfill/encoding_names"
-require "picoruby_polyfill/encoding"
 require "picoruby_polyfill/stdlib_on_builtin"
-require "picoruby_polyfill/exceptions"
-require "picoruby_polyfill/errno"
-require "picoruby_polyfill/file_stat" if defined?(PosixNative)
-require "picoruby_polyfill/file_ops"
-require "picoruby_polyfill/glob"
-require "picoruby_polyfill/stringio"
-require "picoruby_polyfill/io"
-require "picoruby_polyfill/io_constants" if defined?(PosixNative)
-require "picoruby_polyfill/raise"
-require "picoruby_polyfill/backtrace"
-require "picoruby_polyfill/exit"
-require "picoruby_polyfill/object_space"
-require "picoruby_polyfill/set_core"
-require "picoruby_polyfill/enumerable"
-require "picoruby_polyfill/enumerator"
-require "picoruby_polyfill/time_aliases"
-require "picoruby_polyfill/messages"
-require "picoruby_polyfill/numeric"
-require "picoruby_polyfill/random"
-require "picoruby_polyfill/unicode_normalize"
-require "picoruby_polyfill/env"
-require "picoruby_polyfill/io_wait"
-require "picoruby_polyfill/regexp"
-require "picoruby_polyfill/copy"
-require "picoruby_polyfill/zlib_inflate"
-require "picoruby_polyfill/mbedtls_binary"
-require "picoruby_polyfill/openssl_classes"
-require "picoruby_polyfill/cooperative_io"
-require "process_system"
-require "picoruby_polyfill/syntax_error" if defined?(PrismNative)
-require "picoruby_polyfill/global_alias" if defined?(PrismNative)
-require "picoruby_polyfill/kernel"
-require "picoruby_polyfill/method_owner"

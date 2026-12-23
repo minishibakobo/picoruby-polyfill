@@ -22,8 +22,8 @@ The table is for a difference that the order above leaves here. Edit only this r
 | Kind of difference | Place |
 | --- | --- |
 | A CRuby standard library or C extension is missing | `picoruby/lib/<feature>.rb`, named after CRuby's feature name |
-| A core class or method behaves differently | `picoruby/lib/picoruby_polyfill/<topic>.rb`, required from `picoruby/lib/picoruby_polyfill.rb` before `private_initialize` |
-| C code that PicoRuby's build leaves out, or C functions no built-in gem exposes to Ruby | An mrbgem in picoruby-bundler, added by its `examples/build_config/host-bundler.rb`, and the Ruby side here. The test names the constant the mrbgem defines in `REQUIRED_CONSTANTS` of `test/polyfillability/run.rb` |
+| A core class or method behaves differently | An mrbgem in picoruby-bundler: `picoruby-cruby-core`, or `picoruby-posix-native` for files, IO and processes. The test is here |
+| C code that PicoRuby's build leaves out, or C functions no built-in gem exposes to Ruby | An mrbgem in picoruby-bundler, added by its `examples/build_config/host-bundler.rb`, and the Ruby side here. |
 | The VM semantics, the compiler, or a built-in gem's C code differs | An issue in this repository. The test is skipped with the reason and the issue number in `<name>_unsupported.txt` |
 
 ## Tracing a difference

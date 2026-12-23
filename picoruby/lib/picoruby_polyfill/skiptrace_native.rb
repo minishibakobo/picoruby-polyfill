@@ -29,4 +29,4 @@ class Exception
   def bindings = @__bindings ? Skiptrace.__without_core_methods(@__bindings) : []
 end
 
-PicorubyPolyfillRaise.on_raise = Skiptrace.method(:__record)
+CRubyCoreRaise.on_raise = Skiptrace.method(:__record)
