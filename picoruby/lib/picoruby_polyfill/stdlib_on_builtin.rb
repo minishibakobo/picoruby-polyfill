@@ -3,11 +3,7 @@ module Kernel
 end
 
 module StdlibOnBuiltin
-  NAMES = %w[time json]
-  BEFORE = {
-    "json" => %w[picoruby_polyfill/json_builtin],
-    "json/common" => %w[picoruby_polyfill/json_builtin]
-  }
+  NAMES = %w[time]
   POLYFILLS = {}
   POLYFILLS["skiptrace/location"] = %w[picoruby_polyfill/skiptrace_native] if defined?(FrameNative)
   REPLACEMENTS = {}
@@ -21,6 +17,7 @@ module StdlibOnBuiltin
   REPLACEMENTS.update("libll" => "picoruby_polyfill/ruby_ll_native") if defined?(RubyLLNative)
   REPLACEMENTS.update("liboga" => "picoruby_polyfill/oga_native") if defined?(OgaNative)
   REPLACEMENTS.update("date_core" => "picoruby_polyfill/date_native") if defined?(DateNative)
+  REPLACEMENTS.update("json/ext/parser" => "picoruby_polyfill/json_parser_native", "json/ext/generator" => "picoruby_polyfill/json_generator_native") if defined?(JsonNative)
   REPLACEMENTS.update("syslog_ext" => "picoruby_polyfill/syslog_native") if defined?(SyslogNative)
   REPLACEMENTS.update("sqlite3/sqlite3_native" => "picoruby_polyfill/sqlite3_native") if defined?(Sqlite3Native)
   PicorubyBundler.const_set(:EXTENSIONS, REPLACEMENTS.keys.map { it.delete_suffix(".so") }) if defined?(PicorubyBundler)
@@ -37,7 +34,6 @@ module StdlibOnBuiltin
   def self.require(name)
     replaced = REPLACEMENTS.keys.find { name == it || name.end_with?("/#{it}") }
     return yield REPLACEMENTS[replaced] if replaced
-    BEFORE[name]&.each { Kernel.require it }
     result = yield name
     POLYFILLS[name]&.each { Kernel.require it }
     NAMES.include?(name) ? load_over_builtin(name) : result

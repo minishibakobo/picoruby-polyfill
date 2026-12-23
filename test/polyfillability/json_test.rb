@@ -389,7 +389,7 @@ check("JSON.generate writes mixed keys that do not collide", "{\"a\":1,\"b\":2}"
 check("JSON.generate writes nested structures", "{\"a\":[1,2,{\"b\":null}],\"c\":{},\"d\":[],\"e\":[[]]}") do
   JSON.generate({"a" => [1, 2, {"b" => nil}], "c" => {}, "d" => [], "e" => [[]]})
 end
-check("JSON.generate indent writes indents without newlines", "{  \"a\":[    1,    2]}") { JSON.generate({"a" => [1, 2]}, indent: "  ") }
+check("JSON.generate indent writes indents without newlines", since(3, 3) ? "{\"a\":[1,2]}" : "{  \"a\":[    1,    2]}") { JSON.generate({"a" => [1, 2]}, indent: "  ") }
 check("JSON.generate object_nl writes newlines in objects", "{\n\"a\":[1,2],\n\"b\":1\n}") { JSON.generate({"a" => [1, 2], "b" => 1}, object_nl: "\n") }
 check("JSON.generate array_nl writes newlines in arrays", "{\"a\":[\n1,\n2\n],\"b\":1}") { JSON.generate({"a" => [1, 2], "b" => 1}, array_nl: "\n") }
 check("JSON.generate space writes a space after the colon", "{\"a\": [1,2],\"b\": 1}") { JSON.generate({"a" => [1, 2], "b" => 1}, space: " ") }
@@ -480,7 +480,7 @@ check("JSON.pretty_generate writes scalars and empty containers", ["{}", "[]", "
   [JSON.pretty_generate({}), JSON.pretty_generate([]), JSON.pretty_generate([[], {}]), JSON.pretty_generate(1), JSON.pretty_generate("a"), JSON.pretty_generate(nil)]
 end
 check("JSON.pretty_generate takes options that override the layout", "{\n\t\"a\": [\n\t\t1\n\t]\n}") { JSON.pretty_generate({"a" => [1]}, indent: "\t") }
-check("JSON.pretty_generate takes a State", "{x\"a\":[xx1]}") { JSON.pretty_generate({"a" => [1]}, JSON::State.new(indent: "x")) }
+check("JSON.pretty_generate takes a State", since(3, 3) ? "{\"a\":[1]}" : "{x\"a\":[xx1]}") { JSON.pretty_generate({"a" => [1]}, JSON::State.new(indent: "x")) }
 check("JSON.pretty_generate takes an object that answers to_hash", "[\n 1\n]") do
   options = Object.new
   def options.to_hash
@@ -502,7 +502,7 @@ check("JSON.dump writes to an IO and returns it", [true, "{\"a\":1}"]) do
   [r.equal?(io), io.string]
 end
 verify_raises("JSON.dump raises ArgumentError past the depth limit", ArgumentError, "exceed depth limit") { JSON.dump([[[1]]], 2) }
-check("JSON.dump takes generate options", "{  \"a\":[\n    1\n  ]}") { JSON.dump({"a" => [1]}, indent: "  ", array_nl: "\n") }
+check("JSON.dump takes generate options", since(3, 3) ? "{\"a\":[\n    1\n  ]}" : "{  \"a\":[\n    1\n  ]}") { JSON.dump({"a" => [1]}, indent: "  ", array_nl: "\n") }
 check("JSON.dump takes options after an IO", "[\n 1,\n 2\n]") do
   io = StringIO.new
   JSON.dump([1, 2], io, indent: " ", array_nl: "\n")

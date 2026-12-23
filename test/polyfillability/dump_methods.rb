@@ -151,12 +151,4 @@ lists["json"] = cruby("--disable-gems", "-e", JSON_API)
 
 lists["json_add"] = cruby("--disable-gems", "-e", JSON_ADD)
 
-{"2.19" => "2.19.3", "3.0" => "3.0.1", "3.1" => "3.1.0", "3.2" => "3.2.0"}.each do |minor, version|
-  lists["json_#{minor}"] = cruby("-e", JSON_API, version)
-end
-lists["json_add_2.19"] = cruby("-e", JSON_ADD, "2.19.3")
-
-lists.each do |name, lines|
-  File.write(File.join(dir, "#{name}_methods.txt"), lines.uniq.sort.join("\n") + "\n")
-  puts "#{name}: #{lines.uniq.size}"
-end
+lists["json_3.3"] = cruby("-e", JSON_API, "3.3.2")

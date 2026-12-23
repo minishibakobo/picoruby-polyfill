@@ -35,6 +35,7 @@ WIDE_BYTES.each do |name, bytes|
   check("String#encode to #{name}", bytes) { WIDE_TEXT.encode(name).bytes }
   check("String#encode from #{name}", [WIDE_TEXT, Encoding::UTF_8]) { bytes.pack("C*").encode("UTF-8", name).then { [it, it.encoding] } }
 end
+check("String#encode to UTF-16 and UTF-32 with a byte order mark", [[254, 255, 0, 97], [0, 0, 254, 255, 0, 0, 0, 97]]) { ["a".encode("UTF-16").bytes, "a".encode("UTF-32").bytes] }
 check_raises("String#encode from UTF-16LE with a lone surrogate", Encoding::InvalidByteSequenceError) { "\x00\xD8".b.encode("UTF-8", "UTF-16LE") }
 check("String#encode from UTF-16LE with invalid: :replace", "\uFFFD") { "\x00\xD8".b.encode("UTF-8", "UTF-16LE", invalid: :replace) }
 check_raises("String#encode of invalid bytes to UTF-16LE", Encoding::InvalidByteSequenceError) { "\xFF".encode("UTF-16LE") }
