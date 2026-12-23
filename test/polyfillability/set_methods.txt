@@ -1,9 +1,7 @@
 Enumerable#to_set
-Set.[]
-Set#-
 Set#&
-Set#^
 Set#+
+Set#-
 Set#<
 Set#<<
 Set#<=
@@ -12,7 +10,7 @@ Set#==
 Set#===
 Set#>
 Set#>=
-Set#|
+Set#^
 Set#add
 Set#add?
 Set#classify
@@ -21,8 +19,8 @@ Set#collect!
 Set#compare_by_identity
 Set#compare_by_identity?
 Set#delete
-Set#delete_if
 Set#delete?
+Set#delete_if
 Set#difference
 Set#disjoint?
 Set#divide
@@ -35,6 +33,7 @@ Set#flatten!
 Set#hash
 Set#include?
 Set#inspect
+Set#instance_variables
 Set#intersect?
 Set#intersection
 Set#join
@@ -43,6 +42,8 @@ Set#length
 Set#map!
 Set#member?
 Set#merge
+Set#pretty_print
+Set#pretty_print_cycle
 Set#proper_subset?
 Set#proper_superset?
 Set#reject!
@@ -57,5 +58,5 @@ Set#to_a
 Set#to_s
 Set#to_set
 Set#union
-Set#pretty_print
-Set#pretty_print_cycle
+Set#|
+Set.[]

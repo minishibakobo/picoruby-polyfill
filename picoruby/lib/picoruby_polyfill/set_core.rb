@@ -30,6 +30,8 @@ class Set
 
   def compare_by_identity? = @hash.compare_by_identity?
 
+  def instance_variables = super - [:@hash]
+
   def size = @hash.size
   alias length size
 

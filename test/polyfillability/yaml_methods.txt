@@ -3,7 +3,6 @@ Object.yaml_tag
 Psych.add_builtin_type
 Psych.add_domain_type
 Psych.add_tag
-Psych.config
 Psych.domain_types
 Psych.domain_types=
 Psych.dump

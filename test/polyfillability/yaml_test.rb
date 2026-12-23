@@ -210,17 +210,29 @@ check("Psych.remove_type", ["tag:yaml.org,2002:probe", "tag:example.com,2002:pro
   Psych.remove_type("tag:probe2")
   Psych.domain_types.keys
 end
-check("Psych.config holds the tag tables", [true, true, true]) do
-  config = Psych.config
-  [config.load_tags.equal?(Psych.load_tags), config.dump_tags.equal?(Psych.dump_tags), config.domain_types.equal?(Psych.domain_types)]
+check("Psych.parse", [[:MAPPING, 1], ["k", "v"], "Psych::Nodes::Document"]) do
+  document = Psych.parse("k: v")
+  mapping = document.root
+  [[mapping.mapping? ? :MAPPING : :OTHER, mapping.style], mapping.children.map(&:value), document.class.name]
 end
-check("Psych.config setters change the tag tables", { "!c" => "C" }) do
-  saved = Psych.load_tags
-  Psych.config.load_tags = { "!c" => "C" }
-  value = Psych.load_tags
-  Psych.load_tags = saved
-  value
+check("Psych.parse_stream", [2, [{ "a" => 1 }, [2]]]) do
+  stream = Psych.parse_stream("a: 1\n---\n- 2\n")
+  [stream.children.size, stream.children.map(&:to_ruby)]
 end
+check("Psych.parse_file", { "d" => "text" }) do
+  path = File.join(ENV["TMPDIR"] || "/tmp", "picoruby-polyfill-parse-#{Process.pid}.yml")
+  File.write(path, "d: text\n")
+  Psych.parse_file(path).to_ruby
+ensure
+  File.delete(path)
+end
+check("Psych.parser", ["Psych::Parser", [1, 2]]) do
+  parser = Psych.parser
+  parser.parse("[1, 2]")
+  [parser.class.name, parser.handler.root.children.first.to_ruby]
+end
+check("Psych.libyaml_version", [3, true]) { [Psych.libyaml_version.size, Psych.libyaml_version.all?(Integer)] }
+check("Psych::Exception.name", %w[Psych::Exception Psych::BadAlias Psych::DisallowedClass]) { [Psych::Exception, Psych::BadAlias, Psych::DisallowedClass].map(&:name) }
 
 class DumpPlain
   def initialize

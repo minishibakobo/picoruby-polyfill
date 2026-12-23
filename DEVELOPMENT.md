@@ -17,7 +17,7 @@ picoruby-bundler (https://github.com/bash0C7/picoruby-bundler) loads the gem on 
 
 On a PicoRuby that has `SQLite3` built in, `StdlibOnBuiltin::POLYFILLS` in `picoruby_polyfill/stdlib_on_builtin.rb` makes `require "sqlite3"` load `sqlite3_core.rb` and `sqlite3_pragmas.rb`, which bring the built-in SQLite3 to the behavior of the sqlite3 gem 2.9.2. A PicoRuby without `SQLite3` raises `LoadError` on `require "sqlite3"` before either is loaded.
 
-`require "yaml"` loads `picoruby_polyfill/yaml_dump.rb` and `psych.rb` through the same `POLYFILLS` table. `yaml_dump.rb` defines `Psych.dump`, `Psych.safe_dump`, `Psych.dump_stream`, `Object#to_yaml`, `Object.yaml_tag`, `Set#encode_with`, `Set#init_with` and `Psych::Coder`, and requires `date` as psych does. `yaml_emitter.rb` builds the node tree as `Psych::Visitors::YAMLTree` does and writes it as libyaml's emitter does; `yaml_nonword.rb`, written by `tools/gen_yaml_nonword.rb`, holds the code points of the Basic Multilingual Plane that `[[:word:]]` does not match.
+`require "yaml"` loads the psych of CRuby or the psych gem that a `Gemfile.lock` pins, and `picoruby_polyfill/psych_native.rb` stands in for its `psych.so` with `PsychNative` of picoruby-bundler. The C extension and the Ruby files of psych meet at the same methods from 5.3.1 on, so the versions need not be equal; an older psych raises `LoadError`.
 
 `StdlibOnBuiltin::NAMES` lists the features whose CRuby file is loaded, after the built-in one is required, from the first directory on `$LOAD_PATH` that has it: `time` and `json`. For `json` that file is the json gem's `json.rb`: CRuby's default gem, or the gem a `Gemfile.lock` pins. `picoruby/lib/json/ext/parser.rb` and `picoruby/lib/json/ext/generator.rb` stand for the gem's two C extensions, `JSON::Ext::ParserConfig` and `JSON::Ext::Generator`, so the gem's Ruby files load unchanged. `StdlibOnBuiltin::BEFORE` names the files required before the first `require "json"` or `require "json/common"`: `picoruby_polyfill/json_builtin.rb` removes the constants of the built-in JSON that the gem defines itself. `parser.rb` and `generator.rb` read `JSON::VERSION` and behave as the C extensions of json 2.18, 2.19, 3.0, 3.1 and 3.2 do. `JSON::ResumableParser` of json 3 is not defined.
 
@@ -32,6 +32,7 @@ C extensions of gems that picoruby-bundler builds into PicoRuby are loaded throu
 | `FiddleNative` | `fiddle/ffi_backend`, which the fiddle gem requires on every engine but CRuby's. `fiddle_native.rb` also defines `Fiddle::FFI.errno`, from which the gem reads `Fiddle.last_error` there |
 | `RaccNative` | `racc/cparse`. With another version of racc, the parser runs on racc's runtime written in Ruby |
 | `BcryptNative` | `bcrypt_ext` |
+| `PsychNative` | `psych.so` |
 
 `Herb` reads `RUBY_PATCHLEVEL` before that, which `ruby_constants.rb` defines as 0, the value of a released version, since mruby has no patch level.
 
@@ -60,7 +61,7 @@ A backtrace shows a method of `picoruby/lib` as CRuby shows a method written in 
 
 Where a C function lies between the running code and the task scheduler, as in a file that `autoload` loads, `Thread.pass` and the waits of `cooperative_io.rb` do not switch threads; the wait blocks the process until the IO is ready.
 
-`picoruby_polyfill/set_core.rb` removes the built-in `Set` of `mruby-set`, whose order is that of its hash table, and defines `Set` and `Enumerable#to_set` on a `Hash`, so a `Set` keeps the order its elements were added in, as in CRuby. `Set#instance_variables` answers `[:@hash]`.
+`picoruby_polyfill/set_core.rb` removes the built-in `Set` of `mruby-set`, whose order is that of its hash table, and defines `Set` and `Enumerable#to_set` on a `Hash`, so a `Set` keeps the order its elements were added in, as in CRuby. `Set#instance_variables` leaves out `@hash`, by which psych sees that a `Set` is one of the core.
 
 `nio4r_ext.rb` stands for the C extension of the nio4r gem. It loads the gem's pure Ruby `nio/monitor`, `nio/selector` and `nio/bytebuffer`, makes `NIO::Selector#select` return `nil` when nothing is ready, and gives `NIO::ByteBuffer` `size` in place of `put`, as the C extension does.
 
@@ -132,7 +133,6 @@ Values that vary by OS or machine are printed rather than written as expected va
 | --- | --- |
 | `tools/check_no_comments.rb <file>...` | Prints the comment lines in the given Ruby files and exits 1 if there are any |
 | `tools/gen_grapheme_break.rb` | Generates `picoruby/lib/picoruby_polyfill/grapheme_break.rb` from the running CRuby |
-| `tools/gen_yaml_nonword.rb` | Generates `picoruby/lib/picoruby_polyfill/yaml_nonword.rb` from the running CRuby |
 | `tools/gen_ll_parser.rb <grammar.rll> <output.rb>` | Compiles a ruby-ll grammar with the ruby-ll 2.1.4 compiler and writes the parser without the comments the compiler emits. `test/polyfillability/libll_fixtures/sample_parser.rb` is made from `sample_parser.rll` |
 | `tools/rb_api.rb defs\|calls\|call-names\|gvars\|consts <file-or-dir>... [-- <name>...]` | Lists, with Prism, the methods a Ruby file defines, the calls it makes, the global variables it reads, writes and aliases, or the qualified constants it names, limited to the names after `--` (for `consts`, the names that start with one of them). A directory stands for every `.rb` file under it |
 | `tools/c_func.rb list\|func\|decls\|calls\|assign\|macro\|preproc <file> [<name>]` | Reads C source with tree-sitter: lists functions, prints one function, or lists declarations, calls, assignments, macros or preprocessor branches. `TREE_SITTER_C` names the grammar library |

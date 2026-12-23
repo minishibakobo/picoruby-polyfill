@@ -8,13 +8,14 @@ module StdlibOnBuiltin
     "json" => %w[picoruby_polyfill/json_builtin],
     "json/common" => %w[picoruby_polyfill/json_builtin]
   }
-  POLYFILLS = {"sqlite3" => %w[picoruby_polyfill/sqlite3_core picoruby_polyfill/sqlite3_pragmas], "yaml" => %w[picoruby_polyfill/yaml_dump psych]}
+  POLYFILLS = {"sqlite3" => %w[picoruby_polyfill/sqlite3_core picoruby_polyfill/sqlite3_pragmas]}
   POLYFILLS["skiptrace/location"] = %w[picoruby_polyfill/skiptrace_native] if defined?(FrameNative)
   REPLACEMENTS = {}
   REPLACEMENTS.update("prism/ffi" => "picoruby_polyfill/prism_ffi") if defined?(PrismNative)
   REPLACEMENTS.update("herb/herb" => "picoruby_polyfill/herb_native") if defined?(HerbNative)
   REPLACEMENTS.update("nokogiri/nokogiri" => "picoruby_polyfill/nokogiri_native") if defined?(NokogiriNative)
   REPLACEMENTS.update("fiddle/ffi_backend" => "picoruby_polyfill/fiddle_native") if defined?(FiddleNative)
+  REPLACEMENTS.update("psych.so" => "picoruby_polyfill/psych_native") if defined?(PsychNative)
   REPLACEMENTS.update("racc/cparse" => "picoruby_polyfill/racc_native") if defined?(RaccNative)
   REPLACEMENTS.update("bcrypt_ext" => "picoruby_polyfill/bcrypt_native") if defined?(BcryptNative)
   LOADED = {}

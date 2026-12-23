@@ -21,6 +21,7 @@ REQUIRED_CONSTANTS = {
   "racc" => ["RaccNative", "needs a PicoRuby built with picoruby-bundler's examples/build_config/host-bundler.rb, which defines RaccNative"],
   "core_gaps" => ["[].__plus_array", "needs a PicoRuby built with picoruby-bundler's examples/build_config/host-bundler.rb, which has picoruby-core-gaps"],
   "openssl_ssl" => ["TLSNative", "needs a PicoRuby built with picoruby-bundler's examples/build_config/host-bundler.rb, which defines TLSNative"],
+  "yaml" => ["PsychNative", "needs a PicoRuby built with picoruby-bundler's examples/build_config/host-bundler.rb, which defines PsychNative"],
   "bcrypt" => ["BcryptNative", "needs a PicoRuby built with picoruby-bundler's examples/build_config/host-bundler.rb, which defines BcryptNative"],
   "nokogiri" => ["NokogiriNative", "needs a PicoRuby built with picoruby-bundler's examples/build_config/host-bundler.rb, which defines NokogiriNative"],
   "skiptrace" => ["FrameNative", "needs a PicoRuby built with picoruby-bundler's examples/build_config/host-bundler.rb, which defines FrameNative"],

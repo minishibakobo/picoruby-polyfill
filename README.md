@@ -31,7 +31,7 @@ PicoRuby behaves differently from CRuby here even with this gem. The linked issu
 
 | On PicoRuby | Issue |
 | --- | --- |
-| A `String` is in UTF-8 or BINARY only. `encode` and `force_encoding` raise for other encodings such as Shift_JIS, and `File.read(path, encoding: "Shift_JIS:UTF-8")` returns the bytes unconverted without an error | [#30](https://github.com/bash0C7/picoruby-polyfill/issues/30) |
+| A `String` is in UTF-8 or BINARY only. `encode` and `force_encoding` raise for other encodings such as Shift_JIS, except that `encode` to UTF-16 and UTF-32 returns the bytes as BINARY and `encode` from them works, and `File.read(path, encoding: "Shift_JIS:UTF-8")` returns the bytes unconverted without an error | [#30](https://github.com/bash0C7/picoruby-polyfill/issues/30) |
 | A UTF-8 and a BINARY `String` of the same bytes are equal, also as keys of a `Hash` | [#19](https://github.com/bash0C7/picoruby-polyfill/issues/19) |
 | `rescue` with a module that defines `===` does not catch the error, so rspec prints "0 failures" for a failing example | [#8](https://github.com/bash0C7/picoruby-polyfill/issues/8) |
 | A call to a private method with a receiver raises `NoMethodError` and does not call `method_missing` | [#29](https://github.com/bash0C7/picoruby-polyfill/issues/29) |

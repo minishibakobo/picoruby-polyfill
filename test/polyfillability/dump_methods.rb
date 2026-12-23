@@ -110,7 +110,7 @@ end
 lists = {
   "stringio" => ["StringIO#read"],
   "strscan" => lines_for(StringScanner),
-  "core_gaps" => %w[Array#+ Array#- Array#grep Hash#merge],
+  "core_gaps" => %w[Array#+ Array#- Array#grep Hash#merge String#encode],
   "bcrypt" => %w[BCrypt::Engine.generate_salt BCrypt::Engine.hash_secret BCrypt::Password.create BCrypt::Password.new],
   "mbedtls_binary" => %w[Digest::Base#digest OpenSSL::Cipher#final OpenSSL::Digest#digest OpenSSL::HMAC#digest OpenSSL::PKCS5.pbkdf2_hmac],
   "openssl_ssl" => %w[OpenSSL::Buffering#read OpenSSL::SSL::SSLContext#verify_hostname= OpenSSL::SSL::SSLContext#verify_mode= OpenSSL::SSL::SSLSocket#connect OpenSSL::SSL::SSLSocket#post_connection_check],
@@ -143,9 +143,9 @@ lists["exceptions"] = cruby("--disable-gems", "-e", EXCEPTIONS) + ["NoMatchingPa
 
 lists["time"] = cruby("--disable-gems", "-e", TIME_ADDED) + ["Kernel#require", "Kernel.require"]
 
-lists["yaml"] = lines_for(Psych) + %w[Object#to_yaml Object.yaml_tag Set#encode_with Set#init_with Psych::Exception.name]
+lists["yaml"] = lines_for(Psych) - ["Psych.config"] + %w[Object#to_yaml Object.yaml_tag Set#encode_with Set#init_with Psych::Exception.name]
 
-lists["set"] = cruby("--disable-gems", "-e", SET_API)
+lists["set"] = cruby("--disable-gems", "-e", SET_API) + ["Set#instance_variables"]
 
 lists["json"] = cruby("--disable-gems", "-e", JSON_API)
 
