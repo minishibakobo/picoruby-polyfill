@@ -1,5 +1,5 @@
 require_relative "check"
-gem "sqlite3", "2.9.2" if RUBY_ENGINE == "ruby"
+gem "sqlite3", "2.11.0" if RUBY_ENGINE == "ruby"
 require "sqlite3"
 
 def mem(options = {})
@@ -13,8 +13,8 @@ def sample(options = {})
   db
 end
 
-check("SQLite3::VERSION", "2.9.2") { SQLite3::VERSION }
-check("SQLite3::VERSION_INFO", [[:ruby, :gem, :sqlite], { version: "2.9.2" }, [:compiled, :loaded, :packaged, :precompiled, :sqlcipher, :threadsafe]]) do
+check("SQLite3::VERSION", "2.11.0") { SQLite3::VERSION }
+check("SQLite3::VERSION_INFO", [[:ruby, :gem, :sqlite], { version: "2.11.0" }, [:compiled, :loaded, :packaged, :precompiled, :sqlcipher, :threadsafe]]) do
   info = SQLite3::VERSION_INFO
   [info.keys, info[:gem], info[:sqlite].keys]
 end
@@ -28,7 +28,6 @@ check("SQLite3::SQLITE_VERSION_NUMBER", true) do
 end
 check("SQLite3.libversion", true) { SQLite3.libversion == SQLite3::SQLITE_VERSION_NUMBER }
 check("SQLite3::SQLITE_PACKAGED_LIBRARIES", true) { SQLite3::SQLITE_PACKAGED_LIBRARIES }
-check("SQLite3::SQLITE_PRECOMPILED_LIBRARIES", true) { SQLite3::SQLITE_PRECOMPILED_LIBRARIES }
 check("SQLite3.threadsafe", Integer) { SQLite3.threadsafe.class }
 check("SQLite3.threadsafe?", true) { SQLite3.threadsafe? == (SQLite3.threadsafe > 0) }
 check("SQLite3.sqlcipher?", false) { SQLite3.sqlcipher? }
@@ -552,5 +551,20 @@ end
 
 SQLite3::ForkSafety.suppress_warnings!
 observe("SQLite3::ForkSafety.discard") { SQLite3::ForkSafety.discard }
+
+check("SQLite3::Database#default_cache_size", -2000) { SQLite3::Database.new(":memory:").default_cache_size }
+check("SQLite3::Database#default_cache_size=", 100) { db = SQLite3::Database.new(":memory:"); db.default_cache_size = 100; db.default_cache_size }
+check("SQLite3::Database#threads(value)", 2) { db = SQLite3::Database.new(":memory:"); db.threads = 2; db.threads }
+check("SQLite3.threadsafe(value)", [1, true]) { [SQLite3.threadsafe, SQLite3.threadsafe?] }
+check("SQLite3::Database#filename(db_name)", "") { SQLite3::Database.new(":memory:").filename("main") }
+check("SQLite3::Statement#bind_param(Blob)", [["blob", "\x00\xFF".b]]) do
+  SQLite3::Database.new(":memory:").execute("select typeof(?1), ?1", [SQLite3::Blob.new("\x00\xFF".b)])
+end
+check("SQLite3::Database#execute with fts5", [["hello world"]]) do
+  db = SQLite3::Database.new(":memory:")
+  db.execute("create virtual table pages using fts5(body)")
+  db.execute("insert into pages values ('hello world'), ('other')")
+  db.execute("select body from pages where pages match 'world'")
+end
 
 check_finish

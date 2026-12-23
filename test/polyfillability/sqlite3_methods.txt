@@ -5,7 +5,6 @@ SQLite3::SQLITE_LOADED_VERSION
 SQLite3::SQLITE_VERSION_NUMBER
 SQLite3.libversion
 SQLite3::SQLITE_PACKAGED_LIBRARIES
-SQLite3::SQLITE_PRECOMPILED_LIBRARIES
 SQLite3.threadsafe
 SQLite3.threadsafe?
 SQLite3.sqlcipher?
@@ -280,6 +279,5 @@ SQLite3::Database#default_cache_size
 SQLite3::Database#default_cache_size=
 SQLite3::Database#threads(value)
 SQLite3.threadsafe(value)
-SQLite3::SQLITE_VERSION(value)
 SQLite3::Database#filename(db_name)
 SQLite3::Statement#bind_param(Blob)

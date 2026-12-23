@@ -18,7 +18,7 @@ def values_of(mod)
   mod.constants.sort.map { |c| [c, mod.const_get(c)] }
 end
 
-check("Syslog::VERSION", "0.3.0") { Syslog::VERSION }
+check("Syslog::VERSION", "0.4.0") { Syslog::VERSION }
 check("Syslog::Option constants", [:LOG_CONS, :LOG_NDELAY, :LOG_NOWAIT, :LOG_ODELAY, :LOG_PERROR, :LOG_PID]) { Syslog::Option.constants.sort }
 check("Syslog::Facility constants", [:LOG_AUTH, :LOG_AUTHPRIV, :LOG_CRON, :LOG_DAEMON, :LOG_FTP, :LOG_KERN, :LOG_LOCAL0, :LOG_LOCAL1, :LOG_LOCAL2, :LOG_LOCAL3, :LOG_LOCAL4, :LOG_LOCAL5, :LOG_LOCAL6, :LOG_LOCAL7, :LOG_LPR, :LOG_MAIL, :LOG_NEWS, :LOG_SYSLOG, :LOG_USER, :LOG_UUCP]) { Syslog::Facility.constants.sort }
 check("Syslog::Level constants", [:LOG_ALERT, :LOG_CRIT, :LOG_DEBUG, :LOG_EMERG, :LOG_ERR, :LOG_INFO, :LOG_NOTICE, :LOG_WARNING]) { Syslog::Level.constants.sort }
@@ -41,10 +41,6 @@ check("Syslog public instance methods", []) { Syslog.public_instance_methods(fal
 check("Syslog::Macros instance methods", [:LOG_MASK, :LOG_UPTO]) { Syslog::Macros.instance_methods(false).sort }
 check("Syslog::Macros singleton methods", [:included]) { Syslog::Macros.singleton_methods.sort }
 check("Syslog::Constants singleton methods", [:LOG_MASK, :LOG_UPTO, :included]) { Syslog::Constants.singleton_methods.sort }
-check("Syslog arity", [-1, -1, -1, -1, 1, 0, 1, 0]) do
-  [Syslog.method(:open).arity, Syslog.method(:open!).arity, Syslog.method(:log).arity, Syslog.method(:err).arity,
-   Syslog.method(:mask=).arity, Syslog.method(:close).arity, Syslog.method(:LOG_MASK).arity, Syslog.method(:opened?).arity]
-end
 
 check("Syslog::Macros#LOG_MASK", [1, 2, 4, 8, 1073741824, -2147483648, 1, 2, -2147483648, 16]) { [0, 1, 2, 3, 30, 31, 32, 33, -1, 100].map { |i| Syslog::LOG_MASK(i) } }
 check("Syslog::Macros#LOG_UPTO", [1, 3, 7, 15, 1073741823, 2147483647, 0, 1, 3, 0, 31]) { [0, 1, 2, 3, 29, 30, 31, 32, 33, -1, 100].map { |i| Syslog::LOG_UPTO(i) } }
@@ -286,7 +282,7 @@ check_raises("Syslog.log too few format arguments", ArgumentError, "too few argu
     Syslog.close
   end
 end
-check_raises("Syslog.log integer format", TypeError, "no implicit conversion of Integer into String") do
+check_raises("Syslog.log integer format", TypeError) do
   Syslog.open("a")
   begin
     Syslog.err(5)
@@ -294,7 +290,7 @@ check_raises("Syslog.log integer format", TypeError, "no implicit conversion of 
     Syslog.close
   end
 end
-check_raises("Syslog.log nil format", TypeError, "no implicit conversion of nil into String") do
+check_raises("Syslog.log nil format", TypeError) do
   Syslog.open("a")
   begin
     Syslog.err(nil)

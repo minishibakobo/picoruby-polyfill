@@ -50,6 +50,12 @@ GEM
     ruby-ll (2.2.0)
       ansi
       ast
+    sqlite3 (2.11.0)
+      mini_portile2 (~> 2.8.0)
+    sqlite3 (2.11.0-arm64-darwin)
+    sqlite3 (2.11.0-x86_64-linux-gnu)
+    syslog (0.4.0)
+      logger
 
 PLATFORMS
   arm64-darwin
@@ -70,6 +76,8 @@ DEPENDENCIES
   prism (= 2.1.0)
   rails-html-sanitizer (= 1.7.2)
   ruby-ll (= 2.2.0)
+  sqlite3 (= 2.11.0)
+  syslog (= 0.4.0)
 
 CHECKSUMS
   ansi (1.6.1) sha256=0465a830a375a15f513096d7bbc1ff9fd49e5db94b6c598e5c25e63d1f3e55a9
@@ -99,6 +107,10 @@ CHECKSUMS
   racc (1.8.1) sha256=4a7f6929691dbec8b5209a0b373bc2614882b55fc5d2e447a21aaa691303d62f
   rails-html-sanitizer (1.7.2) sha256=a21ef45b7a6639fc8e2282473c547514cb86ae271616162a946bf89148fa2424
   ruby-ll (2.2.0) sha256=f8811ae1dfc77d6d95033a615aacb6ab8e93fb9f421fefe75107b077dc9ab588
+  sqlite3 (2.11.0) sha256=2f573986b198efd55373261934ca2e0c13e2eae8703d6e751bd13b3f531f6047
+  sqlite3 (2.11.0-arm64-darwin) sha256=21030e4b4c4df11a7e24b5ad80a2d6af7a0c9a8f0f655c364a21625492570f9c
+  sqlite3 (2.11.0-x86_64-linux-gnu) sha256=4f38857684e582f7c9c1558666b9edcf953c6ada7539c9d349bcc9605fd4755b
+  syslog (0.4.0) sha256=c4c38ae982fe72903ec41094b5e5f2dcbbc66f510d0225c9702e5e980d827472
 
 BUNDLED WITH
   4.0.12

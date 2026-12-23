@@ -8,7 +8,7 @@ module StdlibOnBuiltin
     "json" => %w[picoruby_polyfill/json_builtin],
     "json/common" => %w[picoruby_polyfill/json_builtin]
   }
-  POLYFILLS = {"sqlite3" => %w[picoruby_polyfill/sqlite3_core picoruby_polyfill/sqlite3_pragmas]}
+  POLYFILLS = {}
   POLYFILLS["skiptrace/location"] = %w[picoruby_polyfill/skiptrace_native] if defined?(FrameNative)
   REPLACEMENTS = {}
   REPLACEMENTS.update("prism/ffi" => "picoruby_polyfill/prism_ffi") if defined?(PrismNative)
@@ -20,6 +20,10 @@ module StdlibOnBuiltin
   REPLACEMENTS.update("bcrypt_ext" => "picoruby_polyfill/bcrypt_native") if defined?(BcryptNative)
   REPLACEMENTS.update("libll" => "picoruby_polyfill/ruby_ll_native") if defined?(RubyLLNative)
   REPLACEMENTS.update("liboga" => "picoruby_polyfill/oga_native") if defined?(OgaNative)
+  REPLACEMENTS.update("date_core" => "picoruby_polyfill/date_native") if defined?(DateNative)
+  REPLACEMENTS.update("syslog_ext" => "picoruby_polyfill/syslog_native") if defined?(SyslogNative)
+  REPLACEMENTS.update("sqlite3/sqlite3_native" => "picoruby_polyfill/sqlite3_native") if defined?(Sqlite3Native)
+  PicorubyBundler.const_set(:EXTENSIONS, REPLACEMENTS.keys.map { it.delete_suffix(".so") }) if defined?(PicorubyBundler)
   LOADED = {}
 
   def self.load_over_builtin(name)
