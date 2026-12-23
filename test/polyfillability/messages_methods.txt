@@ -1,6 +1,5 @@
 BasicObject#method_missing
 Hash#fetch
-Hash#fetch_values
 NameError(undefined local variable or method)
 NoMethodError(private or protected method called)
 ArgumentError(unknown keyword)
@@ -13,4 +12,3 @@ ArgumentError(Integer() with a null byte)
 TypeError(can't be coerced)
 ArgumentError(Integer() and Float() invalid value)
 ArgumentError(comparison failed)
-Kernel#sleep

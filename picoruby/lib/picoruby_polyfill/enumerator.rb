@@ -314,30 +314,6 @@ class Array
   end
   alias filter! select!
 
-  def __combination(mode, k)
-    k = Integer.__ensure(k)
-    return to_enum(mode, k) { Enumerator.__size(mode, self, k) } unless block_given?
-
-    case k
-    when 0
-      yield []
-    when 1
-      i = 0
-      while i < self.size
-        yield [self[i]]
-        i += 1
-      end
-    else
-      if state = __combination_init(mode, k)
-        while tmp = __combination_next(state)
-          yield tmp
-        end
-      end
-    end
-
-    self
-  end
-
   def sort_by
     return to_enum(:sort_by) { Enumerator.__size(:receiver, self) } unless block_given?
 
@@ -355,7 +331,6 @@ class Array
     return to_enum(:sort_by!) { Enumerator.__size(:receiver, self) } unless block_given?
     self.replace(self.sort_by { yield(it) })
   end
-
 end
 
 module Enumerable
@@ -459,11 +434,6 @@ module Enumerable
       h.key?(key) ? (h[key] << sv) : (h[key] = [sv])
     end
     h
-  end
-
-  def sort_by
-    return to_enum(:sort_by) { Enumerator.__size(:receiver, self) } unless block_given?
-    self.to_a.sort_by { yield(it) }
   end
 
   def flat_map
@@ -659,7 +629,6 @@ module Enumerable
       y.yield [last_value, arr] if arr.size > 0
     end
   end
-
 end
 
 class Hash
@@ -815,7 +784,6 @@ class Hash
     end
     self
   end
-
 end
 
 class Integer
@@ -879,7 +847,6 @@ class Integer
     end
     self
   end
-
 end
 
 class Float
@@ -910,7 +877,6 @@ class Float
     end
     self
   end
-
 end
 
 class Range
@@ -981,7 +947,6 @@ class Range
     yield(val) if !exclude_end? && (val <=> last) == 0
     self
   end
-
 end
 
 class String
@@ -1003,30 +968,6 @@ class String
       pos += 1
     end
     self
-  end
-
-end
-
-class Array
-  def permutation(*args)
-    n = args.empty? ? self.size : args[0]
-    return __combination(:permutation, n) unless block_given?
-    __combination(:permutation, n) { yield(it) }
-  end
-
-  def combination(n)
-    return __combination(:combination, n) unless block_given?
-    __combination(:combination, n) { yield(it) }
-  end
-
-  def repeated_combination(n)
-    return __combination(:repeated_combination, n) unless block_given?
-    __combination(:repeated_combination, n) { yield(it) }
-  end
-
-  def repeated_permutation(n)
-    return __combination(:repeated_permutation, n) unless block_given?
-    __combination(:repeated_permutation, n) { yield(it) }
   end
 end
 
@@ -1084,7 +1025,6 @@ class Enumerator
     end
     object
   end
-
 end
 
 module Kernel
@@ -1093,7 +1033,6 @@ module Kernel
     yield(self)
   end
   alias then yield_self
-
 end
 
 class Struct
@@ -1123,7 +1062,6 @@ class Struct
     ary
   end
   alias filter select
-
 end
 
 module Enumerable

@@ -45,10 +45,6 @@ Array#rfind
 Array#each_slice
 Array#each_cons
 Array#cycle
-Array#combination
-Array#permutation
-Array#repeated_combination
-Array#repeated_permutation
 Hash#each
 Hash#each_pair
 Hash#each_key

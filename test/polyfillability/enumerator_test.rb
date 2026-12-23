@@ -184,29 +184,6 @@ observe("Array#cycle size of an empty array") { [].cycle.size }
 observe("Array#cycle size of an empty array with a count") { [].cycle(3).size }
 observe("Array#cycle size with a string") { [1, 2, 3].cycle('a').size }
 observe("Array#cycle elements") { [1, 2].cycle(2).to_a }
-observe("Array#combination size of 0") { [1, 2, 3].combination(0).size }
-observe("Array#combination size of 2") { [1, 2, 3].combination(2).size }
-observe("Array#combination size of 3") { [1, 2, 3].combination(3).size }
-observe("Array#combination size of 4") { [1, 2, 3].combination(4).size }
-observe("Array#combination size of -1") { [1, 2, 3].combination(-1).size }
-observe("Array#combination size of ten elements") { (1..10).to_a.combination(4).size }
-observe("Array#combination elements") { [1, 2, 3].combination(2).to_a }
-observe("Array#permutation size") { [1, 2, 3].permutation.size }
-observe("Array#permutation size of 2") { [1, 2, 3].permutation(2).size }
-observe("Array#permutation size of 0") { [1, 2, 3].permutation(0).size }
-observe("Array#permutation size of 4") { [1, 2, 3].permutation(4).size }
-observe("Array#permutation size of an empty array") { [].permutation.size }
-observe("Array#permutation elements") { [1, 2, 3].permutation(2).to_a }
-observe("Array#repeated_combination size of 0") { [1, 2, 3].repeated_combination(0).size }
-observe("Array#repeated_combination size of 2") { [1, 2, 3].repeated_combination(2).size }
-observe("Array#repeated_combination size of 4") { [1, 2, 3].repeated_combination(4).size }
-observe("Array#repeated_combination size of -1") { [1, 2, 3].repeated_combination(-1).size }
-observe("Array#repeated_combination size of an empty array") { [].repeated_combination(2).size }
-observe("Array#repeated_permutation size of 0") { [1, 2, 3].repeated_permutation(0).size }
-observe("Array#repeated_permutation size of 2") { [1, 2, 3].repeated_permutation(2).size }
-observe("Array#repeated_permutation size of 4") { [1, 2, 3].repeated_permutation(4).size }
-observe("Array#repeated_permutation size of -1") { [1, 2, 3].repeated_permutation(-1).size }
-observe("Array#repeated_permutation size of an empty array") { [].repeated_permutation(2).size }
 observe("Hash#each size") { {a: 1, b: 2}.each.size }
 observe("Hash#each_pair size") { {a: 1, b: 2}.each_pair.size }
 observe("Hash#each_key size") { {a: 1, b: 2}.each_key.size }

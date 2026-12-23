@@ -224,8 +224,6 @@ class Float
   def prev_float = PicorubyPolyfillNumeric.adjacent(self, -1)
   def numerator = finite? ? to_r.numerator : self
   def denominator = finite? ? to_r.denominator : 1
-  def quo(other) = self / other
-
   def rationalize(epsilon = nil)
     return PicorubyPolyfillNumeric.rationalize(to_r, epsilon.to_r) if epsilon
     return Rational(to_i, 1) if self == to_i

@@ -16,7 +16,6 @@ Regexp.linear_time?
 Regexp#timeout
 Regexp#~
 Regexp#encoding
-Regexp#fixed_encoding?
 Regexp#options
 Regexp.new
 Regexp.escape

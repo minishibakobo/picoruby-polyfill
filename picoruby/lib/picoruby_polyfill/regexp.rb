@@ -281,8 +281,6 @@ class Regexp
     alias_method :quote, :escape
   end
 
-  def fixed_encoding? = options & FIXEDENCODING != 0
-
   alias_method :__encoding_engine, :encoding
 
   def encoding = @__encoding_probe ? @__encoding_probe.encoding : __encoding_engine

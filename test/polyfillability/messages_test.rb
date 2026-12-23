@@ -191,29 +191,6 @@ observe("Hash#fetch keeps the call site") do
   end
 end
 observe("Hash#fetch on a subclass") { Class.new(Hash).new.merge(a: 1).fetch(:a) }
-observe("Hash#fetch_values") { {a: 1, b: 2}.fetch_values(:a, :b) }
-observe("Hash#fetch_values with a missing key") { message_of { {a: 1}.fetch_values(:a, :b) } }
-observe("Hash#fetch_values with a block") { {a: 1}.fetch_values(:a, :b) { |key| key.to_s } }
-observe("Hash#fetch_values without keys") { {a: 1}.fetch_values }
 
-observe("Kernel#sleep with a negative Integer") { message_of { sleep(-1) } }
-observe("Kernel#sleep with a negative Float") { message_of { sleep(-0.5) } }
-observe("Kernel#sleep with a negative Rational") { message_of { sleep(Rational(-1, 2)) } }
-observe("Kernel#sleep with negative infinity") { message_of { sleep(-Float::INFINITY) } }
-observe("Kernel#sleep through Kernel") { message_of { Kernel.sleep(-1) } }
-observe("Kernel#sleep through send") { message_of { Object.new.send(:sleep, -1) } }
-observe("Kernel#sleep with too many arguments") { message_of { sleep(1, 2) } }
-observe("Kernel#sleep with zero") { sleep(0) }
-observe("Kernel#sleep with negative zero") { sleep(-0.0) }
-observe("Kernel#sleep with a short Float") { [0, 1].include?(sleep(0.01)) }
-observe("Kernel#sleep with a short Rational") { [0, 1].include?(sleep(Rational(1, 100))) }
-observe("Kernel#sleep arity") { [method(:sleep).arity, method(:sleep).owner] }
-observe("Kernel#sleep keeps the call site") do
-  begin
-    sleep(-1)
-  rescue ArgumentError => e
-    e.backtrace.first[/[^\/]+:\d+/]
-  end
-end
 
 check_finish
