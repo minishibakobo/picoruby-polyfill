@@ -4,15 +4,20 @@ Usage is in README.md; the layout and the shape of tests are in DEVELOPMENT.md. 
 
 ## Goal
 
-Make pure Ruby gems written for CRuby run unchanged on PicoRuby through picoruby-bundler. The bar is the same behavior as CRuby: return values, output, exception classes and messages, and exit status.
+This repository is temporary. It holds stand-ins with which a gem or an app can be tried on PicoRuby before the hurdle is lowered where it belongs, and it is meant to shrink until it is not needed. Patches kept outside PicoRuby are hard to maintain, and Ruby code loaded at boot does not fit a microcontroller.
 
-Do not make fixes tailored to a particular gem or framework. Treat a difference found through one gem as one instance of its kind, and fix the whole kind. For example, when rspec failed by referencing `SecurityError`, do not add `SecurityError` alone; compare every core exception class of CRuby with PicoRuby and add the missing ones.
+The goal, the bar and the order in which to clear a hurdle are under "Goal" and "How to clear a hurdle" in the [CLAUDE.md of picoruby-bundler](https://github.com/bash0C7/picoruby-bundler/blob/main/CLAUDE.md). Read them first. Code comes here only when every earlier step has been ruled out for now.
+
+- When adding code, write in the commit message body what it is there to try, why each earlier step does not do for now, and the condition under which it is removed.
+- When that condition is met, or the trial is over, remove the code together with its tests.
+- Remove a replacement when PicoRuby's built-in gem is enough for the gems and apps in use. It does not have to match CRuby in every detail.
+- Do not make fixes tailored to a particular gem or framework. Fix the behavior that differs, and keep to the part that gems call.
 
 Fix a difference when a gem, an app or a test that someone wants to run fails because of it. When nothing is known to fail, do not work on it: record it in an issue with the reason, close the issue as not planned, and reopen it when a real failure turns up. A difference that a user of the gem can run into and that stays gets a line in "Known limitations" of README.md with a link to its issue. Remove the line when the difference is fixed.
 
 ## Where changes go
 
-Change only this repository. Do not change PicoRuby itself, mruby, or installed gems. How the polyfill is put on `$LOAD_PATH` and required belongs to picoruby-bundler.
+The table is for a difference that the order above leaves here. Edit only this repository, and picoruby-bundler for an mrbgem. Do not patch the checkout of PicoRuby or mruby, or an installed gem; the CLAUDE.md of picoruby-bundler says how a fix is proposed to them. How the polyfill is put on `$LOAD_PATH` and required belongs to picoruby-bundler.
 
 | Kind of difference | Place |
 | --- | --- |

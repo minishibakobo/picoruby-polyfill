@@ -2,6 +2,8 @@
 
 Replacements for parts of CRuby's standard library and C extensions, and methods that make PicoRuby's core classes behave as CRuby's, so that pure Ruby gems written for CRuby run on PicoRuby unchanged. It is loaded by the Bundler plugin [picoruby-bundler](https://github.com/bash0C7/picoruby-bundler).
 
+This gem is temporary. It lets you try gems on PicoRuby now, and its parts are removed as PicoRuby, mrbgems and other gems take their place.
+
 ## Installing
 
 Add these lines after the `source` line of your app's `Gemfile`, then run `bundle install` on CRuby.

@@ -1,11 +1,11 @@
 ---
 name: close-gap
-description: Use in picoruby-polyfill to close one difference in behavior between PicoRuby and CRuby. Requests such as "X does not work on PicoRuby", "the result differs from CRuby", "a NoMethodError/NameError only on PicoRuby", "add it to the polyfill", or in Japanese 「PicoRubyだとXが動かない」「CRubyと結果が違う」「polyfillに足して」. The steps from showing the difference in output, finding the line that causes it, fixing the whole kind of difference in picoruby/lib with tests, to passing the whole suite and committing.
+description: Use in picoruby-polyfill to close one difference in behavior between PicoRuby and CRuby. Requests such as "X does not work on PicoRuby", "the result differs from CRuby", "a NoMethodError/NameError only on PicoRuby", "add it to the polyfill", or in Japanese 「PicoRubyだとXが動かない」「CRubyと結果が違う」「polyfillに足して」. The steps from showing the difference in output, finding the line that causes it, choosing where the fix belongs, fixing it with tests, to passing the whole suite and committing.
 ---
 
 # Close one difference from CRuby
 
-The goal is to close one difference, together with the rest of its kind, in a form guarded by tests. Follow CLAUDE.md for the rules and "Tests" in DEVELOPMENT.md for the shape of tests.
+The goal is to close one difference, for every gem that meets it, in a form guarded by tests. Follow CLAUDE.md for the rules and "Tests" in DEVELOPMENT.md for the shape of tests.
 
 `<binary>` is the path of the PicoRuby binary used for testing: the value of `PICORUBY`, or the binary `rake test` builds at `test/cache/picoruby/<revision>/build/host/bin/picoruby`.
 
@@ -26,13 +26,13 @@ Follow the sources listed under "Tracing a difference" in CLAUDE.md line by line
 
 ## 3. Enumerate the same kind of difference
 
-Treat the difference as one instance of its kind. Write a script that lists everything on the CRuby side, run it on CRuby and PicoRuby, and tabulate the differences.
+Treat the difference as one instance of its kind, to see how far it reaches and where the fix belongs. Write a script that lists everything on the CRuby side, run it on CRuby and PicoRuby, and tabulate the differences.
 
 Example: when `SecurityError` was missing, a script that walked constants from `Object` and listed the descendants of Exception as `Name < Superclass` ran on both, and showed every missing class and every class with a different superclass.
 
 ## 4. Fix
 
-Choose the place from the table under "Where changes go" in CLAUDE.md. Hand differences that go to an issue to the file-gap-issue skill.
+Go through "How to clear a hurdle" in the CLAUDE.md of picoruby-bundler. Only when it leaves the difference to this repository, choose the place from the table under "Where changes go" in CLAUDE.md, and fix the part that gems call. Hand differences that go to an issue to the file-gap-issue skill.
 
 ## 5. Add tests
 
@@ -46,4 +46,4 @@ Write the reason for a difference Ruby cannot close in `<name>_unsupported.txt`.
 
 ## 6. Commit
 
-Pass "Before a commit" in CLAUDE.md, then commit. In the commit message body, write the difference, the line that caused it, how far the fix reaches, and what went to unsupported because it could not be closed.
+Pass "Before a commit" in CLAUDE.md, then commit. In the commit message body, write the difference, the line that caused it, how far the fix reaches, what went to unsupported because it could not be closed, and what "Goal" in CLAUDE.md asks for when code is added.
