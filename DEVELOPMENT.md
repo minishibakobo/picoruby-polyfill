@@ -49,7 +49,7 @@ A backtrace shows a method of `picoruby/lib` as CRuby shows a method written in 
 
 `PosixNative`, which picoruby-bundler's `examples/build_config/host-bundler.rb` builds into PicoRuby, gives the polyfill the POSIX calls that `mruby-io` and `mruby-process` keep from Ruby. On a PicoRuby that defines it, `picoruby_polyfill.rb` requires `picoruby_polyfill/file_stat.rb` and `picoruby_polyfill/io_constants.rb`. `file_stat.rb` builds `File::Stat`, `File.stat`, `File.lstat`, `File#lstat`, `IO#stat` and the times of `File.atime`, `mtime`, `ctime` and `birthtime` and of `File#atime` and the rest from `stat`, `lstat` and `fstat`. `io_constants.rb` gives `File::Constants` the platform's `O_*` values, leaves out the names the platform lacks, and turns an integer mode back into `mruby-io`'s `MRB_O_*` values where `IO.sysopen`, `IO#initialize` and `IO.popen` take it, since `io_mode_to_flags` in `mruby-io` reads those. It defines `IO::SEEK_DATA` and `IO::SEEK_HOLE` and seeks with them through `lseek`. `io/nonblock.rb` reads and sets `O_NONBLOCK` through `fcntl`. The `wait` family in `io_wait.rb`, `IO#readpartial` and the reads of `cooperative_io.rb` ask `PosixNative.read_pending` how much the IO has read ahead. `Process.spawn` starts the child with `PosixNative.spawn`, which takes `pgroup:`, and `Process.setpgid`, `getpgid` and `getpgrp` call it too. A PicoRuby without `PosixNative` has none of these.
 
-`picoruby_polyfill/pathname.rb` defines at boot the `Pathname` that CRuby defines without a `require`. `require "pathname"` loads `pathname.rb`, which adds `Pathname#find`, `Pathname#rmtree` and `Pathname.mktmpdir`, as CRuby's `pathname.rb` does.
+`picoruby_polyfill/stringio.rb` makes `StringIO#read` with a length return a BINARY string, as CRuby's does. The rest of `StringIO` is the built-in `mruby-stringio`.
 
 `picoruby_polyfill/module.rb` lets a module whose `append_features` calls `super` be included into a singleton class, which `Module#append_features` of mruby refuses, and makes `const_get` and `const_defined?` take a class path that starts with `::` and refuse a malformed path with CRuby's message.
 
@@ -69,11 +69,11 @@ Where a C function lies between the running code and the task scheduler, as in a
 
 `Kernel#system` and `spawn` in `process_system.rb` start the command with `PosixNative.spawn` on the descriptors of the parent, after flushing `STDOUT` and `STDERR`, so the output of the command and of the program keep their order and the command reads the parent's standard input.
 
-`openssl.rb` defines the parts of OpenSSL that `picoruby-mbedtls` can answer. `picoruby_polyfill/openssl_classes.rb` defines the rest of the classes and modules of the openssl gem, so that a gem can name, subclass and rescue them; they have none of the gem's methods. The files in `picoruby/lib/openssl` stand for the features `openssl/digest`, `openssl/ssl` and the rest, so that a `require` of one does not load the gem's file over these classes.
+`picoruby_polyfill/mbedtls_binary.rb` marks what `MbedTLS::Digest` and `MbedTLS::Cipher` return as BINARY, as CRuby marks digests and ciphertexts, so that a slice of them counts bytes. The built-in `digest` and `openssl` are written over these two classes.
 
-`etc.rb` requires `etc/darwin.rb` or `etc/linux.rb` by `RbConfig::CONFIG["host_os"]`. `etc/linux.rb` reads users and groups with `getent` and the values of `sysconf`, `confstr` and `pathconf` with `getconf`, whose names for each constant are in `etc/linux_constants.rb`.
+`openssl` is the built-in `picoruby-openssl`. PicoRuby defines `OpenSSL` at boot, so `picoruby_polyfill/openssl_classes.rb` is loaded at boot too. It defines `OpenSSL::Cipher#iv_len=` and the classes of `OpenSSL::SSL`, `X509` and `PKey` that gems name, compare with and rescue. Calling `new` of those classes raises `NotImplementedError`.
 
-`rbconfig` on PicoRuby comes from picoruby-bundler, which writes CRuby's `RbConfig` at `bundle install`. Files here that require `rbconfig`, such as `etc.rb`, use that one.
+`rbconfig` on PicoRuby comes from picoruby-bundler, which writes CRuby's `RbConfig` at `bundle install`. Files here that require `rbconfig` use that one.
 
 ## Tests
 
@@ -99,7 +99,7 @@ runs the tests on `<binary>` and builds nothing. `<binary>` is a PicoRuby built 
 
 `JSON_VERSION=<version> PICORUBY=<binary> ruby test/polyfillability/run.rb json json_common json_add` runs those tests against an installed json gem of that version (`gem install json -v <version>`). On CRuby the tests call `gem "json", <version>`; for PicoRuby `run.rb` puts the gem's `lib` on the load path in the generated `bundle.literals`. Without `JSON_VERSION` the tests run the default gem, 2.18.0. The method lists are `json_methods.txt` and `json_add_methods.txt` for 2.18.0 and `json_<major.minor>_methods.txt` and `json_add_2.19_methods.txt` for the other versions, written by `dump_methods.rb`; `json_add` does not run for json 3, which has no `json/add`.
 
-`prism` and `ripper` run only on a PicoRuby that defines `PrismNative`, `regexp` only on one that defines `Regexp::STEP_LIMIT`, which `mruby-regexp` defines, and `io_file_constants`, `file_stat`, `io`, `io_wait`, `io_nonblock`, `pathname`, `process_system` and `cooperative_io` only on one that defines `PosixNative`. On any other, `run.rb` prints `SKIP <name>: <reason>` in place of `PASS` or `FAIL`, and the task still exits 0. `REQUIRED_CONSTANTS` in `run.rb` names, for each such test, the constant PicoRuby must define and the reason.
+`prism` and `ripper` run only on a PicoRuby that defines `PrismNative`, `regexp` only on one that defines `Regexp::STEP_LIMIT`, which `mruby-regexp` defines, and `io_file_constants`, `file_stat`, `io`, `io_wait`, `io_nonblock`, `process_system` and `cooperative_io` only on one that defines `PosixNative`. On any other, `run.rb` prints `SKIP <name>: <reason>` in place of `PASS` or `FAIL`, and the task still exits 0. `REQUIRED_CONSTANTS` in `run.rb` names, for each such test, the constant PicoRuby must define and the reason.
 
 PicoRuby runs each test with the heap size `bundle picoruby exec` gives an app: `PICORUBY_HEAP_SIZE`, or picoruby-bundler's default when it is unset. A PicoRuby on the libc allocator, as picoruby-bundler builds it, ignores the heap size. Each test is stopped after `RUN_TIMEOUT` seconds (default 120). To run some of them, list their names.
 
@@ -121,15 +121,13 @@ A test consists of the following files. Adding `<name>` to `NAMES` in `test/poly
 
 Values that vary by OS or machine are printed rather than written as expected values. `run.rb` compares CRuby's and PicoRuby's output line by line.
 
-`ruby test/polyfillability/dump_methods.rb [<dir>]` writes the API lists from the running CRuby into `test/polyfillability`, or into `<dir>`. When several tests check one library, as `bigdecimal_test.rb` and `bigdecimal_math_test.rb` check BigDecimal, it gives each test's list the names that test's CRuby output has an `ok` line for, and stops if a name has none.
+`ruby test/polyfillability/dump_methods.rb [<dir>]` writes the API lists from the running CRuby into `test/polyfillability`, or into `<dir>`.
 
 ## Tools
 
 | Script | What it does |
 | --- | --- |
 | `tools/check_no_comments.rb <file>...` | Prints the comment lines in the given Ruby files and exits 1 if there are any |
-| `tools/gen_sha512_constants.rb` | Generates `picoruby/lib/digest/sha512_constants.rb` |
-| `tools/gen_etc_linux.rb` | Prints `picoruby/lib/etc/linux_constants.rb` from `Etc` of the running CRuby on Linux with glibc |
 | `tools/gen_grapheme_break.rb` | Generates `picoruby/lib/picoruby_polyfill/grapheme_break.rb` from the running CRuby |
 | `tools/gen_yaml_nonword.rb` | Generates `picoruby/lib/picoruby_polyfill/yaml_nonword.rb` from the running CRuby |
 | `tools/gen_ll_parser.rb <grammar.rll> <output.rb>` | Compiles a ruby-ll grammar with the ruby-ll 2.1.4 compiler and writes the parser without the comments the compiler emits. `test/polyfillability/libll_fixtures/sample_parser.rb` is made from `sample_parser.rll` |

@@ -1,17 +1,9 @@
 require "stringio"
 require "strscan"
-require "pathname"
-require "digest"
-require "digest/md5"
-require "digest/sha1"
-require "digest/sha2"
 require "openssl"
-require "etc"
 require "concurrent/utility/engine"
 require "nokogiri"
 require "date"
-require "bigdecimal"
-require "zlib"
 require "yaml"
 require "open3"
 require "rbconfig"
@@ -116,15 +108,10 @@ def lines_for(mod, extra_modules: [], private_names: [])
 end
 
 lists = {
-  "stringio" => lines_for(StringIO, extra_modules: StringIO.ancestors[1, 2]),
+  "stringio" => ["StringIO#read"],
   "strscan" => lines_for(StringScanner),
-  "pathname" => lines_for(Pathname) + ["Kernel#Pathname"],
-  "digest" => lines_for(Digest) + lines_for(Digest::Instance) + lines_for(Digest::Class) +
-    lines_for(Digest::Base) + lines_for(Digest::SHA2),
-  "openssl" => lines_for(OpenSSL) + lines_for(OpenSSL::Digest) + lines_for(OpenSSL::OpenSSLError) +
-    %w[MD4 MD5 RIPEMD160 SHA1 SHA224 SHA256 SHA384 SHA512].flat_map { |n| lines_for(OpenSSL::Digest.const_get(n)) } +
-    lines_for(OpenSSL::HMAC) + lines_for(OpenSSL::Cipher) + lines_for(OpenSSL::PKCS5),
-  "etc" => lines_for(Etc) + lines_for(Etc::Passwd) + lines_for(Etc::Group),
+  "mbedtls_binary" => %w[Digest::Base#digest OpenSSL::Cipher#final OpenSSL::Digest#digest OpenSSL::HMAC#digest OpenSSL::PKCS5.pbkdf2_hmac],
+  "openssl_classes" => ["OpenSSL::Cipher#iv_len="],
   "date" => [Date, DateTime].flat_map { |k|
     k.instance_methods(false).reject { |n| k.instance_method(n).source_location }.map { |n| "#{k.name}##{n}" } +
       k.singleton_methods(false).reject { |n| k.method(n).source_location }.map { |n| "#{k.name}.#{n}" }
@@ -148,13 +135,6 @@ lists["process_system"] = ["Kernel#system"]
 
 lists["concurrent_engine"] = lines_for(Concurrent::Utility::EngineDetector)
 
-lists["bigdecimal"] = (BigDecimal.instance_methods(false).reject { |n| BigDecimal.instance_method(n).source_location }.map { |n| "BigDecimal##{n}" } +
-  BigDecimal.singleton_methods(false).reject { |n| BigDecimal.method(n).source_location }.map { |n| "BigDecimal.#{n}" } +
-  ["Kernel#BigDecimal"])
-
-lists["zlib"] = lines_for(Zlib) + lines_for(Zlib::ZStream) + lines_for(Zlib::Deflate) + lines_for(Zlib::Inflate) +
-  lines_for(Zlib::GzipFile) + lines_for(Zlib::GzipWriter) + lines_for(Zlib::GzipReader) + lines_for(Zlib::GzipFile::Error)
-
 lists["exceptions"] = cruby("--disable-gems", "-e", EXCEPTIONS) + ["NoMatchingPatternKeyError.raised_by_case_in"]
 
 lists["time"] = cruby("--disable-gems", "-e", TIME_ADDED) + ["Kernel#require", "Kernel.require"]
@@ -171,15 +151,6 @@ lists["json_add"] = cruby("--disable-gems", "-e", JSON_ADD)
   lists["json_#{minor}"] = cruby("-e", JSON_API, version)
 end
 lists["json_add_2.19"] = cruby("-e", JSON_ADD, "2.19.3")
-
-parts = { "bigdecimal" => %w[bigdecimal bigdecimal_math] }
-parts.each do |name, tests|
-  all = lists.delete(name).uniq
-  covered = tests.to_h { |test| [test, cruby(File.join(__dir__, "#{test}_test.rb")).grep(/\Aok /).map { |l| l.split(" ")[1] }] }
-  missing = all - covered.values.flatten
-  raise "#{name}: no test checks #{missing.join(" ")}" unless missing.empty?
-  covered.each { |test, names| lists[test] = all & names }
-end
 
 lists.each do |name, lines|
   File.write(File.join(dir, "#{name}_methods.txt"), lines.uniq.sort.join("\n") + "\n")

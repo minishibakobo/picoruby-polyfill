@@ -1,5 +1,0 @@
-Pathname#chown: PicoRuby has no File.chown
-Pathname#lchown: PicoRuby has no File.lchown
-Pathname#lchmod: PicoRuby has no File.lchmod
-Pathname#lutime: PicoRuby has no File.lutime
-Pathname#make_link: PicoRuby has no File.link

@@ -1,34 +1,34 @@
 require_relative "check"
 require "openssl"
 
-SEEN = []
-
-def describe(mod)
-  parent = mod.superclass if mod.is_a?(Class)
-  included = mod.included_modules - (parent ? parent.included_modules : [])
-  "#{mod.class}#{" < #{parent}" if parent} #{included.inspect}"
-end
-
-def walk(mod)
-  mod.constants(false).sort.each do |name|
-    value = mod.const_get(name)
-    next unless value.is_a?(Module)
-    full = "#{mod}::#{name}"
-    if value.name != full || SEEN.include?(value)
-      puts "ok #{full} is #{value}"
-    else
-      SEEN << value
-      puts "ok #{full} #{describe(value)}"
-      walk(value)
-    end
+%w[
+  BN BNError PKey::DH PKey::DSA PKey::EC PKey::PKey PKey::PKeyError PKey::RSA
+  SSL::SSLContext SSL::SSLError SSL::SSLErrorWaitReadable SSL::SSLErrorWaitWritable SSL::SSLServer SSL::SSLSocket SSL::Session
+  X509::Certificate X509::CertificateError X509::Name X509::Store X509::StoreError
+].each do |name|
+  observe("OpenSSL::#{name}") do
+    klass = Object.const_get("OpenSSL::#{name}")
+    [klass.name, klass.superclass.name, klass.include?(IO::WaitReadable), klass.include?(IO::WaitWritable)]
   end
 end
+observe("OpenSSL modules") { [OpenSSL::ASN1, OpenSSL::Buffering, OpenSSL::PKey, OpenSSL::SSL, OpenSSL::X509].map(&:class) }
+observe("OpenSSL::SSL verify modes") { [OpenSSL::SSL::VERIFY_NONE, OpenSSL::SSL::VERIFY_PEER, OpenSSL::SSL::VERIFY_FAIL_IF_NO_PEER_CERT, OpenSSL::SSL::VERIFY_CLIENT_ONCE] }
 
-walk(OpenSSL)
-
-%w[bn buffering cipher digest hmac marshal pkcs5 pkey ssl version x509].each do |name|
-  check("OpenSSL.require of openssl/#{name} after openssl", false) { require "openssl/#{name}" }
+check("OpenSSL::Cipher#iv_len=", [12, "body"]) do
+  enc = OpenSSL::Cipher.new("aes-256-gcm").encrypt
+  enc.key = key = "k" * 32
+  enc.iv_len = 12
+  iv = enc.random_iv
+  enc.auth_data = ""
+  body = enc.update("body") + enc.final
+  dec = OpenSSL::Cipher.new("aes-256-gcm").decrypt
+  dec.iv_len = 12
+  dec.key = key
+  dec.iv = iv
+  dec.auth_tag = enc.auth_tag
+  dec.auth_data = ""
+  [iv.bytesize, dec.update(body) + dec.final]
 end
-check_raises("OpenSSL::Digest.new of an unknown name", OpenSSL::Digest::DigestError) { OpenSSL::Digest.new("nonesuch") }
+check_raises("OpenSSL::Cipher#iv_len= of a cipher without AEAD", OpenSSL::Cipher::CipherError) { OpenSSL::Cipher.new("aes-256-cbc").encrypt.iv_len = 12 }
 
 check_finish
