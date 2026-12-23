@@ -5,7 +5,7 @@ require "tmpdir"
 grammar, output = ARGV
 abort "usage: ruby tools/gen_ll_parser.rb <grammar.rll> <output.rb>" unless grammar && output
 
-gem "ruby-ll", "2.1.4"
+gem "ruby-ll", "2.2.0"
 compiler = Gem::Specification.find_by_name("ruby-ll").bin_file("ruby-ll")
 
 Dir.mktmpdir do |dir|

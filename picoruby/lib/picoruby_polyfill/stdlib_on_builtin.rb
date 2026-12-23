@@ -18,6 +18,8 @@ module StdlibOnBuiltin
   REPLACEMENTS.update("psych.so" => "picoruby_polyfill/psych_native") if defined?(PsychNative)
   REPLACEMENTS.update("racc/cparse" => "picoruby_polyfill/racc_native") if defined?(RaccNative)
   REPLACEMENTS.update("bcrypt_ext" => "picoruby_polyfill/bcrypt_native") if defined?(BcryptNative)
+  REPLACEMENTS.update("libll" => "picoruby_polyfill/ruby_ll_native") if defined?(RubyLLNative)
+  REPLACEMENTS.update("liboga" => "picoruby_polyfill/oga_native") if defined?(OgaNative)
   LOADED = {}
 
   def self.load_over_builtin(name)

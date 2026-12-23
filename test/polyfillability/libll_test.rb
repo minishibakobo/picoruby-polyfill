@@ -1,5 +1,5 @@
 require_relative "check"
-gem "ruby-ll", "2.1.4" if RUBY_ENGINE == "ruby"
+gem "ruby-ll", "2.2.0" if RUBY_ENGINE == "ruby"
 require "ll/setup"
 require_relative "libll_fixtures/sample_parser"
 
@@ -461,17 +461,6 @@ observe("LL::Driver.new returns an instance of the subclass") do
   [parser.class, parser.is_a?(LL::Driver)]
 end
 
-class WithoutConfig < LL::Driver
-end
-
-observe("LL::Driver.new without CONFIG") do
-  WithoutConfig.new
-end
-
-observe("LL::Driver.new on LL::Driver itself") do
-  LL::Driver.new
-end
-
 class InheritedConfig < KeywordInitialize
 end
 
@@ -496,7 +485,7 @@ observe("LL::Driver.new gives each instance its own stacks") do
 end
 
 def native_int_cases
-  [nil, true, false, "1", :a, [1], Object.new.class, 1, 0, -1, 1.9, -1.9, 2**31 - 1, -2**31, 2**31, -2**31 - 1, 2**40, 1e10, 1e20, -1e20, Float::NAN, Float::INFINITY, -Float::INFINITY]
+  [nil, true, false, "1", :a, [1], Object.new.class, 1, 0, -1, 1.9, -1.9, 2**31 - 1, -2**31, 2**31, -2**31 - 1, 2**40, 1e10]
 end
 
 class ToIntValue

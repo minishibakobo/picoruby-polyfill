@@ -36,6 +36,7 @@ PicoRuby behaves differently from CRuby here even with this gem. The linked issu
 | `rescue` with a module that defines `===` does not catch the error, so rspec prints "0 failures" for a failing example | [#8](https://github.com/bash0C7/picoruby-polyfill/issues/8) |
 | A call to a private method with a receiver raises `NoMethodError` and does not call `method_missing` | [#29](https://github.com/bash0C7/picoruby-polyfill/issues/29) |
 | A method defined at the top level is public | [#33](https://github.com/bash0C7/picoruby-polyfill/issues/33) |
+| `to_enum` without a size block for a method of a core class, as in `[1].to_enum(:each)`, has a `size`, which is `nil` on CRuby | [#35](https://github.com/bash0C7/picoruby-polyfill/issues/35) |
 | `Ractor` is not defined | [#20](https://github.com/bash0C7/picoruby-polyfill/issues/20) |
 | `TracePoint` is not defined, so power_assert does not load | [#14](https://github.com/bash0C7/picoruby-polyfill/issues/14) |
 | The debug gem does not load | [#15](https://github.com/bash0C7/picoruby-polyfill/issues/15) |
@@ -50,14 +51,6 @@ PicoRuby behaves differently from CRuby here even with this gem. The linked issu
 
 MIT (`LICENSE`), except for the following.
 
-Two files under the MIT license of the prism gem (`LICENSE.prism`):
+A file under the MIT license of the prism gem (`LICENSE.prism`):
 
 - `picoruby/lib/picoruby_polyfill/prism_ffi.rb`, derived from `lib/prism/ffi.rb` of [prism](https://github.com/ruby/prism) 2.1.0
-- `picoruby/lib/picoruby_polyfill/prism_ripper_sexp.rb`, derived from `lib/prism/translation/ripper/sexp.rb` of prism 2.1.0
-
-Two files under the Mozilla Public License 2.0 (`LICENSE.MPL-2.0`):
-
-- `picoruby/lib/liboga.rb`, derived from the lexer of [oga](https://github.com/yorickpeterse/oga) 3.4
-- `picoruby/lib/libll.rb`, derived from the driver of [ruby-ll](https://github.com/yorickpeterse/ruby-ll) 2.1.4
-
-This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
