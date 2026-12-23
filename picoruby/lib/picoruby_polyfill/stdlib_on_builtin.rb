@@ -16,6 +16,7 @@ module StdlibOnBuiltin
   REPLACEMENTS.update("nokogiri/nokogiri" => "picoruby_polyfill/nokogiri_native") if defined?(NokogiriNative)
   REPLACEMENTS.update("fiddle/ffi_backend" => "picoruby_polyfill/fiddle_native") if defined?(FiddleNative)
   REPLACEMENTS.update("racc/cparse" => "picoruby_polyfill/racc_native") if defined?(RaccNative)
+  REPLACEMENTS.update("bcrypt_ext" => "picoruby_polyfill/bcrypt_native") if defined?(BcryptNative)
   LOADED = {}
 
   def self.load_over_builtin(name)

@@ -31,6 +31,7 @@ C extensions of gems that picoruby-bundler builds into PicoRuby are loaded throu
 | `NokogiriNative` | `nokogiri/nokogiri` |
 | `FiddleNative` | `fiddle/ffi_backend`, which the fiddle gem requires on every engine but CRuby's. `fiddle_native.rb` also defines `Fiddle::FFI.errno`, from which the gem reads `Fiddle.last_error` there |
 | `RaccNative` | `racc/cparse`. With another version of racc, the parser runs on racc's runtime written in Ruby |
+| `BcryptNative` | `bcrypt_ext` |
 
 `Herb` reads `RUBY_PATCHLEVEL` before that, which `ruby_constants.rb` defines as 0, the value of a released version, since mruby has no patch level.
 

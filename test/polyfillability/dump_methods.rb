@@ -110,6 +110,7 @@ end
 lists = {
   "stringio" => ["StringIO#read"],
   "strscan" => lines_for(StringScanner),
+  "bcrypt" => %w[BCrypt::Engine.generate_salt BCrypt::Engine.hash_secret BCrypt::Password.create BCrypt::Password.new],
   "mbedtls_binary" => %w[Digest::Base#digest OpenSSL::Cipher#final OpenSSL::Digest#digest OpenSSL::HMAC#digest OpenSSL::PKCS5.pbkdf2_hmac],
   "openssl_classes" => ["OpenSSL::Cipher#iv_len="],
   "date" => [Date, DateTime].flat_map { |k|
