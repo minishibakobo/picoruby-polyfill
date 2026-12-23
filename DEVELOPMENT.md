@@ -9,7 +9,7 @@ This repository is the gem `picoruby-polyfill`. The gem ships `picoruby/lib`, th
 | Part | Runs on | In the gem | Role |
 | --- | --- | --- | --- |
 | `picoruby/lib/<feature>.rb` | PicoRuby | Yes | Replacements for CRuby's standard library and C extensions. File names match CRuby's feature names |
-| `picoruby/lib/picoruby_polyfill.rb`, `picoruby/lib/picoruby_polyfill/` | PicoRuby | Yes | Methods and classes that make PicoRuby's core behave as CRuby's. `picoruby_polyfill.rb` requires each topic, then `thread`, `picoruby_polyfill/cooperative_io`, `process_system` and `picoruby_polyfill/kernel`, which makes `Kernel`'s `Pathname`, `autoload`, `autoload?`, `load`, `require_relative`, `select`, `system` and `trap` module functions |
+| `picoruby/lib/picoruby_polyfill.rb`, `picoruby/lib/picoruby_polyfill/` | PicoRuby | Yes | Methods and classes that make PicoRuby's core behave as CRuby's. `picoruby_polyfill.rb` requires each topic, then `picoruby_polyfill/cooperative_io`, `process_system` and `picoruby_polyfill/kernel`, which makes `Kernel`'s `Pathname`, `autoload`, `autoload?`, `load`, `require_relative`, `select`, `system` and `trap` module functions |
 | `test/polyfillability` | CRuby and PicoRuby | No | Polyfillability tests. Run the same code on CRuby and PicoRuby and compare the results |
 | `tools` | CRuby | No | Development scripts |
 
@@ -54,6 +54,8 @@ A backtrace shows a method of `picoruby/lib` as CRuby shows a method written in 
 `picoruby_polyfill/module.rb` lets a module whose `append_features` calls `super` be included into a singleton class, which `Module#append_features` of mruby refuses, and makes `const_get` and `const_defined?` take a class path that starts with `::` and refuse a malformed path with CRuby's message.
 
 `picoruby_polyfill/copy.rb` makes `dup` call `initialize_dup` and `clone` call `initialize_clone`, with `freeze:` when it is given, and takes `clone(freeze:)`. mruby's `dup` and `clone` call an `initialize_copy` that a class defines before these run, so in a class that defines `initialize_copy` and `initialize_dup` or `initialize_clone`, `initialize_copy` runs first. A frozen object copied by `clone(freeze: false)`, or by a `clone` whose `initialize_clone` the class defines, does not keep its singleton methods.
+
+`Thread`, `Monitor` and the rest of `thread` and `monitor` are PicoRuby's built-in `mruby-task-thread` and `mruby-task-monitor`. `cooperative_io.rb` lets the other threads run while one waits for an IO; it counts the threads with `Thread.__by_task` and waits with `IO.__task_select`, the `IO.select` that blocks, both of `mruby-task-thread`.
 
 Where a C function lies between the running code and the task scheduler, as in a file that `autoload` loads, `Thread.pass` and the waits of `cooperative_io.rb` do not switch threads; the wait blocks the process until the IO is ready.
 

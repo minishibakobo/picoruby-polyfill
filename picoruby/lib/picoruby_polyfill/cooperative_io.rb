@@ -34,23 +34,24 @@ module PicorubyPolyfillCoio
     value
   end
 
-  def self.active?(io) = (Thread.__multi? || nonblock?(io)) && !plain?(io)
+  def self.threads? = Thread.__by_task.size > 1
+
+  def self.active?(io) = (threads? || nonblock?(io)) && !plain?(io)
+
+  def self.wait(read, write)
+    return if IO.__task_select(read, write, nil, 0)
+    return IO.__task_select(read, write, nil, nil) unless threads?
+    Thread.pass
+    IO.select(read, write)
+  end
 
   def self.wait_readable(io)
     io.__ungetbyte_native(nil)
     return if PosixNative.read_pending(io) > 0
-    return if IO.select([io], nil, nil, 0)
-    return IO.select([io]) unless Thread.__multi?
-    Thread.pass
-    sleep 0.001 until IO.select([io], nil, nil, 0)
+    wait([io], nil)
   end
 
-  def self.wait_writable(io)
-    return if IO.select(nil, [io], nil, 0)
-    return IO.select(nil, [io]) unless Thread.__multi?
-    Thread.pass
-    sleep 0.001 until IO.select(nil, [io], nil, 0)
-  end
+  def self.wait_writable(io) = wait(nil, [io])
 
   def self.chunk(io, max)
     wait_readable(io)
@@ -195,7 +196,6 @@ class IO
   end
 
   class << self
-    alias __coio_select select
     alias __coio_pipe pipe
 
     def pipe(*args, **opts)
@@ -207,17 +207,6 @@ class IO
       ensure
         pair.each { it.close unless it.closed? }
       end
-    end
-
-    def select(read, write = nil, error = nil, timeout = nil)
-      return __coio_select(read, write, error, timeout) if timeout == 0 || !Thread.__multi?
-      started = Task.tick
-      limit = timeout && (timeout * 1000).to_i
-      until (ready = __coio_select(read, write, error, 0))
-        return nil if limit && Task.tick - started >= limit
-        sleep 0.001
-      end
-      ready
     end
   end
 end

@@ -307,4 +307,21 @@ check("IO#read of a command inside an autoload while another Thread exists", "fr
 end
 check("Thread.pass inside an autoload", nil) { CooperativeIoAutoloaded::PASSED }
 
-check_finish
+at_exit do
+  check("IO#read in at_exit waits for a Thread to write", "payload") do
+    reader, writer = IO.pipe
+    Thread.new { sleep 0.02; writer.write("payload"); writer.close }
+    reader.read
+  end
+  check("IO#gets in at_exit waits for a Thread to write", "line\n") do
+    reader, writer = IO.pipe
+    Thread.new { sleep 0.02; writer.puts("line"); writer.close }
+    reader.gets
+  end
+  check("IO.select in at_exit waits for a Thread to write", true) do
+    reader, writer = IO.pipe
+    Thread.new { sleep 0.02; writer.write("x") }
+    IO.select([reader], nil, nil, 5).is_a?(Array)
+  end
+  check_finish
+end

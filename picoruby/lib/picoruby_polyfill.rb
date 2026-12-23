@@ -37,7 +37,6 @@ require "picoruby_polyfill/io_wait"
 require "picoruby_polyfill/regexp"
 require "picoruby_polyfill/copy"
 require "picoruby_polyfill/private_initialize"
-require "thread"
 require "picoruby_polyfill/cooperative_io"
 require "process_system"
 require "picoruby_polyfill/syntax_error" if defined?(PrismNative)

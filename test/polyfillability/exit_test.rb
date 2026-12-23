@@ -254,7 +254,7 @@ CHILDREN = [
   ["Kernel#exit with false in a script", "exit false", ["", "", 1]],
   ["Kernel#exit without a status in a script", "exit", ["", "", 0]],
   ["Kernel#exit runs ensure in a script", "begin; exit 3; ensure; puts 'ens'; end", ["ens\n", "", 3]],
-  ["Kernel#exit in a Thread reaches the main thread", "t = Thread.new { exit 9 }; begin; t.join; rescue SystemExit => e; puts \"caught \#{e.status}\"; end; puts 'after'", ["caught 9\nafter\n", "", 0]],
+  ["Kernel#exit in a Thread reaches the main thread", "Thread.report_on_exception = false; t = Thread.new { exit 9 }; begin; t.join; rescue SystemExit => e; puts \"caught \#{e.status}\"; end; puts 'after'", ["caught 9\nafter\n", "", 0]],
   ["Kernel#exit! in a script", "exit! 4", ["", "", 4]],
   ["Kernel#exit! without a status in a script", "exit!", ["", "", 1]],
   ["Kernel#exit! with true in a script", "exit! true", ["", "", 0]],

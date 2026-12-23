@@ -116,11 +116,6 @@ module PicorubyPolyfillProcess
     "SIG#{Signal.signame(status.termsig)} (signal #{status.termsig})#{" (core dumped)" if status.coredump?}"
   end
 
-  def self.wait(pid)
-    return Process.waitpid(pid) unless Thread.__multi?
-    sleep 0.001 until Process.waitpid(pid, Process::WNOHANG)
-  end
-
   def self.spawn(*args)
     options = args.last.is_a?(Hash) ? args.pop : {}
     env = args.first.is_a?(Hash) ? args.shift : {}
@@ -166,7 +161,7 @@ module Kernel
       raise if raising
       return nil
     end
-    PicorubyPolyfillProcess.wait(pid)
+    Process.waitpid(pid)
     status = $?
     success = status.success? || false
     raise RuntimeError, "Command failed with #{PicorubyPolyfillProcess.outcome(status)}: #{args.find { !it.is_a?(Hash) }}" if raising && !success
@@ -221,15 +216,6 @@ module Kernel
 end
 
 module Process
-  class Waiter < Thread
-    def initialize(pid, &block)
-      @pid = pid
-      super(&block)
-    end
-
-    def pid = @pid
-  end
-
   class << self
     alias __exec_without_env exec
 
@@ -253,10 +239,6 @@ module Process
       pid
     end
 
-    def wait(pid = -1, flags = 0) = waitpid(pid, flags)
-
-    def wait2(pid = -1, flags = 0) = waitpid2(pid, flags)
-
     def spawn(*args) = PicorubyPolyfillProcess.spawn(*args)
 
     def setpgid(pid, pgid) = PosixNative.setpgid(pid, pgid)
@@ -264,20 +246,5 @@ module Process
     def getpgid(pid) = PosixNative.getpgid(pid)
 
     def getpgrp = PosixNative.getpgrp
-
-    def detach(pid)
-      Waiter.new(pid) do
-        result = nil
-        begin
-          loop do
-            result = waitpid2(pid, WNOHANG)
-            break if result
-            sleep 0.005
-          end
-        rescue Errno::ECHILD
-        end
-        result && result[1]
-      end
-    end
   end
 end

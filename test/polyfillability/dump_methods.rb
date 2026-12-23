@@ -1,7 +1,6 @@
 require "stringio"
 require "strscan"
 require "pathname"
-require "monitor"
 require "digest"
 require "digest/md5"
 require "digest/sha1"
@@ -120,9 +119,6 @@ lists = {
   "stringio" => lines_for(StringIO, extra_modules: StringIO.ancestors[1, 2]),
   "strscan" => lines_for(StringScanner),
   "pathname" => lines_for(Pathname) + ["Kernel#Pathname"],
-  "monitor" => lines_for(Monitor) +
-    lines_for(MonitorMixin, private_names: [:mon_initialize, :mon_check_owner]) +
-    lines_for(MonitorMixin::ConditionVariable),
   "digest" => lines_for(Digest) + lines_for(Digest::Instance) + lines_for(Digest::Class) +
     lines_for(Digest::Base) + lines_for(Digest::SHA2),
   "openssl" => lines_for(OpenSSL) + lines_for(OpenSSL::Digest) + lines_for(OpenSSL::OpenSSLError) +
@@ -158,8 +154,6 @@ lists["bigdecimal"] = (BigDecimal.instance_methods(false).reject { |n| BigDecima
 
 lists["zlib"] = lines_for(Zlib) + lines_for(Zlib::ZStream) + lines_for(Zlib::Deflate) + lines_for(Zlib::Inflate) +
   lines_for(Zlib::GzipFile) + lines_for(Zlib::GzipWriter) + lines_for(Zlib::GzipReader) + lines_for(Zlib::GzipFile::Error)
-
-lists["thread"] = [Thread, Thread::Mutex, Thread::Queue, Thread::SizedQueue, Thread::ConditionVariable, ThreadGroup].flat_map { |m| lines_for(m) }
 
 lists["exceptions"] = cruby("--disable-gems", "-e", EXCEPTIONS) + ["NoMatchingPatternKeyError.raised_by_case_in"]
 
