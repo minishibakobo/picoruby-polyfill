@@ -28,4 +28,6 @@ check("OpenSSL::Cipher#iv_len=", [12, "body"]) do
 end
 check_raises("OpenSSL::Cipher#iv_len= of a cipher without AEAD", OpenSSL::Cipher::CipherError) { OpenSSL::Cipher.new("aes-256-cbc").encrypt.iv_len = 12 }
 
+check("OpenSSL::OPENSSL_VERSION", [true, true]) { [OpenSSL::OPENSSL_VERSION.start_with?("OpenSSL"), OpenSSL::OPENSSL_VERSION_NUMBER >= 0x30000000] }
+
 check_finish

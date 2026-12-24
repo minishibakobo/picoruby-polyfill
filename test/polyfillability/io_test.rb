@@ -323,4 +323,21 @@ observe("IO.copy_stream with a StringIO") do
 end
 
 system("rm", "-rf", DIR)
+require "tmpdir"
+Dir.mktmpdir do |directory|
+  names = {"a" => "a1\na2\n", "b" => "b1\nb2"}.map { |name, text| File.join(directory, name).tap { File.write(it, text) } }
+  check("ARGF.each_line", [["a", "a1"], ["a", "a2"], ["b", "b1"], ["b", "b2"]]) do
+    ARGV.replace(names)
+    ARGF.each_line(chomp: true).map { [File.basename(ARGF.filename), it] }
+  end
+  check("ARGF after its last file", [nil, []]) { [ARGF.gets, ARGV] }
+  check("ARGF.read, readlines and skip", ["a1\na2\nb1\nb2", 4, "b1\n"]) do
+    whole = ARGV.replace(names) && ARGF.read
+    lines = ARGV.replace(names) && ARGF.readlines
+    ARGV.replace(names)
+    ARGF.gets
+    [whole, lines.size, ARGF.skip.gets]
+  end
+end
+
 check_finish

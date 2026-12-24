@@ -112,4 +112,17 @@ check("IO.try_convert", [true, nil, nil, true, nil]) do
 end
 check_raises("IO.try_convert rejects a to_io that gives a non IO", TypeError, "can't convert ConversionIoLike to IO (ConversionIoLike#to_io gives Integer)") { IO.try_convert(ConversionIoLike.new(1)) }
 
+class SizedByContent < Hash
+  def size = sum { |_, value| value }
+end
+check("Hash#each of a subclass whose size reads the entries", [[[:a, 5], [:b, 6]], 11]) do
+  hash = SizedByContent.new
+  hash.merge!({a: 5, b: 6})
+  pairs = []
+  hash.each { |name, value| pairs << [name, value] }
+  [pairs, hash.size]
+end
+check("String#capitalize and swapcase with :ascii", ["éab-c", "ÉAb", "Hello"]) { ["éAb-C".capitalize(:ascii), "ÉaB".swapcase(:ascii), "hELLO".capitalize] }
+check_raises("String#capitalize with an unknown option", ArgumentError) { "a".capitalize(:unknown) }
+
 check_finish

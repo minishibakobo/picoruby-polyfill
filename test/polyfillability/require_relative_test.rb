@@ -22,4 +22,10 @@ check("Kernel#require_relative with an absolute path", false) { require_relative
 check_raises("Kernel#require_relative of a missing file", LoadError, "cannot load such file -- #{File.join(File.realpath(__dir__), "nonesuch")}") { require_relative "nonesuch" }
 check("Kernel#require_relative is private", false) { Object.new.respond_to?(:require_relative) }
 
+module OwnRequire
+  def self.require(name) = raise("called with #{name}")
+  require_relative "require_relative_fixtures/with_own_require"
+end
+check("Kernel#require_relative in a module with its own require", 45) { $require_relative_result }
+
 check_finish

@@ -173,4 +173,12 @@ check("Class#dup of a class with a prepended module", ["NAMED", 1, false]) do
   [copy.new.name, Named.new.gone, copy.method_defined?(:gone)]
 end
 
+check("String#<< and concat with to_str", ["ab", "abc"]) { ["a" + "", "a" + ""].then { |s, t| [s << Text.new("b"), t.concat(Text.new("b"), "c")] } }
+check_raises("String#<< of nil", TypeError, "no implicit conversion of nil into String") { "a" + "" << nil }
+check("a Regexp with more than 32 groups", [51, ["a50"], 41, 201]) do
+  fifty = Regexp.new((1..50).map { "(a#{it}\\b)" }.join("|"))
+  [fifty.match("xa50").size, fifty.match("xa50").captures.compact, Regexp.new("(.)" * 40 + "\\40").match("x" * 41).size, Regexp.new("(.)" * 200).match("y" * 200).size]
+end
+check("Regexp with XID_Start and XID_Continue", [["é日_a1", "x"], ["-"]]) { ["é日_a1 9x".scan(/[\p{XID_Start}_]\p{XID_Continue}*/), "a-b".scan(/\P{XID_Continue}/)] }
+
 check_finish

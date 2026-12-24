@@ -41,4 +41,17 @@ def last.rand(limit) = limit - 1
 check("Array#shuffle with an object that has rand", [1, 2, 3]) { [1, 2, 3].shuffle(random: last) }
 check("Array#sample of an empty Array", [nil, [], 9]) { [[].sample, [].sample(3), [9].sample] }
 
+Day = Struct.new(:number) do
+  include Comparable
+
+  def -(other) = number - other.number
+  def +(count) = Day.new(number + count)
+  def <=>(other) = number <=> other.number
+end
+check("rand of a Range that is not of numbers", [[1, 2, 3], 1, 1, true]) do
+  first = Day.new(1)
+  times = Time.at(0)..Time.at(10)
+  [Array.new(100) { Random.rand(first..Day.new(3)).number }.uniq.sort, Random.new(1).rand(first...Day.new(2)).number, Kernel.rand(first..first).number, times.cover?(Random.rand(times))]
+end
+
 check_finish
