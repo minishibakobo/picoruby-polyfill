@@ -181,4 +181,10 @@ check("a Regexp with more than 32 groups", [51, ["a50"], 41, 201]) do
 end
 check("Regexp with XID_Start and XID_Continue", [["é日_a1", "x"], ["-"]]) { ["é日_a1 9x".scan(/[\p{XID_Start}_]\p{XID_Continue}*/), "a-b".scan(/\P{XID_Continue}/)] }
 
+class Buffer < String
+  def concat(text) = super("<#{text}>")
+  alias << concat
+end
+check("String#concat of a subclass whose << is its concat", ["a<b>", "a<b>"]) { [Buffer.new("a").concat("b"), Buffer.new("a") << "b"] }
+
 check_finish
