@@ -148,4 +148,28 @@ udp.bind("127.0.0.1", 0)
 nonblocking("recvfrom(2)", "UDPSocket#recvfrom_nonblock") { |options| udp.recvfrom_nonblock(1, **options) }
 [client, accepted, server, udp].each(&:close)
 
+check("TCPServer#listen queue takes 40 connections", true) do
+  waiting_server = TCPServer.new("127.0.0.1", 0)
+  start = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+  clients = Array.new(40) { TCPSocket.new("127.0.0.1", waiting_server.addr[1]) }
+  elapsed = Process.clock_gettime(Process::CLOCK_MONOTONIC) - start
+  [*clients, waiting_server].each(&:close)
+  elapsed < 0.9
+end
+check("IO.select in a thread wakes when the data comes", ["x", true]) do
+  reader, writer = IO.pipe
+  received = nil
+  thread = Thread.new do
+    IO.select([reader])
+    received = [reader.readpartial(1), Process.clock_gettime(Process::CLOCK_MONOTONIC)]
+  end
+  sleep 0.05
+  sent = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+  writer.write("x")
+  writer.flush
+  thread.join
+  [reader, writer].each(&:close)
+  [received[0], received[1] - sent < 0.5]
+end
+
 check_finish

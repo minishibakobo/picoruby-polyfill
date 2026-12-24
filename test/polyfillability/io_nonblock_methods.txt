@@ -8,9 +8,11 @@ IO#read
 IO#syswrite
 IO.pipe
 IO.popen
+IO.select
 Process.spawn
 TCPServer#accept
 TCPServer#accept_nonblock
+TCPServer#listen
 TCPServer.new
 TCPSocket.new
 UDPSocket#recvfrom_nonblock
