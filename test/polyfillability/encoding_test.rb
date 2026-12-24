@@ -130,5 +130,6 @@ check("Encoding#dummy?", [true, true, false, false]) { [Encoding::UTF_16, Encodi
 check("Encoding#ascii_compatible?", [true, true, false, false, false]) { [Encoding::UTF_8, Encoding::Windows_1252, Encoding::UTF_16LE, Encoding::UTF_32BE, Encoding::UTF_16].map { |e| e.ascii_compatible? } }
 check("Encoding#to_s", "UTF-8") { Encoding::UTF_8.to_s }
 check("Encoding string encoding", ["UTF-8", "ASCII-8BIT"]) { ["a".encoding.name, "a".b.encoding.name] }
+check("String#<< takes the encoding of what it appends", ["UTF-8", "UTF-8", "ASCII-8BIT", "ASCII-8BIT", "UTF-8"]) { ["".b << "é", "a".b << "é", "\xff".b << "a", "a".b << "b", "é".dup << "a".b].map { it.encoding.name } }
 
 check_finish

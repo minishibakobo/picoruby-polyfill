@@ -7,7 +7,7 @@ PICORUBY = ENV.fetch("PICORUBY", "picoruby")
 ENV["CRUBY"] = RbConfig.ruby
 TIMEOUT = (ENV["RUN_TIMEOUT"] || "120").to_i
 NOFILE = [256, Process.getrlimit(:NOFILE)[1]]
-NAMES = %w[signal racc core_gaps bcrypt fiddle ffi random method_owner syntax_error numeric require_relative nio4r kernel copy module conversion yaml encoding concurrent_engine nokogiri process_system cooperative_io stringio strscan openssl_classes zlib_inflate openssl_ssl mbedtls_binary date syslog time time_kernel exceptions io_file_constants io_wait io_nonblock ruby_constants raise objspace object_space env enumerable errno file_stat io file_ops enumerator messages backtrace exit string_compare ractor sqlite3 json json_common json_add time_core unicode_normalize regexp libll liboga liboga_parse liboga_query liboga_ast prism ripper global_alias herb set skiptrace]
+NAMES = %w[signal racc core_gaps bcrypt fiddle ffi random method_owner syntax_error numeric require_relative nio4r kernel copy module conversion yaml encoding concurrent_engine nokogiri process_system cooperative_io stringio strscan openssl_classes zlib_inflate openssl_ssl mbedtls_binary date syslog time time_kernel exceptions io_file_constants io_wait io_nonblock ruby_constants raise objspace object_space env enumerable errno file_stat io file_ops enumerator messages backtrace exit string_compare ractor sqlite3 json json_common json_add time_core unicode_normalize regexp libll liboga liboga_parse liboga_query liboga_ast prism ripper global_alias herb msgpack ox redcarpet redcloth set skiptrace]
 
 REQUIRED_CONSTANTS = {
   "fiddle" => ["FiddleNative", "needs a PicoRuby built with picoruby-bundler's examples/build_config/host-bundler.rb and libffi, which defines FiddleNative"],

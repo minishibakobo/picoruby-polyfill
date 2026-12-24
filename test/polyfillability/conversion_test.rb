@@ -124,5 +124,8 @@ check("Hash#each of a subclass whose size reads the entries", [[[:a, 5], [:b, 6]
 end
 check("String#capitalize and swapcase with :ascii", ["éab-c", "ÉAb", "Hello"]) { ["éAb-C".capitalize(:ascii), "ÉaB".swapcase(:ascii), "hELLO".capitalize] }
 check_raises("String#capitalize with an unknown option", ArgumentError) { "a".capitalize(:unknown) }
+class ConversionHash < Hash; end
+
+check("Hash#to_h of a subclass", [Hash, {a: 1}, {1 => :a}, true]) { hash = ConversionHash.new.merge!(a: 1); plain = {}; [hash.to_h.class, hash.to_h, hash.to_h { |key, value| [value, key] }, plain.to_h.equal?(plain)] }
 
 check_finish

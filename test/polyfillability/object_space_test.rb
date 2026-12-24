@@ -49,5 +49,6 @@ check("ObjectSpace._id2ref is private as an instance method", [false, true]) do
   [object.respond_to?(:_id2ref), object.respond_to?(:_id2ref, true)]
 end
 check("ObjectSpace._id2ref is public on ObjectSpace", true) { ObjectSpace.respond_to?(:_id2ref) }
+check("GC.start with keywords", nil) { GC.start(full_mark: true, immediate_mark: true, immediate_sweep: true) }
 
 check_finish

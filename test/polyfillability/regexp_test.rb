@@ -276,5 +276,6 @@ check("Regexp.new with Default_Ignorable_Code_Point", [1, nil, 0, "[\\p{Cc}[\\p{
   regexp = Regexp.new(pattern)
   [regexp =~ "a\u034f", regexp =~ "a\u00ad", Regexp.new("\\P{Default_Ignorable_Code_Point}") =~ "a", regexp.source, ["\u200b", "a"].map { Regexp.new("\\A\\p{Default_Ignorable_Code_Point}").match?(it) }]
 end
+check("Regexp.new with Alphabetic, Uppercase, Lowercase and White_Space", [["a", "é", "日"], ["B"], ["a"], [" "]]) { [["aé1日-", "Alphabetic"], ["aB", "Uppercase"], ["aB", "Lowercase"], ["a b", "White_Space"]].map { |text, name| text.scan(Regexp.new("\\p{#{name}}")) } }
 
 check_finish

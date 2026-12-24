@@ -7,3 +7,4 @@ Hash#merge!
 Hash#replace
 Hash#update
 IO.try_convert
+Hash#to_h

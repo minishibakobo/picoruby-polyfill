@@ -15,7 +15,6 @@ PicoRuby built with picoruby-bundler behaves differently from CRuby here. The li
 | `to_enum` without a size block for a method of a core class, as in `[1].to_enum(:each)`, has a `size`, which is `nil` on CRuby | [#35](https://github.com/bash0C7/picoruby-polyfill/issues/35) |
 | A seed of `Random` or `srand` gives another sequence of numbers than on CRuby, the same on each run | [#36](https://github.com/bash0C7/picoruby-polyfill/issues/36) |
 | The message of a system call error does not name the C function (`@ rb_sysopen`) | [#36](https://github.com/bash0C7/picoruby-polyfill/issues/36) |
-| `ARGF` is not defined | [#36](https://github.com/bash0C7/picoruby-polyfill/issues/36) |
 | `Ractor` is not defined | [#20](https://github.com/bash0C7/picoruby-polyfill/issues/20) |
 | `TracePoint` is not defined, so power_assert does not load | [#14](https://github.com/bash0C7/picoruby-polyfill/issues/14) |
 | The debug gem does not load | [#15](https://github.com/bash0C7/picoruby-polyfill/issues/15) |

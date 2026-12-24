@@ -1,7 +1,6 @@
 ObjectSpace.dump: CRuby writes its heap as JSON through objspace.c; mruby has no heap-dump API, so the method exists and raises NotImplementedError
 ObjectSpace.dump_all: CRuby writes its heap as JSON through objspace.c; mruby has no heap-dump API, so the method exists and raises NotImplementedError
 ObjectSpace.dump_shapes: CRuby writes its heap as JSON through objspace.c; mruby has no heap-dump API, so the method exists and raises NotImplementedError
-ObjectSpace.memsize_of: CRuby's objspace.c measures the sizes and kinds of its own heap slots; mruby exposes no per-object size or per-kind count to Ruby, so the method is left undefined
 ObjectSpace.memsize_of_all: CRuby's objspace.c measures the sizes and kinds of its own heap slots; mruby exposes no per-object size or per-kind count to Ruby, so the method is left undefined
 ObjectSpace.count_objects_size: CRuby's objspace.c measures the sizes and kinds of its own heap slots; mruby exposes no per-object size or per-kind count to Ruby, so the method is left undefined
 ObjectSpace.count_symbols: CRuby's objspace.c measures the sizes and kinds of its own heap slots; mruby exposes no per-object size or per-kind count to Ruby, so the method is left undefined

@@ -390,5 +390,13 @@ observe("Kernel#to_enum of a lazy enumerator with a size block") { [1, 2, 3].laz
 
 check("Hash#select with a lambda of two parameters", [{b: 2}, {b: 2}, {a: 1}, {b: 2}, {a: 1}, {b: 2}]) { two = ->(_key, value) { value > 1 }; pairs = {a: 1, b: 2}; [pairs.select(&two), pairs.filter(&two), pairs.reject(&two), pairs.dup.select!(&two), pairs.dup.reject!(&two), pairs.dup.keep_if(&two)] }
 check("Hash#select yields the key and the value", [[:a, :b], {a: 1}, true]) { pairs = {a: 1, b: 2}; first = []; pairs.select { |one| first << one }; [first, pairs.select { |key, _| key == :a }, pairs.select.is_a?(Enumerator)] }
+check("Enumerator#each over scan sets the last match", [["1", "2"], [1, 3], [["3", 0, "c"]], ["2"]]) do
+  text = "a1b2"
+  seen = []
+  text.to_enum(:scan, /\d/).each { seen << Regexp.last_match[0] }
+  [seen, text.to_enum(:scan, /\d/).map { $~.begin(0) }, "c3d".to_enum(:scan, /\d/).each_with_index.map { |found, index| [found, index, $~.pre_match] }, text.enum_for(:scan, /\d/).select { $~[0] == "2" }]
+end
+check("Enumerator#each over scan with groups", [["a", "1", "1"], ["b", "2", "2"]]) { "a1b2".to_enum(:scan, /([a-z])(\d)/).map { |letter, digit| [letter, digit, $2] } }
+check("Enumerator#with_index over gsub", "a1-0") { "a1".to_enum(:gsub, /\d/).with_index { |found, index| "#{found}-#{index}" } }
 
 check_finish

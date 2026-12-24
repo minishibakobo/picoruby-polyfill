@@ -56,5 +56,6 @@ check_raises("ObjectSpace.dump with an unknown output", ArgumentError, "wrong ou
 end
 
 check("ObjectSpace::InternalObjectWrapper is defined or absent", true) { ObjectSpace.const_defined?(:InternalObjectWrapper) || !ObjectSpace.constants.include?(:InternalObjectWrapper) }
+check("ObjectSpace.memsize_of", true) { ObjectSpace.memsize_of("a" * 1000) >= 1000 }
 
 check_finish
