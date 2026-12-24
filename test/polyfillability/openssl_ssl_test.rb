@@ -67,4 +67,6 @@ observe("OpenSSL::SSL verify modes") { [OpenSSL::SSL::VERIFY_NONE, OpenSSL::SSL:
 
 SERVER.close
 File.delete(ROOT_FILE)
+check("OpenSSL::VERSION, by which net/smtp finds TLS", true) { Gem::Version.new(OpenSSL::VERSION) >= Gem::Version.new("3") }
+
 check_finish

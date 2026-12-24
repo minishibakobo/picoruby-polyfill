@@ -83,4 +83,18 @@ check("Signal.trap is reset in a program run by exec", [nil, 15]) do
   [$?.exitstatus, $?.termsig]
 end
 
+def write_to_closed_pipe
+  reader, writer = IO.pipe
+  reader.close
+  writer.write_nonblock("x")
+rescue Errno::EPIPE => e
+  e.class
+end
+check("a write to a closed pipe raises", Errno::EPIPE) { write_to_closed_pipe }
+check("Signal.trap of PIPE", [nil, Errno::EPIPE, nil, "IGNORE"]) { [trap(:PIPE, "DEFAULT"), write_to_closed_pipe, trap(:PIPE, "IGNORE"), trap(:PIPE, "DEFAULT")] }
+check("a child process has the PIPE of the system", 13) do
+  system("sh", "-c", "kill -PIPE $$")
+  $?.termsig
+end
+
 check_finish

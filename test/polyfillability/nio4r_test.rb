@@ -109,4 +109,15 @@ check_raises("NIO::Selector#register twice", ArgumentError) do
   selector.register(reader, :r)
 end
 
+check("NIO::Selector#select waits again after a wakeup", true) do
+  selector = NIO::Selector.new
+  3.times { selector.wakeup }
+  selector.select(1)
+  start = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+  selector.select(0.05)
+  waited = Process.clock_gettime(Process::CLOCK_MONOTONIC) - start
+  selector.close
+  waited > 0.04
+end
+
 check_finish
