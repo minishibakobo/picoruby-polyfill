@@ -567,4 +567,66 @@ check("SQLite3::Database#execute with fts5", [["hello world"]]) do
   db.execute("select body from pages where pages match 'world'")
 end
 
+BUSY_PATH = File.expand_path("../../tmp/sqlite3_busy_test.db", __dir__)
+
+def with_two_connections
+  File.delete(BUSY_PATH) if File.exist?(BUSY_PATH)
+  connections = Array.new(2) { SQLite3::Database.new(BUSY_PATH).tap { |db| db.busy_handler_timeout = 2000 } }
+  connections.first.execute("create table t (n integer)")
+  yield(*connections)
+ensure
+  connections&.each(&:close)
+  File.delete(BUSY_PATH)
+end
+
+check("SQLite3::Database#busy_handler_timeout= lets another thread end its transaction", [2, true]) do
+  with_two_connections do |one, other|
+    one.execute("begin immediate")
+    one.execute("insert into t values (1)")
+    start = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+    writer = Thread.new { other.execute("insert into t values (2)") }
+    sleep 0.05
+    one.execute("commit")
+    writer.join
+    [other.get_first_value("select count(*) from t"), Process.clock_gettime(Process::CLOCK_MONOTONIC) - start < 1]
+  end
+end
+check("SQLite3::Database#busy_handler_timeout= raises after the time", [SQLite3::BusyException, true]) do
+  with_two_connections do |one, other|
+    other.busy_handler_timeout = 100
+    one.execute("begin immediate")
+    start = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+    begin
+      other.execute("insert into t values (2)")
+    rescue SQLite3::BusyException => error
+      [error.class, (0.1..1).cover?(Process.clock_gettime(Process::CLOCK_MONOTONIC) - start)]
+    end
+  end
+end
+check("SQLite3::Database#busy_handler with a block that gives up", [[0, 1, 2], SQLite3::BusyException]) do
+  with_two_connections do |one, other|
+    counts = []
+    other.busy_handler { |count| counts << count; count < 2 }
+    one.execute("begin immediate")
+    begin
+      other.execute("insert into t values (2)")
+    rescue SQLite3::BusyException => error
+      [counts, error.class]
+    end
+  end
+end
+check("SQLite3::Database#execute of a write in a stale transaction", SQLite3::BusyException) do
+  with_two_connections do |one, other|
+    one.execute("pragma journal_mode=wal")
+    other.execute("begin")
+    other.execute("select * from t")
+    one.execute("insert into t values (1)")
+    begin
+      other.execute("insert into t values (2)")
+    rescue SQLite3::BusyException => error
+      error.class.ancestors.include?(SQLite3::BusyException) && SQLite3::BusyException
+    end
+  end
+end
+
 check_finish

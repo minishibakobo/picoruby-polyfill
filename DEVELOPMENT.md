@@ -44,6 +44,8 @@ C extensions of gems that picoruby-bundler builds into PicoRuby are loaded throu
 
 The C extensions of date, syslog and sqlite3 define what their gem's Ruby files of other versions call too, so the version is not checked. `PicorubyBundler::EXTENSIONS` tells `Bundler.require` of picoruby-bundler which C extensions are there.
 
+`sqlite3_native.rb` waits for a locked database outside SQLite. A busy handler runs in a callback of C, where a task cannot switch, so a `sleep` there also stopped the thread that held the lock until the time was over. The callback answers `false` at once, and `Statement#step` and `to_a` call the handler of the program and try again. `execute_batch2` still waits in the callback, since its statements before the locked one have run.
+
 `Herb` reads `RUBY_PATCHLEVEL` before that, which `picoruby-cruby-core` defines as 0, the value of a released version, since mruby has no patch level.
 
 The C extension of bindex (`skiptrace/internal/cruby`) takes the bindings of all frames whenever an error is raised, which the development error pages of Rails use. bindex requires it only when `RUBY_ENGINE` is `ruby`. On a PicoRuby that defines `FrameNative`, `picoruby_polyfill/skiptrace_native.rb` is loaded with bindex's `skiptrace/location` instead, and sets `CRubyCoreRaise.on_raise`, which `Kernel#raise` calls. Without bindex no error takes bindings.
