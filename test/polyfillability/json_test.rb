@@ -751,6 +751,7 @@ check("JSON.parse round trips what generate writes", true) do
   value = {"a" => [1, 2.5, "x\ny", nil, true, false, {"b" => "あ😀"}], "c" => {}, "d" => [], "e" => -1.5e-7, "f" => 12345678901234567890}
   JSON.parse(JSON.generate(value)) == value && JSON.parse(JSON.pretty_generate(value)) == value
 end
+check("JSON.pretty_generate keeps its options while the GC runs", 1) { Array.new(5000) { |i| JSON.pretty_generate({"a" => ["x" * (i % 40)]}).count("[") }.uniq.size }
 
 if since(2, 19)
   observe("JSON::GeneratorMethods#to_json writes core types and falls back to to_s") do

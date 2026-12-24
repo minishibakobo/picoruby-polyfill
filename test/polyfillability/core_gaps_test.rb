@@ -108,6 +108,12 @@ check("Symbol#to_proc of a private method", [[:p, [], {}]]) { [Tags.new].map(&:p
 def at_top = :top
 check("a method defined at the top level is private", [true, :top, [:at_top, [], {}]]) { [Object.private_method_defined?(:at_top), at_top, Tags.new.at_top] }
 check_raises("a method defined at the top level called with a receiver", NoMethodError) { 1.at_top }
+[1].each { def in_block = :block }
+def define_inner
+  def inner = :inner
+end
+define_inner
+check("def in a block and in a method at the top level", [true, false]) { %i[in_block inner].map { Object.private_method_defined?(it) } }
 
 class Forwarder
   def initialize(*arguments, **options)
