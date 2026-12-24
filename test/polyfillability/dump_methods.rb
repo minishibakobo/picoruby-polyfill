@@ -110,7 +110,7 @@ end
 lists = {
   "stringio" => ["StringIO#read"],
   "strscan" => lines_for(StringScanner),
-  "core_gaps" => %w[Array#+ Array#- Array#grep Hash#merge String#encode],
+  "core_gaps" => File.readlines(File.join(__dir__, "core_gaps_methods.txt"), chomp: true),
   "bcrypt" => %w[BCrypt::Engine.generate_salt BCrypt::Engine.hash_secret BCrypt::Password.create BCrypt::Password.new],
   "mbedtls_binary" => %w[Digest::Base#digest OpenSSL::Cipher#final OpenSSL::Digest#digest OpenSSL::HMAC#digest OpenSSL::PKCS5.pbkdf2_hmac],
   "openssl_ssl" => %w[OpenSSL::Buffering#read OpenSSL::SSL::SSLContext#verify_hostname= OpenSSL::SSL::SSLContext#verify_mode= OpenSSL::SSL::SSLSocket#connect OpenSSL::SSL::SSLSocket#post_connection_check],

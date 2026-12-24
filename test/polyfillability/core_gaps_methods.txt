@@ -1,5 +1,16 @@
+Array#&
 Array#+
 Array#-
+Array#concat
+Array#difference
+Array#flatten
+Array#flatten!
 Array#grep
+Array#intersection
+Array#replace
+Array#union
+Array#|
+Enumerable#flat_map
 Hash#merge
+Object#nil?
 String#encode

@@ -40,4 +40,38 @@ check_raises("String#encode from UTF-16LE with a lone surrogate", Encoding::Inva
 check("String#encode from UTF-16LE with invalid: :replace", "\uFFFD") { "\x00\xD8".b.encode("UTF-8", "UTF-16LE", invalid: :replace) }
 check_raises("String#encode of invalid bytes to UTF-16LE", Encoding::InvalidByteSequenceError) { "\xFF".encode("UTF-16LE") }
 
+class Listed
+  def initialize(*items) = @items = items
+
+  def to_ary = @items
+end
+
+class Absent
+  def nil? = true
+end
+
+def absent_in_if(object)
+  if object.nil?
+    :absent
+  else
+    :present
+  end
+end
+
+listed = Listed.new(1, 2)
+check("Array#| with to_ary", [0, 1, 2]) { [0] | listed }
+check("Array#& with to_ary", [1]) { [1, 5] & listed }
+check("Array#union with to_ary", [0, 1, 2]) { [0].union(listed) }
+check("Array#difference with to_ary", [3]) { [1, 3].difference(listed) }
+check("Array#intersection with to_ary", [1]) { [1, 3].intersection(listed) }
+check("Array#concat with to_ary", [0, 1, 2, 3]) { [0].concat(listed, [3]) }
+check_raises("Array#concat of an Integer", TypeError) { [0].concat(1) }
+check("Array#replace with to_ary", [1, 2]) { [0].replace(listed) }
+check("Array#flatten with to_ary", [[0, 1, 2], [0, 1, 2], [[0], 5]]) { [[[0], listed].flatten, [[[0]], [listed]].flatten(2), [[0], 5].flatten(0)] }
+check("Array#flatten! with to_ary", [[0, 1, 2], nil]) { [[[0], listed].flatten!, [1].flatten!] }
+check_raises("Array#flatten of a recursive Array", ArgumentError) { [1].tap { it << it }.flatten }
+check("Enumerable#flat_map with to_ary", [1, 2, 1, 2]) { [[1].flat_map { listed }, (1..1).flat_map { listed }].flatten(1) }
+check("Enumerable#flat_map without a block", [[5, 0]]) { [[5]].flat_map.with_index { |item, i| [item + [i]] } }
+check("Object#nil? defined by a class, in if", [:absent, :present, :absent, 2, 1]) { [absent_in_if(Absent.new), absent_in_if(1), absent_in_if(nil), (Absent.new.nil? ? 2 : 3), (1 unless 5.nil?)] }
+
 check_finish

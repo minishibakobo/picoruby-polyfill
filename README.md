@@ -34,6 +34,7 @@ PicoRuby behaves differently from CRuby here even with this gem. The linked issu
 | A `String` is in UTF-8 or BINARY only. `encode` and `force_encoding` raise for other encodings such as Shift_JIS, except that `encode` to UTF-16 and UTF-32 returns the bytes as BINARY and `encode` from them works, and `File.read(path, encoding: "Shift_JIS:UTF-8")` returns the bytes unconverted without an error | [#30](https://github.com/bash0C7/picoruby-polyfill/issues/30) |
 | A UTF-8 and a BINARY `String` of the same bytes are equal, also as keys of a `Hash` | [#19](https://github.com/bash0C7/picoruby-polyfill/issues/19) |
 | `rescue` with a module that defines `===` does not catch the error, so rspec prints "0 failures" for a failing example | [#8](https://github.com/bash0C7/picoruby-polyfill/issues/8) |
+| `a, b = object` and `|a, b|` do not take apart an object that has `to_ary` and is not an Array, such as a relation of Active Record. `a, b = *object` does | [#37](https://github.com/bash0C7/picoruby-polyfill/issues/37) |
 | A call to a private method with a receiver raises `NoMethodError` and does not call `method_missing` | [#29](https://github.com/bash0C7/picoruby-polyfill/issues/29) |
 | A method defined at the top level is public | [#33](https://github.com/bash0C7/picoruby-polyfill/issues/33) |
 | `to_enum` without a size block for a method of a core class, as in `[1].to_enum(:each)`, has a `size`, which is `nil` on CRuby | [#35](https://github.com/bash0C7/picoruby-polyfill/issues/35) |
