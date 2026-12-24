@@ -4,7 +4,7 @@ Usage is in README.md; the layout and the shape of tests are in DEVELOPMENT.md. 
 
 ## Goal
 
-This repository is temporary. It holds stand-ins with which a gem or an app can be tried on PicoRuby before the hurdle is lowered where it belongs, and it is meant to shrink until it is not needed. Patches kept outside PicoRuby are hard to maintain, and Ruby code loaded at boot does not fit a microcontroller.
+This repository holds the tests that compare PicoRuby with CRuby and the issues on what differs. It is also the last resort for a stand-in with which a gem or an app can be tried on PicoRuby before the hurdle is lowered where it belongs. There is no such stand-in now, and it is meant to stay that way: patches kept outside PicoRuby are hard to maintain, and Ruby code loaded at boot does not fit a microcontroller.
 
 The goal, the bar and the order in which to clear a hurdle are under "Goal" and "How to clear a hurdle" in the [CLAUDE.md of picoruby-bundler](https://github.com/bash0C7/picoruby-bundler/blob/main/CLAUDE.md). Read them first. Code comes here only when every earlier step has been ruled out for now.
 
@@ -21,10 +21,11 @@ The table is for a difference that the order above leaves here. Edit only this r
 
 | Kind of difference | Place |
 | --- | --- |
-| A CRuby standard library or C extension is missing | `picoruby/lib/<feature>.rb`, named after CRuby's feature name |
+| A CRuby standard library or C extension is missing | The gem PicoRuby has for it, with an mrbgem in picoruby-bundler that adds what is missing. Without such a gem, an mrbgem that builds the C extension of the CRuby gem. `picoruby/lib/<feature>.rb` here only as the last resort |
 | A core class or method behaves differently | An mrbgem in picoruby-bundler: `picoruby-cruby-core`, or `picoruby-posix-native` for files, IO and processes. The test is here |
-| C code that PicoRuby's build leaves out, or C functions no built-in gem exposes to Ruby | An mrbgem in picoruby-bundler, added by its `examples/build_config/host-bundler.rb`, and the Ruby side here. |
-| The VM semantics, the compiler, or a built-in gem's C code differs | An issue in this repository. The test is skipped with the reason and the issue number in `<name>_unsupported.txt` |
+| C code that PicoRuby's build leaves out, or C functions no built-in gem exposes to Ruby | An mrbgem in picoruby-bundler, added by its `examples/build_config/host-bundler.rb` |
+| The VM semantics or the compiler differs | `corrections.rb` of `picoruby-core-gaps` in picoruby-bundler, when a gem or an app fails because of it. Otherwise an issue in this repository |
+| A built-in gem's C code differs | An issue in this repository. The test is skipped with the reason and the issue number in `<name>_unsupported.txt` |
 
 ## Tracing a difference
 

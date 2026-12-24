@@ -74,4 +74,97 @@ check("Enumerable#flat_map with to_ary", [1, 2, 1, 2]) { [[1].flat_map { listed 
 check("Enumerable#flat_map without a block", [[5, 0]]) { [[5]].flat_map.with_index { |item, i| [item + [i]] } }
 check("Object#nil? defined by a class, in if", [:absent, :present, :absent, 2, 1]) { [absent_in_if(Absent.new), absent_in_if(1), absent_in_if(nil), (Absent.new.nil? ? 2 : 3), (1 unless 5.nil?)] }
 
+check("Array literal that ends with a hash without braces", [[:a, { b: [] }], [{ c: 1 }], [1, 2, { d: 3 }], [1, { "e" => [2, { f: 4 }] }]]) { [[:a, b: []], [c: 1], [*[1, 2], d: 3], [1, "e" => [2, f: 4]]] }
+def return_with_hash = (return 1, a: 2)
+check("return of values that end with a hash without braces", [1, { a: 2 }]) { return_with_hash }
+
+first, second = Listed.new(1, 2)
+head, *middle, tail = Listed.new(1, 2, 3, 4)
+check("multiple assignment of an object with to_ary", [1, 2, 1, [2, 3], 4]) { [first, second, head, middle, tail] }
+check("block parameters and an object with to_ary", [[1, 2], [0, 1, 2]]) { [[Listed.new(1, 2)].map { |a, b| [a, b] }[0], [[0, Listed.new(1, 2)]].map { |a, (b, c)| [a, b, c] }[0]] }
+
+module AllButExit
+  def self.===(error) = !error.is_a?(SystemExit)
+end
+check("rescue with a module that defines ===", "plain") { begin; raise "plain"; rescue AllButExit => e; e.message; end }
+
+class Tags
+  def method_missing(name, *args, **options) = [name, args, options]
+
+  def respond_to_missing?(*) = true
+
+  private def hidden = 1
+
+  protected def guarded = 2
+
+  def own = hidden
+end
+check("a private or protected method called from outside goes to method_missing", [[:hidden, [], {}], [:guarded, [1], {}], [:p, ["a"], { b: 1 }], [:hidden, [], {}], 1]) do
+  tags = Tags.new
+  [tags.hidden, tags.guarded(1), tags.p("a", b: 1), tags.public_send(:hidden), tags.own]
+end
+check("Symbol#to_proc of a private method", [[:p, [], {}]]) { [Tags.new].map(&:p) }
+
+def at_top = :top
+check("a method defined at the top level is private", [true, :top, [:at_top, [], {}]]) { [Object.private_method_defined?(:at_top), at_top, Tags.new.at_top] }
+check_raises("a method defined at the top level called with a receiver", NoMethodError) { 1.at_top }
+
+class Forwarder
+  def initialize(*arguments, **options)
+    arguments << Hash.ruby2_keywords_hash(options) unless options.empty?
+    @arguments = arguments
+  end
+
+  def run = perform(*@arguments)
+
+  def perform(id, force: false) = [id, force]
+
+  ruby2_keywords def pass(*arguments) = public_send(:perform, *arguments)
+end
+check("Hash.ruby2_keywords_hash passes keywords", [[1, true], [1, false]]) { [Forwarder.new(1, force: true).run, Forwarder.new(1).run] }
+check("Hash.ruby2_keywords_hash?", [true, false]) { [Hash.ruby2_keywords_hash?(Hash.ruby2_keywords_hash({ a: 1 })), Hash.ruby2_keywords_hash?({ a: 1 })] }
+check("Module#ruby2_keywords", [2, 3]) { Forwarder.new.pass(2, force: 3) }
+
+class Length
+  include Comparable
+
+  attr_reader :value
+
+  def initialize(value) = @value = value
+
+  def coerce(other) = [Length.new(other), self]
+
+  def <=>(other) = value <=> (Length === other ? other.value : other)
+end
+check("Array#max, min and sort of numbers and an object with coerce", [2, 1, [1, 2, 3]]) do
+  length = Length.new(2)
+  [[0, length].max.value, [3, length, 1].min, [3, length, 1].sort.map { Length === it ? it.value : it }]
+end
+
+class Text
+  def initialize(text) = @text = text
+
+  def to_str = @text
+
+  def ==(other) = @text == other
+end
+check("String#== of an object with to_str", [true, false, true, true]) { ["a" == Text.new("a"), "b" == Text.new("a"), "a" === Text.new("a"), ["a"].include?(Text.new("a"))] }
+check("String#downcase and upcase with :ascii", ["Àb", "ÀB", "àb"]) { ["ÀB".downcase(:ascii), "Àb".upcase(:ascii), "ÀB".downcase] }
+
+module Loud
+  def name = super.upcase
+end
+class Named
+  prepend Loud
+
+  def name = "named"
+
+  def gone = 1
+end
+check("Class#dup of a class with a prepended module", ["NAMED", 1, false]) do
+  copy = Named.dup
+  copy.class_eval { undef_method :gone }
+  [copy.new.name, Named.new.gone, copy.method_defined?(:gone)]
+end
+
 check_finish

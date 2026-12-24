@@ -50,5 +50,4 @@ Rails::HTML::SafeListSanitizer
 Rails::HTML::FullSanitizer
 Rails::HTML::LinkSanitizer
 Rails::HTML::SafeListSanitizer#sanitize_css
-Nokogiri::HTML4::Builder(tag named like a Kernel method)
 Nokogiri::XML::Node#to_html(encoding other than UTF-8)

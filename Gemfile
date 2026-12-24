@@ -3,7 +3,9 @@ source "https://rubygems.org"
 gemspec
 
 gem "bundler-picoruby", git: "https://github.com/bash0C7/picoruby-bundler", branch: "main"
+gem "concurrent-ruby", "1.3.8"
 gem "date", "3.7.1"
+gem "ffi", "1.17.4"
 gem "fiddle", "1.1.9"
 gem "herb", "0.11.3"
 gem "ruby-ll", "2.2.0"

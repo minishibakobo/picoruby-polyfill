@@ -118,4 +118,6 @@ show("Rails::HTML::SafeListSanitizer") { [Rails::HTML4::SafeListSanitizer, Rails
 show("Rails::HTML::FullSanitizer") { [Rails::HTML4::FullSanitizer, Rails::HTML5::FullSanitizer].map { |klass| klass.new.sanitize(UNSAFE) } }
 show("Rails::HTML::LinkSanitizer") { [Rails::HTML4::LinkSanitizer, Rails::HTML5::LinkSanitizer].map { |klass| klass.new.sanitize(UNSAFE) } }
 show("Rails::HTML::SafeListSanitizer#sanitize_css") { Rails::HTML5::SafeListSanitizer.new.sanitize_css("color:red;background:url(x)") }
+check("Nokogiri::HTML4::Builder(tag named like a Kernel method)", "<html><body><p>a</p></body></html>") { Nokogiri::HTML4::Builder.new { |x| x.html { x.body { x.p "a" } } }.doc.root.to_html(save_with: 0) }
+
 check_finish

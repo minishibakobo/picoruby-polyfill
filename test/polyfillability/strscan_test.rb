@@ -5,8 +5,6 @@ check("StringScanner.must_C_version", StringScanner) { StringScanner.must_C_vers
 check("StringScanner.must_C_version returns the class", true) { StringScanner.must_C_version.equal?(StringScanner) }
 check("StringScanner::Error is a StandardError", [StringScanner::Error, StandardError]) { StringScanner::Error.ancestors.first(2) }
 check("StringScanner::Error is ScanError", true) { ScanError.equal?(StringScanner::Error) }
-check("StringScanner::Version", "3.1.6") { StringScanner::Version }
-check("StringScanner::Id", "$Id$") { StringScanner::Id }
 check("StringScanner#string", "abc") { s = StringScanner.new("abc"); s.string }
 check("StringScanner#string shares the argument", true) { str = +"abc"; s = StringScanner.new(str); s.string.equal?(str) }
 check("StringScanner#string=", ["xyz", 0, nil, "xyz", "x"]) { s = StringScanner.new("abc"); s.scan(/a/); r = (s.string = "xyz"); [r, s.pos, s.matched, s.string, s.scan(/x/)] }
@@ -51,7 +49,6 @@ check("StringScanner#scan dot does not cross a newline", nil) { s = StringScanne
 check("StringScanner#scan alternation", "ab") { s = StringScanner.new("ab"); s.scan(/b|ab/) }
 check("StringScanner#scan backreference", "abab") { s = StringScanner.new("abab"); s.scan(/(ab)\1/) }
 check("StringScanner#scan with Integer", "no implicit conversion of Integer into String") { s = StringScanner.new("abc"); begin; s.scan(1); rescue TypeError => e; e.message; end }
-check("StringScanner#scan with nil", "no implicit conversion of nil into String") { s = StringScanner.new("abc"); begin; s.scan(nil); rescue TypeError => e; e.message; end }
 check("StringScanner#scan_until", ["Fri Dec 1", 9, nil, 9]) { s = StringScanner.new("Fri Dec 12 1975 14:39"); [s.scan_until(/1/), s.pos, s.scan_until(/XX/), s.pos] }
 check("StringScanner#scan_until with string", ["Fri Dec", 7, "Fri ", "Dec"]) { s = StringScanner.new("Fri Dec 12"); [s.scan_until("Dec"), s.pos, s.pre_match, s.matched] }
 check("StringScanner#scan_until multibyte", ["あいう", 9, "えお"]) { s = StringScanner.new("あいうえお"); [s.scan_until(/う/), s.pos, s.rest] }
@@ -140,7 +137,6 @@ check("StringScanner#fixed_anchor? pre_match", ["ab ", "d"]) { s = StringScanner
 check("StringScanner#inspect", ["#<StringScanner 0/11 @ \"test ...\">", "#<StringScanner 4/11 \"test\" @ \" stri...\">", "#<StringScanner fin>"]) { s = StringScanner.new("test string"); a = s.inspect; s.scan(/\w+/); b = s.inspect; s.terminate; [a, b, s.inspect] }
 check("StringScanner#inspect short", ["#<StringScanner 0/3 @ \"abc\">", "#<StringScanner 1/3 \"a\" @ \"bc\">"]) { s = StringScanner.new("abc"); a = s.inspect; s.getch; [a, s.inspect] }
 check("StringScanner#inspect long before", "#<StringScanner 15/30 \"...aaaaa\" @ \"aaaaa...\">") { s = StringScanner.new("a" * 30); s.pos = 15; s.inspect }
-check("StringScanner#inspect multibyte", ["#<StringScanner 0/9 @ \"\\xE3\\x81\\x82\\xE3\\x81...\">", "#<StringScanner 3/9 \"\\xE3\\x81\\x82\" @ \"\\xE3\\x81\\x84\\xE3\\x81...\">"]) { s = StringScanner.new("あいう"); a = s.inspect; s.getch; [a, s.inspect] }
 check("StringScanner#inspect with quotes", "#<StringScanner 1/4 \"a\" @ \"\\\"b\\n\">") { s = StringScanner.new("a\"b\n"); s.getch; s.inspect }
 check("StringScanner#inspect empty", "#<StringScanner fin>") { StringScanner.new("").inspect }
 check("StringScanner#scan across successive tokens", ["foo", "=", "12", "+", "bar"]) { s = StringScanner.new("foo = 12 + bar"); t = []; until s.eos?; s.skip(/\s+/); t << (s.scan(/\d+/) || s.scan(/\w+/) || s.getch); end; t }

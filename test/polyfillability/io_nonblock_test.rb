@@ -129,4 +129,23 @@ check("UNIXSocket.pair opens both ends nonblocking", [true, true]) do
   result
 end
 
+require "socket"
+def nonblocking(expected, name)
+  result = begin; yield({}); rescue IO::WaitReadable => e; [e.class, e.message]; end
+  check(name, [[IO::EAGAINWaitReadable, "Resource temporarily unavailable - #{expected} would block"], :wait_readable]) { [result, yield({ exception: false })] }
+end
+server = TCPServer.new("127.0.0.1", 0)
+nonblocking("accept(2)", "TCPServer#accept_nonblock") { |options| server.accept_nonblock(**options) }
+client = TCPSocket.new("127.0.0.1", server.addr[1])
+IO.select([server], nil, nil, 1)
+accepted = server.accept_nonblock
+nonblocking("recvfrom(2)", "BasicSocket#recv_nonblock") { |options| accepted.recv_nonblock(1, **options) }
+client.write("ab")
+IO.select([accepted], nil, nil, 1)
+check("BasicSocket#recv_nonblock reads", "ab") { accepted.recv_nonblock(5) }
+udp = UDPSocket.new
+udp.bind("127.0.0.1", 0)
+nonblocking("recvfrom(2)", "UDPSocket#recvfrom_nonblock") { |options| udp.recvfrom_nonblock(1, **options) }
+[client, accepted, server, udp].each(&:close)
+
 check_finish

@@ -1,6 +1,6 @@
 GIT
   remote: https://github.com/bash0C7/picoruby-bundler
-  revision: d4f469ab43febc21a7bc27a956474b852afd48d3
+  revision: 525c9cdd14d429eeaf50cab37d8c57dee8fb5c3f
   branch: main
   specs:
     bundler-picoruby (0.1.0)
@@ -18,8 +18,12 @@ GEM
     ast (2.4.3)
     bcrypt (3.1.22)
     bindex (0.8.1)
+    concurrent-ruby (1.3.8)
     crass (1.0.10)
     date (3.7.1)
+    ffi (1.17.4)
+    ffi (1.17.4-arm64-darwin)
+    ffi (1.17.4-x86_64-linux-gnu)
     fiddle (1.1.9)
     herb (0.11.3)
     herb (0.11.3-arm64-darwin)
@@ -66,7 +70,9 @@ DEPENDENCIES
   bcrypt (= 3.1.22)
   bindex (= 0.8.1)
   bundler-picoruby!
+  concurrent-ruby (= 1.3.8)
   date (= 3.7.1)
+  ffi (= 1.17.4)
   fiddle (= 1.1.9)
   herb (= 0.11.3)
   nio4r (= 2.7.5)
@@ -86,8 +92,12 @@ CHECKSUMS
   bindex (0.8.1) sha256=7b1ecc9dc539ed8bccfc8cb4d2732046227b09d6f37582ff12e50a5047ceb17e
   bundler (4.0.12) sha256=7f8b757d28dfb636e7b24fba2344ac6dd13b5b24f4b46d62573d483f211825ac
   bundler-picoruby (0.1.0)
+  concurrent-ruby (1.3.8) sha256=b2f1be836e968ccc78ccfce277ea79c72a88633f22306782c16ff23fb415d1e1
   crass (1.0.10) sha256=2265b74cc2ed5ebce23a0253fc51041ed37049bd48ad9669d330fd1b036306f1
   date (3.7.1) sha256=43ee12d968755d823e88b146f226e4d82895988d213aeb3bba7b2583b5e9ded7
+  ffi (1.17.4) sha256=bcd1642e06f0d16fc9e09ac6d49c3a7298b9789bcb58127302f934e437d60acf
+  ffi (1.17.4-arm64-darwin) sha256=19071aaf1419251b0a46852abf960e77330a3b334d13a4ab51d58b31a937001b
+  ffi (1.17.4-x86_64-linux-gnu) sha256=9d3db14c2eae074b382fa9c083fe95aec6e0a1451da249eab096c34002bc752d
   fiddle (1.1.9) sha256=1caf25cf1d98005b30de44dc6a5f9db7b3bc599e880a30596b9ecdc1376904e2
   herb (0.11.3) sha256=9a7e18732354a44fb40e009522243fb24b882346f184c9df411a56cc44e91cd1
   herb (0.11.3-arm64-darwin) sha256=2455cb33c85056aee29b72759ac272c63daa77f95c40d15c134b27cb462dfbb6

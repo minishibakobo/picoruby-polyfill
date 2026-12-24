@@ -506,4 +506,18 @@ check("Open3.pipeline_r", ["ABC\n", [0, 0]]) do
   end
 end
 
+check("Process._fork is called by fork", ["child", "child"]) do
+  reader, writer = IO.pipe
+  Process.singleton_class.prepend(Module.new { define_method(:_fork) { super().tap { |pid| writer.syswrite("child\n") if pid == 0 } } })
+  [fork { exit! }, Process.fork { exit! }].each { Process.wait(it) }
+  writer.close
+  reader.read.split
+end
+check("Process.spawn_option_unsetenv_others", "A=1\n") do
+  reader, writer = IO.pipe
+  Process.wait(spawn({ "A" => "1" }, "/usr/bin/env", unsetenv_others: true, out: writer))
+  writer.close
+  reader.read.lines.grep(/\A(A|HOME|PATH)=/).join
+end
+
 check_finish
