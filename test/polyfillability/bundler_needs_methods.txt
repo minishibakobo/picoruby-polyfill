@@ -1,0 +1,7 @@
+File.expand_path
+Kernel#Digest
+Kernel#exec
+Kernel#load
+Pathname#expand_path
+Range#bsearch
+Zlib::GzipReader.wrap

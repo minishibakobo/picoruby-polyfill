@@ -1,4 +1,5 @@
 OpenSSL::Buffering#read
+OpenSSL::SSL::SSLContext#verify_callback=
 OpenSSL::SSL::SSLContext#verify_hostname=
 OpenSSL::SSL::SSLContext#verify_mode=
 OpenSSL::SSL::SSLSocket#connect

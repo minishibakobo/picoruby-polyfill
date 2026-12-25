@@ -16,6 +16,7 @@ PicoRuby built with picoruby-bundler behaves differently from CRuby here. The li
 | The message of a system call error does not name the C function (`@ rb_sysopen`) | [#36](https://github.com/bash0C7/picoruby-polyfill/issues/36) |
 | `Ractor` is not defined | [#20](https://github.com/bash0C7/picoruby-polyfill/issues/20) |
 | `TracePoint` is not defined, so power_assert does not load | [#14](https://github.com/bash0C7/picoruby-polyfill/issues/14) |
+| Two threads that both wait inside a block that a C function calls, such as that of `Hash.new` or `Array.new(n)`, and each need the other to go on, get a `ThreadError` | [#39](https://github.com/bash0C7/picoruby-polyfill/issues/39) |
 | The debug gem does not load | [#15](https://github.com/bash0C7/picoruby-polyfill/issues/15) |
 | An encoding comment in a source file has no effect, and `Coverage` measures nothing | [#38](https://github.com/bash0C7/picoruby-polyfill/issues/38) |
 | `IO::Buffer` is not defined | [#25](https://github.com/bash0C7/picoruby-polyfill/issues/25) |

@@ -39,6 +39,14 @@ check("OpenSSL::SSL::SSLSocket#connect to a self-signed certificate", REFUSED) {
 check("OpenSSL::SSL::SSLSocket#connect without the root", REFUSED) { fetch(TRUSTED, ca_file: nil) }
 check("OpenSSL::SSL::SSLContext#verify_hostname=", [FETCHED, REFUSED]) { [fetch(OTHER_NAME, verify_hostname: false), fetch(SELF_SIGNED, verify_hostname: false)] }
 check("OpenSSL::SSL::SSLContext#verify_mode=", FETCHED) { fetch(SELF_SIGNED, verify_mode: OpenSSL::SSL::VERIFY_NONE) }
+check("OpenSSL::SSL::SSLContext#verify_callback=", [FETCHED, REFUSED, REFUSED, true, true]) do
+  seen = []
+  asked = ->(verified, context) { seen << [verified, context.error == OpenSSL::X509::V_OK, String === context.error_string]; verified }
+  accepted = fetch(TRUSTED, verify_callback: asked)
+  passed = seen.all? { it == [true, true, true] }
+  seen.clear
+  [accepted, fetch(EXPIRED, verify_callback: asked), fetch(TRUSTED, verify_callback: ->(*) { false }), passed, seen.include?([false, false, true])]
+end
 check("OpenSSL::SSL::SSLSocket#post_connection_check", [true, OpenSSL::SSL::SSLError]) do
   socket = connect
   refused = begin
