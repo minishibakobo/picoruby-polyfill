@@ -38,5 +38,28 @@ check("Zlib::GzipReader.wrap with external_encoding:", [Encoding::BINARY, Encodi
   packed = Zlib.gzip("あ")
   [Zlib::GzipReader.wrap(StringIO.new(packed), external_encoding: Encoding::BINARY) { it.read.encoding }, Zlib::GzipReader.wrap(StringIO.new(packed)) { it.read.encoding }]
 end
+LONG = "A" * 40 + "/plugins/bundler_plugin"
+
+check("ENV#[]= with a part of a longer String", [41, true, 0]) do
+  ENV["POLYFILL_PART"] = LONG[0, 40]
+  name = "POLYFILL_#{"N" * 60}"[0, 43]
+  ENV[name] = "1"
+  size = `echo $POLYFILL_PART`.size
+  set = `env`.include?("#{name}=1\n")
+  ENV.delete("POLYFILL_#{"N" * 90}"[0, 43])
+  [size, set, `env`.scan("POLYFILL_N").size]
+end
+check("ENV#[]= keeps a copy", ["abc", true]) { given = +"abc"; ENV["POLYFILL_COPY"] = given; given << "d"; [ENV["POLYFILL_COPY"], ENV["POLYFILL_COPY"].frozen?] }
+check("Kernel#system with a part of a longer String", true) { system({ "POLYFILL_PART" => LONG[0, 40] }, "test ${#POLYFILL_PART} = 40") }
+check_raises("ENV#[]= with a null byte in the name", ArgumentError, "bad environment variable name: contains null byte") { ENV["a\0b"] = "1" }
+check_raises("ENV#[]= with a null byte in the value", ArgumentError, "bad environment variable value: contains null byte") { ENV["a"] = "1\0" }
+check_raises("ENV#[]= with = in the name", Errno::EINVAL, "Invalid argument - setenv(a=b)") { ENV["a=b"] = "1" }
+
+check("Range#minmax", [[1, Float::INFINITY], [1, 3], [nil, nil], %w[a c], [3, 1]]) { [(1..Float::INFINITY).minmax, (1...4).minmax, (3..1).minmax, ("a".."c").minmax, (1..3).minmax { |a, b| b <=> a }] }
+check("Range#count", [Float::INFINITY, Float::INFINITY, 5, 2, 1, 5, 0]) { [(1..Float::INFINITY).count, (1..).count, (1..5).count, (1...5).count(&:even?), (1..5).count(3), ("a".."e").count, (5..1).count] }
+check("Range#hash", [true, false, Integer]) { [(1..Float::INFINITY).hash == (1..Float::INFINITY).hash, (1..2).hash == (1...2).hash, (1..10**12).hash.class] }
+
+check("$LOAD_PATH.resolve_feature_path", [nil, [:rb, "optparse.rb"]]) { [$LOAD_PATH.resolve_feature_path("polyfill_no_such_feature"), $LOAD_PATH.resolve_feature_path("optparse").then { |type, path| [type, File.basename(path)] }] }
+check("Time._load by way of send", Time.utc(2020, 1, 2, 3, 4, 5)) { Time.__send__(:_load, Marshal.dump(Time.utc(2020, 1, 2, 3, 4, 5)).b[/Time\r(.{8})/mn, 1]) }
 
 check_finish

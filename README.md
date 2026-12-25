@@ -17,6 +17,7 @@ PicoRuby built with picoruby-bundler behaves differently from CRuby here. The li
 | `Ractor` is not defined | [#20](https://github.com/bash0C7/picoruby-polyfill/issues/20) |
 | `TracePoint` is not defined, so power_assert does not load | [#14](https://github.com/bash0C7/picoruby-polyfill/issues/14) |
 | Two threads that both wait inside a block that a C function calls, such as that of `Hash.new` or `Array.new(n)`, and each need the other to go on, get a `ThreadError` | [#39](https://github.com/bash0C7/picoruby-polyfill/issues/39) |
+| A string literal of more than 65,535 bytes is an error, also one that ERB makes of a long text, so RuboCop does not start | [#40](https://github.com/bash0C7/picoruby-polyfill/issues/40) |
 | The debug gem does not load | [#15](https://github.com/bash0C7/picoruby-polyfill/issues/15) |
 | An encoding comment in a source file has no effect, and `Coverage` measures nothing | [#38](https://github.com/bash0C7/picoruby-polyfill/issues/38) |
 | `IO::Buffer` is not defined | [#25](https://github.com/bash0C7/picoruby-polyfill/issues/25) |
