@@ -214,4 +214,18 @@ check("Exception#set_backtrace with an integer", ["TypeError", "backtrace must b
 check("Exception#set_backtrace with an array of non-strings", ["TypeError", "backtrace must be an Array of String or an Array of Thread::Backtrace::Location", nil]) { outcome { RuntimeError.new("x").set_backtrace(["a", 1]) } }
 check("Exception#set_backtrace names the calling line", "raise_test.rb:#{__LINE__}") { where { RuntimeError.new("x").set_backtrace(3) } }
 
+module RaiseShadow
+  class StandardError < ::StandardError; end
+
+  def self.bare
+    raise "a"
+  rescue => error
+    error.class
+  end
+
+  def self.modifier = (raise("b") rescue :rescued)
+end
+
+check("rescue without a class in a module that defines StandardError", [RuntimeError, :rescued]) { [RaiseShadow.bare, RaiseShadow.modifier] }
+
 check_finish

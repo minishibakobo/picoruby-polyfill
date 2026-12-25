@@ -18,7 +18,7 @@ PicoRuby built with picoruby-bundler behaves differently from CRuby here. The li
 | `Ractor` is not defined | [#20](https://github.com/bash0C7/picoruby-polyfill/issues/20) |
 | `TracePoint` is not defined, so power_assert does not load | [#14](https://github.com/bash0C7/picoruby-polyfill/issues/14) |
 | The debug gem does not load | [#15](https://github.com/bash0C7/picoruby-polyfill/issues/15) |
-| An encoding comment in a source file has no effect, and there is no `coverage`, so barby, prawn and simplecov do not run | [#38](https://github.com/bash0C7/picoruby-polyfill/issues/38) |
+| An encoding comment and a `# frozen_string_literal: true` comment in a source file have no effect, and `Coverage` measures nothing. barby and prawn do not run | [#38](https://github.com/bash0C7/picoruby-polyfill/issues/38) |
 | `IO::Buffer` is not defined | [#25](https://github.com/bash0C7/picoruby-polyfill/issues/25) |
 | A `Time` has microseconds, not nanoseconds | [#4](https://github.com/bash0C7/picoruby-polyfill/issues/4) |
 | `Thread`, `StringIO`, `Pathname`, `bigdecimal`, `digest`, `etc`, `openssl` and `zlib` are PicoRuby's built-in ones and lack parts of CRuby's: `openssl` has digests, HMAC, PBKDF2 and AES in CBC and GCM and a TLS 1.2 client, but no TLS server, client certificates or public keys | [#34](https://github.com/bash0C7/picoruby-polyfill/issues/34) |

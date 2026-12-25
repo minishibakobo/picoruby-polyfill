@@ -99,4 +99,21 @@ observe("File#chmod arity") { File.instance_method(:chmod).arity }
 observe("File#chown arity") { File.instance_method(:chown).arity }
 
 system("rm", "-rf", D)
+check("IO#reopen", ["in file\nchild\n", "back\n"]) do
+  path = "/tmp/polyfill_reopen_#{Process.pid}"
+  reader, writer = IO.pipe
+  kept = writer.dup
+  writer.reopen(path, "w")
+  writer.sync = true
+  writer.write("in file\n")
+  system("echo child", out: writer)
+  writer.reopen(kept)
+  writer.write("back\n")
+  [writer, kept].each(&:close)
+  [File.read(path), reader.read]
+ensure
+  File.delete(path) if File.exist?(path)
+end
+check("Dir.home", true) { Dir.home == ENV["HOME"] }
+
 check_finish

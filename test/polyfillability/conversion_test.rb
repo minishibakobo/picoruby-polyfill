@@ -134,4 +134,16 @@ end
 
 check("Hash#fetch of a subclass whose [] calls it", [1, :none]) { lookup = ConversionLookup.new; lookup["a"] = 1; [lookup["a"], lookup["b"]] }
 
+TEXT_LIKE = Object.new
+def TEXT_LIKE.to_str = "abc"
+def TEXT_LIKE.to_int = 1
+def TEXT_LIKE.to_ary = [7]
+
+check("to_str of the arguments of String", [1, "aabcb", "q", "abcabc", ["", "abc", ""], "a-", true, "xabc"]) { ["xabc".index(TEXT_LIKE), "a".center(1) + TEXT_LIKE + "b", "abcq".delete_prefix(TEXT_LIKE), "abc".insert(0, TEXT_LIKE), "abc".partition(TEXT_LIKE), "a-abc".chomp(TEXT_LIKE), "xabcx".include?(TEXT_LIKE), "x" + TEXT_LIKE] }
+check("to_int and to_ary of the arguments of core methods", [[1], 2, [1, 7], "a"]) { [[1, 2].first(TEXT_LIKE), [1, 2][TEXT_LIKE], [1] + TEXT_LIKE, "a".ljust(TEXT_LIKE)] }
+[["String#center", "Object"], ["Array#first", "String"], ["Array#+", "Integer"], ["Integer#[]", "String"], ["Array#[]", "nil"]].zip([-> { "a".center(Object.new) }, -> { [1].first("x") }, -> { [1] + 1 }, -> { 1["a"] }, -> { [1][nil] }]).each { |(name, given), call| observe("#{name} of #{given}") { call.call } }
+check_raises("Hash#dig into a String", TypeError, "String does not have #dig method") { {a: "x"}.dig(:a, :b) }
+check("String.new", %w[ASCII-8BIT UTF-8 ASCII-8BIT UTF-8]) { [String.new, String.new("a"), String.new(capacity: 5), String.new << "é"].map { it.encoding.name } }
+check("Kernel#eval from line 0", "f:1") { eval("# comment\nraise 'x'", binding, "f", 0) rescue $!.backtrace[0][/\A\w+:\d+/] }
+
 check_finish
