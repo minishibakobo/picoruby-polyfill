@@ -1,12 +1,6 @@
 BasicObject#method_missing
 Hash#fetch
-NameError(undefined local variable or method)
-NoMethodError(private or protected method called)
-ArgumentError(unknown keyword)
-ArgumentError(missing keyword)
-ArgumentError(optional parameter count)
 ArgumentError(null byte in a path)
-ArgumentError(Integer() with a null byte)
-TypeError(can't be coerced)
-ArgumentError(Integer() and Float() invalid value)
-ArgumentError(comparison failed)
+String#inspect
+Proc#parameters
+Method#parameters

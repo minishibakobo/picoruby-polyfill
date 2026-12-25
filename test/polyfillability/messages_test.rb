@@ -208,4 +208,40 @@ require "stringio"
 check("Kernel#warn while $VERBOSE is nil", ["", "b\n"]) { verbose = $VERBOSE; [nil, false].zip(%w[a b]).map { |level, text| $VERBOSE = level; messages_warned { warn(text) } }.tap { $VERBOSE = verbose } }
 check("Kernel#warn with uplevel", "#{__FILE__}:#{MESSAGES_WARNED_LINE}: warning: old\n") { messages_warned { messages_deprecated } }
 
+class MessageSample
+  def keywords(a:, b: 1) = [a, b]
+  def required(a:, b:) = [a, b]
+  def optional(a, b = 1) = [a, b]
+  def bare = missing_name
+  def called = missing_name()
+  def self.bare = missing_name
+  private def hidden = 1
+  protected def guarded = 1
+end
+
+class MessageProxy
+  def method_missing(name, *) = name == :known ? name : super
+  def respond_to_missing?(*) = false
+  def names = [known, unknown_name]
+end
+
+SAMPLE = MessageSample.new
+{
+  "a bare name" => -> { missing_name }, "a call of a missing method" => -> { missing_name() }, "a bare name in a method" => -> { SAMPLE.bare }, "a call in a method" => -> { SAMPLE.called },
+  "a bare name in a method of a class" => -> { MessageSample.bare }, "a bare name in eval" => -> { eval("missing_name") }, "a bare name by way of method_missing" => -> { MessageProxy.new.names },
+  "a private method" => -> { SAMPLE.hidden }, "a protected method" => -> { SAMPLE.guarded }, "a private method by public_send" => -> { SAMPLE.public_send(:hidden) },
+  "a missing keyword" => -> { SAMPLE.keywords }, "missing keywords" => -> { SAMPLE.required }, "one of two missing keywords" => -> { SAMPLE.required(b: 1) }, "an unknown keyword" => -> { SAMPLE.keywords(a: 1, c: 2) },
+  "unknown keywords" => -> { SAMPLE.keywords(a: 1, c: 2, "d" => 3) }, "too many arguments and required keywords" => -> { SAMPLE.required(1) }, "optional parameters" => -> { SAMPLE.optional(1, 2, 3) },
+  "sort of an Integer and a String" => -> { [3, "a"].sort }, "sort of a Float and a String" => -> { ["a", 2.5].sort }, "String#<" => -> { "a" < 3 }, "String#>= of nil" => -> { "a" >= nil },
+  "Integer#+" => -> { 1 + "a" }, "Integer#- of nil" => -> { 1 - nil }, "Integer#*" => -> { 2 * "a" }, "Integer#/" => -> { 2 / "a" }, "Integer#&" => -> { 2 & "a" }, "Integer#% of a Symbol" => -> { 2 % :a }, "Float#+" => -> { 1.5 + "a" }, "Float#* of nil" => -> { 1.5 * nil },
+  "Integer() with a null byte" => -> { Integer("1\0") }, "String#% of a String" => -> { "%d" % "x" }, "String#to_i of a radix" => -> { "1".to_i(99) }
+}.each do |name, call|
+  observe("message of #{name}") { call.call }
+end
+
+check("NameError of a bare name", [NameError, :missing_name, true]) { missing_name rescue [$!.class, $!.name, $!.receiver.equal?(self)] }
+check("String#inspect of control characters", ['"\u0001\e\u007F\u0000\n"', '"\u0001\xFF"', '"\x01"']) { ["\x01\e\x7f\0\n", "\x01\xff", "\x01".b].map(&:inspect) }
+check("Proc#parameters", [[[:keyreq, :b], [:key, :a], [:block, :c]], [[:opt, :a], [:keyreq, :b]]]) { [->(a: 1, b:, &c) {}, proc { |a, b:| }].map(&:parameters) }
+check("Method#parameters", [[[:keyreq, :a], [:key, :b]], [[:keyreq, :a], [:keyreq, :b]]]) { [SAMPLE.method(:keywords), MessageSample.instance_method(:required)].map(&:parameters) }
+
 check_finish
