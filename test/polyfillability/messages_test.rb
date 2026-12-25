@@ -193,4 +193,19 @@ end
 observe("Hash#fetch on a subclass") { Class.new(Hash).new.merge(a: 1).fetch(:a) }
 
 
+def messages_warned
+  saved, $stderr = $stderr, StringIO.new
+  yield
+  $stderr.string
+ensure
+  $stderr = saved
+end
+
+MESSAGES_WARNED_LINE = __LINE__ + 1
+def messages_deprecated = warn("old", uplevel: 0)
+
+require "stringio"
+check("Kernel#warn while $VERBOSE is nil", ["", "b\n"]) { verbose = $VERBOSE; [nil, false].zip(%w[a b]).map { |level, text| $VERBOSE = level; messages_warned { warn(text) } }.tap { $VERBOSE = verbose } }
+check("Kernel#warn with uplevel", "#{__FILE__}:#{MESSAGES_WARNED_LINE}: warning: old\n") { messages_warned { messages_deprecated } }
+
 check_finish

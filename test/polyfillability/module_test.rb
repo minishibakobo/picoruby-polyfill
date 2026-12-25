@@ -78,4 +78,11 @@ check_raises("Module#const_get ModuleTestOuter::Inner::X::Z", TypeError, "Module
 check("Module#const_defined? of a missing path", [false, false]) { [Object.const_defined?("::ModuleTestOuter::Nope"), Object.const_defined?("ModuleTestOuter::Inner::Nope")] }
 check("Module#const_get with a Symbol", ModuleTestOuter) { Object.const_get(:ModuleTestOuter) }
 
+class ModuleWithoutSuper < Module
+  def initialize(name) = @name = name
+  def add(name) = define_method(name) { name }
+end
+
+check("Module.new of a subclass whose initialize calls no super", :later) { mod = ModuleWithoutSuper.new("m"); host = Class.new { include mod }; mod.add(:later); host.new.later }
+
 check_finish

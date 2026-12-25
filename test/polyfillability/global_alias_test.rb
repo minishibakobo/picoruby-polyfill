@@ -14,4 +14,15 @@ check("alias.of $> in a required file", true) { GlobalAliasReader.greater.equal?
 observe("alias.of $-w of the same variable") { GlobalAliasReader.short_names }
 check("alias.keeps line numbers", 39) { GlobalAliasReader.line }
 
+$global_alias_script = 1
+alias $global_alias_of_script $global_alias_script
+alias $global_alias_match $~
+alias $global_alias_matched $&
+
+def global_alias_matches = ("xyz" =~ /y/) && [$global_alias_match.pre_match, $global_alias_matched]
+
+check("alias.in the main script", [1, 2, 2]) { before = $global_alias_of_script; $global_alias_of_script = 2; [before, $global_alias_script, eval("$global_alias_of_script")] }
+check("alias.of $~ and $& reads the match of the method", [["x", "y"], "a"]) { "a" =~ /a/; inner = global_alias_matches; [inner, $global_alias_matched] }
+check("alias.of an English name in a file compiled before English is required", "b") { eval("$MATCH") if "b" =~ /b/ }
+
 check_finish

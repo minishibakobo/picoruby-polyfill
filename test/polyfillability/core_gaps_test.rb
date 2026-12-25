@@ -187,4 +187,9 @@ class Buffer < String
 end
 check("String#concat of a subclass whose << is its concat", ["a<b>", "a<b>"]) { [Buffer.new("a").concat("b"), Buffer.new("a") << "b"] }
 
+eval("def core_gaps_many_keywords(#{(1..40).map { |n| "k#{n}: #{n}" }.join(", ")}, last:, **rest) = [k1, k32, k40, last, rest]")
+check("a method with more than 31 keywords", [1, 0, 40, 7, {other: 1}]) { core_gaps_many_keywords(last: 7, k32: 0, other: 1) }
+check("BEGIN at the start of a program", [:begin, 3]) { catch(:done) { eval("BEGIN { throw :done, [:begin, 3] }\n1") } }
+check("String#append_as_bytes with several arguments", ["a\xC3\xA9b".b, "UTF-8"]) { text = "a".dup.append_as_bytes("é", 98); [text.b, text.encoding.name] }
+
 check_finish

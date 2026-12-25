@@ -132,4 +132,8 @@ check("Encoding#to_s", "UTF-8") { Encoding::UTF_8.to_s }
 check("Encoding string encoding", ["UTF-8", "ASCII-8BIT"]) { ["a".encoding.name, "a".b.encoding.name] }
 check("String#<< takes the encoding of what it appends", ["UTF-8", "UTF-8", "ASCII-8BIT", "ASCII-8BIT", "UTF-8"]) { ["".b << "é", "a".b << "é", "\xff".b << "a", "a".b << "b", "é".dup << "a".b].map { it.encoding.name } }
 
+check("String#encode to Windows-1252 and ISO-8859-1", [[128, 233], [233], [63], [38, 35]]) { ["€é".encode("Windows-1252"), "é".encode("ISO-8859-1"), "日".encode("ISO-8859-1", undef: :replace), "日".encode("ISO-8859-1", xml: :text)[0, 2]].map(&:bytes) }
+check("String#encode from Windows-1252 and ISO-8859-1", ["€é", "caf\u00e9", "UTF-8"]) { text = "\x80\xE9".b.encode("UTF-8", "Windows-1252"); [text, "caf\xE9".b.encode("UTF-8", "ISO-8859-1"), text.encoding.name] }
+check_raises("String#encode to ISO-8859-1 of a character it lacks", Encoding::UndefinedConversionError, "U+65E5 from UTF-8 to ISO-8859-1") { "日".encode("ISO-8859-1") }
+
 check_finish

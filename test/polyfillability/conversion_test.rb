@@ -128,4 +128,10 @@ class ConversionHash < Hash; end
 
 check("Hash#to_h of a subclass", [Hash, {a: 1}, {1 => :a}, true]) { hash = ConversionHash.new.merge!(a: 1); plain = {}; [hash.to_h.class, hash.to_h, hash.to_h { |key, value| [value, key] }, plain.to_h.equal?(plain)] }
 
+class ConversionLookup < Hash
+  def [](key) = fetch(key, :none)
+end
+
+check("Hash#fetch of a subclass whose [] calls it", [1, :none]) { lookup = ConversionLookup.new; lookup["a"] = 1; [lookup["a"], lookup["b"]] }
+
 check_finish
