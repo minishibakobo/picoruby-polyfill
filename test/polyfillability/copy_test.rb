@@ -124,5 +124,11 @@ check_raises("Kernel#clone freeze: 1", ArgumentError, "unexpected value for free
 check_raises("Kernel#clone freeze: nil string", ArgumentError, "unexpected value for freeze: String") { Object.new.clone(freeze: "yes") }
 check("Kernel#initialize_dup is private", [false, true]) { [Object.new.respond_to?(:initialize_dup), Object.private_method_defined?(:initialize_dup)] }
 check("Kernel#initialize_clone is private", [false, true]) { [Object.new.respond_to?(:initialize_clone), Object.private_method_defined?(:initialize_clone)] }
+check("Module#dup keeps singleton methods", [3, 3]) { made = Module.new { def self.extra = 3 }; [made.dup.extra, made.clone.extra] }
+check("Kernel#clone calls initialize_copy by way of initialize_clone", [:copied, true]) do
+  copied = Class.new { attr_reader :log; def initialize_copy(_original) = @log = :copied }
+  copy = copied.new.clone(freeze: true)
+  [copy.log, copy.frozen?]
+end
 
 check_finish

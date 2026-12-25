@@ -50,5 +50,6 @@ check("Range#include? and === of an Integer", [true, false, true]) { [(1..3).inc
 check("Enumerator#with_object of several values", [[[1, 2, 3]], [[1, 2, 3]], {3 => 3}]) { [Triples.new.each.with_object([]).each { |item, list| list << item }, Triples.new.each_with_object([]) { |item, list| list << item }, Triples.new.each.with_object({}).each { |(first, second, third), hash| hash[first + second] = third }] }
 check("Array#== of an object with to_ary", [true, false]) { [[1, 2] == Listed.new(1, 2), [1] == Listed.new(1, 2)] }
 check("Complex#dup", [Complex(1, 2), Complex(1, 2), Complex(0, 1)]) { [Complex(1, 2).dup, Complex(1, 2).clone, Complex::I] }
+check("Array#hash of different elements", [true, 26, 26, 1000]) { [[:a].hash == [:a].hash, (:a..:z).map { [it].hash }.uniq.size, (:a..:z).map { { it => 1 }.hash }.uniq.size, (1..1000).map { [it, { name: it.to_s }].hash }.uniq.size] }
 
 check_finish
