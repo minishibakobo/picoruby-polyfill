@@ -136,4 +136,7 @@ check("String#encode to Windows-1252 and ISO-8859-1", [[128, 233], [233], [63], 
 check("String#encode from Windows-1252 and ISO-8859-1", ["€é", "caf\u00e9", "UTF-8"]) { text = "\x80\xE9".b.encode("UTF-8", "Windows-1252"); [text, "caf\xE9".b.encode("UTF-8", "ISO-8859-1"), text.encoding.name] }
 check_raises("String#encode to ISO-8859-1 of a character it lacks", Encoding::UndefinedConversionError, "U+65E5 from UTF-8 to ISO-8859-1") { "日".encode("ISO-8859-1") }
 
+check("Encoding#inspect", ["#<Encoding:UTF-8>", "#<Encoding:BINARY (ASCII-8BIT)>", "#<Encoding:Shift_JIS>", "#<Encoding:UTF-16 (dummy)>"]) { [Encoding::UTF_8, Encoding::BINARY, Encoding::Shift_JIS, Encoding::UTF_16].map(&:inspect) }
+check("Encoding#name is not a method of String", [false, true]) { ["a".respond_to?(:name), Encoding::EUC_JP.is_a?(Encoding)] }
+
 check_finish

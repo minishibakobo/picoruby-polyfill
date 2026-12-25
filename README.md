@@ -11,7 +11,6 @@ PicoRuby built with picoruby-bundler behaves differently from CRuby here. The li
 | On PicoRuby | Issue |
 | --- | --- |
 | `length`, `[]`, `each_char` and regular expressions work on the bytes of a `String` that is in neither UTF-8 nor US-ASCII, such as one in Shift_JIS. Convert it to UTF-8 first, as `File.read(path, encoding: "Shift_JIS:UTF-8")` and `CSV.read(path, encoding: "Shift_JIS:UTF-8")` do | [#30](https://github.com/bash0C7/picoruby-polyfill/issues/30) |
-| A UTF-8 and a BINARY `String` of the same bytes are equal, also as keys of a `Hash` | [#19](https://github.com/bash0C7/picoruby-polyfill/issues/19) |
 | `to_enum` without a size block for a method of a core class, as in `[1].to_enum(:each)`, has a `size`, which is `nil` on CRuby | [#35](https://github.com/bash0C7/picoruby-polyfill/issues/35) |
 | A seed of `Random` or `srand` gives another sequence of numbers than on CRuby, the same on each run | [#36](https://github.com/bash0C7/picoruby-polyfill/issues/36) |
 | The message of a system call error does not name the C function (`@ rb_sysopen`) | [#36](https://github.com/bash0C7/picoruby-polyfill/issues/36) |

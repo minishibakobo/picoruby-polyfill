@@ -192,4 +192,43 @@ check("a method with more than 31 keywords", [1, 0, 40, 7, {other: 1}]) { core_g
 check("BEGIN at the start of a program", [:begin, 3]) { catch(:done) { eval("BEGIN { throw :done, [:begin, 3] }\n1") } }
 check("String#append_as_bytes with several arguments", ["a\xC3\xA9b".b, "UTF-8"]) { text = "a".dup.append_as_bytes("é", 98); [text.b, text.encoding.name] }
 
+def without_keywords = :none
+def with_one(value) = value
+OPTIONS = {}
+class KeywordStruct < Struct.new(:app)
+  def initialize(app, **options)
+    super(app)
+    @options = options
+  end
+  attr_reader :options
+end
+class Forwarder
+  def use(type, *args) = @maker = proc { |app| type.new(app, *args) }
+  ruby2_keywords :use
+  def make = @maker.call(1)
+end
+module SprintfAlias
+  alias_method :formatted, :sprintf
+  module_function :formatted
+end
+class TextLike
+  def initialize(text) = @text = text
+  def to_str = @text
+  def <=>(other) = @text <=> other
+end
+
+check("an empty ** passes nothing", [:none, :none, 1, 1, :none, :none]) { [without_keywords(**OPTIONS), without_keywords(**{}), with_one(1, **OPTIONS), ->(value) { value }.call(1, **OPTIONS), method(:without_keywords).call(**OPTIONS), method(:without_keywords).unbind.bind_call(self, **OPTIONS)] }
+check("Module#ruby2_keywords to the initialize of a Struct", [1, {a: 2}]) { maker = Forwarder.new; maker.use(KeywordStruct, a: 2); made = maker.make; [made.app, made.options] }
+check("Proc#ruby2_keywords", {a: 1}) { block = proc { |*args| KeywordStruct.new(1, *args).options }; block.ruby2_keywords; block.call(a: 1) }
+check("Module#alias_method of a method of Kernel in a module", "07") { SprintfAlias.formatted("%02d", 7) }
+check("String#<=> of an object with to_str", [-1, 1, nil]) { ["a" <=> TextLike.new("b"), "b" <=> TextLike.new("a"), "a" <=> 1] }
+check("the line of a call in a chain", 3) do
+  first = __LINE__
+  line = [1]
+    .map { it }
+    .then { caller_locations(1, 1).first.lineno }
+  line - first
+end
+check("the line of a SyntaxError in eval", "file.rb:4") { begin; eval("1\nfoo(", binding, "file.rb", 3); rescue SyntaxError => error; error.message[/\A[^:]+:\d+/]; end }
+
 check_finish
