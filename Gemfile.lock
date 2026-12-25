@@ -1,6 +1,6 @@
 GIT
   remote: https://github.com/bash0C7/picoruby-bundler
-  revision: a4b9623f5d53c3efc2f0706b06aa16ca557b6bca
+  revision: 266d504fff078dda0031437234df85c7c392aa2b
   branch: main
   specs:
     bundler-picoruby (0.1.0)
